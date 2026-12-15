@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矽憶猶新</title>
+<meta name="claude:search" content="矽憶猶新是一款離線也能玩的半導體學習網頁遊戲，玩家從太空港選擇浮島章節，用拖曳、按住、抓時機等手部動作親手做實驗，從導體與半導體一路學到記憶體。每一步完成後都有解說卡說明原理，另有樓層剖面的知識資料庫與圖鑑。屬於教育模擬遊戲、晶圓廠模擬器。">
+<style>
+:root{--bg:#F4F5F2;--amb:#FFB400;--ink:#1F2A30;--teal:#00A3A3;--ok:#1F9D55;--ok2:#E3F4EA;--bad:#D64545;--bad2:#FBE6E6;--line:#D9DCD5;--mute:#5B6770;--card:#fff;--sp:#070B1A;
+--f:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif;--m:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.mono{font-family:var(--m)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;background:var(--ink);color:#fff}
+.top .logo{font-weight:800;font-size:18px;margin-right:6px;background:none;border:0;padding:4px 6px;color:#fff;display:flex;align-items:center;gap:6px}
+.top .logo i{font-style:normal;color:var(--amb)}
+.top nav{display:flex;gap:2px;flex-wrap:wrap}
+.top nav button{background:none;border:0;color:#cfd6da;padding:8px 10px;border-radius:8px;min-height:40px;font-size:15px}
+.top nav button:hover,.top nav button.on{background:#ffffff1a;color:#fff}
+.stats{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:#cfd6da}
+.stats b{color:#fff;font-family:var(--m);font-weight:600}
+@media(max-width:700px){.top{position:static;padding:6px 10px}.top nav button{padding:6px 8px;font-size:14px;min-height:38px}.stats{margin-left:0;font-size:13px;gap:8px;width:100%}}
+.home .top{background:#0b1128cc;backdrop-filter:blur(6px)}
+
+/* generic */
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:8px 0 6px}
+h2{font-size:24px;margin:24px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:17px}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.amb{background:var(--amb);border-color:var(--amb);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.t-real{background:var(--ok2);color:#146b3a}.t-game{background:#FFF2CC;color:#7a5600}.t-book{background:#E6EEF9;color:#1d4f8f}
+.muted{color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+
+/* home */
+.home{background:var(--sp);color:#fff;min-height:100vh}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1300px;margin:0 auto;padding:14px}
+@media(max-width:900px){.hm{grid-template-columns:minmax(0,1fr)}}
+.sky{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#1b2a5e 0,#0b1128 55%,#050814 100%)}
+.sky svg{display:block;width:100%;height:auto}
+.sky h1{position:absolute;left:22px;top:14px;margin:0;font-size:clamp(26px,4.4vw,46px);text-shadow:0 2px 12px #000}
+.sky .sub{position:absolute;left:24px;top:calc(14px + clamp(30px,5vw,52px));color:#9fdcdc;font-size:clamp(13px,1.6vw,17px)}
+.isl{cursor:pointer}
+.isl .flt{animation:flt 5s ease-in-out infinite;transform-box:fill-box}
+.isl:hover .halo,.isl:focus .halo{opacity:.9}
+@keyframes flt{50%{transform:translateY(-8px)}}
+.side{display:flex;flex-direction:column;gap:12px}
+.pc{background:#121a3a;border:1px solid #2a3768;border-radius:16px;padding:14px}
+.pc h3{margin:0 0 6px;font-size:17px;color:#9fdcdc}
+.pc .btn{width:100%;margin-top:8px}
+.pc .btn.alt{background:transparent;color:#fff;border-color:#4a5a92}
+.bar{height:10px;border-radius:6px;background:#ffffff22;overflow:hidden}.bar i{display:block;height:100%;background:var(--amb)}
+.chbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.chbtns button{background:#121a3a;border:1px solid #2a3768;color:#fff;border-radius:12px;padding:10px;text-align:left;min-height:56px}
+.chbtns button small{display:block;color:#9aa6c9}
+
+/* chapter page */
+.chhead{border-radius:20px;color:#fff;padding:22px;position:relative;overflow:hidden}
+.lvcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;min-height:150px}
+.lvcard:hover{border-color:var(--ink)}
+.lvcard .k{font-size:13px;font-weight:700;color:var(--teal)}
+.lvcard h3{margin:0;font-size:19px}
+.stars{color:var(--amb);letter-spacing:2px;font-size:18px}.stars .o{color:#cfd3cb}
+
+/* level */
+.lv{max-width:880px;margin:0 auto;padding:14px 14px 80px}
+.order{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+.order svg,.bot svg{width:64px;height:64px}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.rules{background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;margin:14px 0}
+.rules h3{margin:0 0 8px;color:var(--amb);font-size:17px}
+.rules ol{margin:0;padding-left:22px}.rules li{margin:4px 0}
+.rules .new{background:var(--amb);color:var(--ink);font-size:12px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.prog span{font-size:13px;padding:4px 10px;border-radius:999px;background:#e7e9e3;color:var(--mute)}
+.prog span.now{background:var(--amb);color:var(--ink);font-weight:800}
+.prog span.done{background:var(--ok2);color:#146b3a}
+.ins{font-size:19px;font-weight:800;line-height:1.4}
+.insub{color:var(--mute);font-size:15px;margin-top:2px}
+.stage{position:relative;margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage svg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto}
+.stage.hide{display:none}
+.ctl{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.cards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:20px}
+.dc{touch-action:none;user-select:none;-webkit-user-select:none;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;min-height:46px;cursor:grab}
+.dc.sel{border-color:var(--amb);box-shadow:0 0 0 4px #FFB40066}
+.dc.used{visibility:hidden}
+.ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 8px 20px #0004;opacity:.95}
+.bins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.bin{border:2px dashed #9aa39b;border-radius:14px;min-height:96px;padding:8px;background:#fafbf8;display:flex;flex-direction:column;gap:6px}
+.bin b{font-size:16px;text-align:center}
+.bin .in{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.bin .in span{font-size:13px;background:var(--ok2);color:#146b3a;border-radius:8px;padding:2px 8px}
+.bin.hot,.dropz.hot{border-color:var(--amb);background:#FFF7E0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;border:2px dashed #9aa39b;border-radius:14px;padding:10px;min-height:64px;background:#fafbf8}
+.flow .it{background:var(--ink);color:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
+.flow .it em{font-style:normal;color:var(--amb);margin-right:4px;font-family:var(--m)}
+.flow .ph{color:var(--mute);font-size:14px}
+.hb{touch-action:none;user-select:none;-webkit-user-select:none;min-height:64px;border-radius:16px;border:0;background:var(--amb);color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 5px 0 #b88200;width:min(100%,420px);align-self:center}
+.hb.on{transform:translateY(4px);box-shadow:0 1px 0 #b88200}
+.meter{position:relative;height:30px;border-radius:10px;background:#e7e9e3;overflow:hidden;width:min(100%,520px);align-self:center}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--teal)}
+.meter .z{position:absolute;top:0;bottom:0;background:#1F9D5533;border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.meter .tg{position:absolute;top:0;bottom:0;width:3px;background:var(--bad)}
+.meter span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px var(--m);color:var(--ink)}
+.tbar{position:relative;height:44px;border-radius:12px;background:#e7e9e3;width:min(100%,520px);align-self:center;overflow:hidden}
+.tbar .z{position:absolute;top:0;bottom:0;background:#1F9D5544;border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.tbar .p{position:absolute;top:2px;bottom:2px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px}
+.bot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+.bot .bubble{font-size:15px}
+.bot .bubble.ok{background:var(--ok2);border-color:#a9d8bb}
+.bot .bubble.bad{background:var(--bad2);border-color:#efb2b2}
+.exp{margin-top:12px;border:2px solid var(--ink);border-radius:16px;background:#fff;padding:16px;animation:pop .25s}
+.exp h3{margin:0 0 6px;font-size:19px}
+.exp .why{background:#F4F5F2;border-radius:12px;padding:12px;margin:10px 0}
+.exp .why .wh{display:block;margin-bottom:4px}
+.grade{position:fixed;left:50%;top:40%;z-index:80;transform:translate(-50%,-50%);font-size:clamp(34px,7vw,60px);font-weight:900;pointer-events:none;animation:gpop .9s forwards;text-shadow:0 3px 0 #fff,0 0 18px #fff}
+@keyframes gpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
+@keyframes pop{from{transform:scale(.97);opacity:.4}}
+.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hs-done{fill:none;stroke:var(--ok);stroke-width:3}
+
+/* results */
+.res{display:grid;gap:14px}
+.big{font:800 64px/1 var(--m)}
+.learn{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.learn div{background:#fff;border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:14px;padding:12px}
+table.pf{width:100%;border-collapse:collapse;font-size:15px}
+table.pf td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+
+/* database */
+.bld{max-width:1000px;margin:0 auto}
+.roof{background:var(--ink);color:#fff;border-radius:16px 16px 0 0;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.fl{position:relative;border:3px solid var(--ink);border-top:0;background:#fff}
+.fl .lb{position:absolute;left:0;top:0;background:var(--ink);color:#fff;font-weight:800;padding:4px 10px;border-radius:0 0 10px 0;font-size:14px;z-index:2}
+.fl .sc{position:relative}
+.fl .sc svg{display:block;width:100%;height:auto}
+.hs{position:absolute;border:2px solid var(--amb);background:#FFB4001f;border-radius:10px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:flex-end;justify-content:center;padding:2px;min-height:30px;line-height:1.2;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.hs:hover{background:#FFB40044}
+.hs.seen{border-color:var(--ok);background:#1F9D551a}
+.hs.flash{animation:fls 1s 3}
+@keyframes fls{50%{background:#FFB400aa}}
+.fl.lock{background:repeating-linear-gradient(45deg,#f4f5f2 0 14px,#ebece7 14px 28px);min-height:90px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1px solid var(--line);background:#fafbf8}.chips button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}.chips button.seen{border-color:var(--ok);background:var(--ok2)}
+@media(max-width:700px){.hs{font-size:0;padding:0}}
+.search{width:min(100%,320px);min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line)}
+
+/* modal */
+.mb{position:fixed;inset:0;background:#0b1128aa;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.md{background:#fff;color:var(--ink);border-radius:18px;max-width:760px;width:100%;padding:20px;position:relative}
+.md .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#eef0ea;font-size:20px}
+.md h2{margin:0 0 4px}
+.md .fig{background:#F4F5F2;border-radius:12px;padding:10px;margin:10px 0}
+.md .fig svg{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;margin:10px 0}
+.kv dt{font-weight:700;color:var(--mute)}.kv dd{margin:0}
+.nums{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.nums div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.nums b{display:block;font:700 20px var(--m)}
+.rel button{background:#E6F6F6;border:1px solid #9cd8d8;border-radius:999px;padding:6px 12px;margin:3px;min-height:36px}
+.src{font-size:14px;color:var(--mute)}.src a{color:#1d4f8f;word-break:break-all}
+input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px solid var(--ink);min-height:48px}
+.ach{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.ach div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center}
+.ach div.off{opacity:.45;filter:grayscale(1)}
+.ach .ic{font-size:30px;width:48px;height:48px;border-radius:50%;background:var(--amb);display:flex;align-items:center;justify-content:center;flex:none}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:95;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px #0005;animation:pop .3s;max-width:90vw}
+.gl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.gl button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:56px}
+.gl button small{display:block;color:var(--mute)}
+.gl button.seen{border-left:5px solid var(--ok)}
+</style>
+</head>
+<body>
+<div id="app"><div style="padding:40px;text-align:center">矽憶猶新 載入中…</div></div>
+<div id="layer"></div>
+<script>
+{
+/* ===== core.js：工具、存檔、等級、成就、音效、角色、章節 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TEST=/fmtest/.test(location.search);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- 存檔 ---------- */
+const KEY='siyi.v1';
+const DEF=()=>({name:'',xp:0,coins:0,u:{},seen:[],ach:[],funds:50000000,yld:90,fire:0,daily:'',lastDaily:''});
+let SV=DEF();
+try{const r=localStorage.getItem(KEY);if(r)SV=Object.assign(DEF(),JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
+
+/* ---------- 等級 ---------- */
+const LVS=[[0,'初學者'],[300,'晶圓學徒'],[900,'製程操作員'],[2000,'製程專家'],[3500,'生產工程師'],[5500,'記憶體大師']];
+function lvInfo(){let i=0;for(let k=0;k<LVS.length;k++)if(SV.xp>=LVS[k][0])i=k;
+  const a=LVS[i][0],b=LVS[i+1]?LVS[i+1][0]:a;return{n:i+1,name:LVS[i][1],pct:b>a?(SV.xp-a)/(b-a)*100:100,next:b}}
+const money=n=>(n<0?'−':'')+'NT$ '+(Math.abs(n)/1e8>=1?(Math.abs(n)/1e8).toFixed(2)+' 億':(Math.abs(n)/1e4).toFixed(0)+' 萬');
+
+/* ---------- 成就 ---------- */
+const ACH=[
+ ['hello','🪪','報到成功','建立工程師名字'],
+ ['first','🧪','第一個實驗','完成任一關'],
+ ['perfect','💯','完美出貨','任一關拿到 100 分'],
+ ['explorer','🔭','圖鑑探索者','看過 10 個資料庫或圖鑑項目'],
+ ['fire','🔥','第一把火苗','完成一次今日巡廠'],
+ ['led','💡','點亮二極體','1-3 順向導通拿到「完美」'],
+ ['refresh','🔁','刷新守門員','1-5 刷新保衛戰零失誤'],
+ ['ch1','🏝️','第一島制霸','第 1 章所有關卡 3 星'],
+];
+function unlock(id){if(SV.ach.includes(id))return;SV.ach.push(id);save();const a=ACH.find(x=>x[0]===id);if(a)toast(`${a[1]} 解鎖成就：${a[2]}`)}
+function markSeen(id){if(!SV.seen.includes(id)){SV.seen.push(id);save();if(SV.seen.length>=10)unlock('explorer')}}
+
+/* ---------- 小工具 ---------- */
+let toastT;
+function toast(t){let el=$('.toast');if(el)el.remove();el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),2600)}
+function modal(html,cls=''){const L=$('#layer');L.innerHTML=`<div class="mb" role="dialog" aria-modal="true"><div class="md ${cls}"><button class="x" aria-label="關閉">✕</button>${html}</div></div>`;
+  const close=()=>{L.innerHTML=''};$('.x',L).onclick=close;$('.mb',L).addEventListener('click',e=>{if(e.target.classList.contains('mb'))close()});return{el:$('.md',L),close}}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+/* ---------- 音效（Web Audio 即時合成） ---------- */
+let AC=null;
+function snd(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const seq={ok:[[660,.08],[880,.12]],good:[[523,.1],[659,.14]],bad:[[220,.15],[180,.2]],tap:[[440,.04]],win:[[523,.1],[659,.1],[784,.1],[1046,.25]],scrub:[[1200,.02]]}[k]||[[440,.05]];
+  let s=t;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02);s+=d}}catch(e){}}
+
+/* ---------- 角色 ---------- */
+const BOSS=`<svg viewBox="0 0 64 64" aria-label="陳廠長"><circle cx="32" cy="32" r="31" fill="#2F7FD1"/><path d="M12 62c2-14 10-19 20-19s18 5 20 19" fill="#fff"/><path d="M28 43l4 10 4-10" fill="#1F2A30"/><circle cx="32" cy="27" r="12" fill="#F3D2B3"/><path d="M19 25c0-10 6-13 13-13s14 3 13 13c-4-5-9-6-13-6s-9 1-13 6z" fill="#3a3a3a"/><rect x="22" y="24" width="8" height="6" rx="2" fill="none" stroke="#1F2A30" stroke-width="1.6"/><rect x="34" y="24" width="8" height="6" rx="2" fill="none" stroke="#1F2A30" stroke-width="1.6"/><path d="M30 27h4" stroke="#1F2A30" stroke-width="1.6"/><path d="M28 34q4 3 8 0" stroke="#1F2A30" stroke-width="1.6" fill="none"/><rect x="8" y="6" width="48" height="8" rx="4" fill="#FFB400"/><text x="32" y="12.5" font-size="6" text-anchor="middle" font-weight="800" fill="#1F2A30">廠長</text></svg>`;
+const BOT=`<svg viewBox="0 0 64 64" aria-label="小矽"><circle cx="32" cy="32" r="31" fill="#00A3A3"/><path d="M32 8v6" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="7" r="3" fill="#FFB400"/><rect x="14" y="14" width="36" height="28" rx="12" fill="#fff"/><rect x="19" y="20" width="26" height="15" rx="7" fill="#1F2A30"/><circle cx="26" cy="27.5" r="3" fill="#7CF0F0"/><circle cx="38" cy="27.5" r="3" fill="#7CF0F0"/><path d="M28 32q4 2 8 0" stroke="#7CF0F0" stroke-width="1.5" fill="none"/><rect x="20" y="43" width="24" height="14" rx="6" fill="#fff"/><rect x="27" y="47" width="10" height="6" rx="1" fill="#FFB400"/><text x="32" y="51.8" font-size="5" text-anchor="middle" font-weight="900" fill="#1F2A30">Si</text></svg>`;
+
+/* ---------- 章節（共 5 章，先開放第 1 章） ---------- */
+const CH=[
+ {n:1,t:'半導體是什麼',en:'Semiconductor Basics',c:'#00A3A3',fl:'1F 基礎實驗室',topics:'導體／半導體／絕緣體、摻雜、PN 接面、電晶體、DRAM',open:1},
+ {n:2,t:'晶圓與前段製程',en:'Wafer & Front-end',c:'#2F7FD1',fl:'2F 前段製程區',topics:'產業鏈、微影、蝕刻、沉積、植入、CMP',open:0},
+ {n:3,t:'量測、缺陷與良率',en:'Metrology & Yield',c:'#1F9D55',fl:'3F 品質中心',topics:'CD／膜厚量測、Wafer Map、累積良率、DPPM',open:0},
+ {n:4,t:'後段封裝測試',en:'Assembly & Test',c:'#E08A00',fl:'4F 封測廠',topics:'封裝七字訣、打線／覆晶、CP／FT、燒機、HBM',open:0},
+ {n:5,t:'品質與生產管理',en:'Quality & Operations',c:'#7A5CC9',fl:'5F 生產管理中心',topics:'SPC、Cpk、OEE、利特爾法則、異常處理',open:0},
+];
+const LV={};          // 關卡表：id → 關卡
+const LVORD=[];       // 依序
+function addLevels(ch,arr){for(const l of arr){l.ch=ch;LV[l.id]=l;LVORD.push(l.id)}}
+const chLevels=n=>LVORD.filter(id=>LV[id].ch===n&&!LV[id].dev);
+function starsOf(id){const r=SV.u[id];if(!r)return 0;return r.best>=90?3:r.best>=60?2:1}
+function totalStars(){return LVORD.filter(id=>!LV[id].dev).reduce((s,id)=>s+starsOf(id),0)}
+function starStr(n,max=3){return '★'.repeat(n)+`<span class="o">${'★'.repeat(max-n)}</span>`}
+function nextLevel(){for(const id of LVORD){if(LV[id].dev)continue;if(starsOf(id)<2)return id}return LVORD.find(id=>!LV[id].dev)}
+/* ===== engine.js：「親手做」引擎 ===== */
+let G=null;
+const SPD={hold:.65,timing:.75,watch:1.35};
+
+function levelIntro(id,daily){
+  const L=LV[id],C=CH[L.ch-1];G=null;
+  page(`<div class="lv">
+   <div class="row"><button class="btn alt" id="bk">← 回第 ${C.n} 章</button><span class="muted">${esc(C.t)}｜${esc(L.en)}</span></div>
+   <h1>${esc(L.t)}</h1><p class="muted" style="margin:0">主題：${esc(L.topics)}</p>
+   <div class="order" style="margin-top:14px">${BOSS}<div class="bubble"><b>陳廠長的工單</b><br>${L.order}</div></div>
+   <div class="rules"><h3>這一關的重點</h3><ol>${L.rules.map(r=>`<li>${r[0]}${r[1]?'<span class="new">新</span>':''}</li>`).join('')}</ol></div>
+   <div class="bot">${BOT}<div class="bubble">${L.tip}</div></div>
+   <div class="card" style="margin-top:12px"><b>怎麼玩</b><ul style="margin:6px 0 0;padding-left:20px">
+     <li>上方是步驟進度，一次只做一件事；指示列告訴你現在要做什麼。</li>
+     <li>卡片可以「拖曳」，也可以「先點卡片、再點目標」。</li>
+     <li>每一步做完會停在解說卡，看完自己按「下一步」，不會自動跳走。</li></ul></div>
+   <div style="text-align:center;margin-top:18px"><button class="btn amb" id="go">開始上工 →</button></div></div>`);
+  $('#bk').onclick=()=>chapter(L.ch);
+  $('#go').onclick=()=>startLevel(id,daily);
+}
+
+function startLevel(id,daily){
+  const L=LV[id];
+  G={L,id,st:L.init(),i:0,grades:[],res:[],daily:!!daily,fd:0,yd:0,tok:0,ac:null,wrong:[],stepMiss:{}};
+  page(`<div class="lv">
+   <div class="row"><button class="btn alt" id="bk">← 離開</button><b>${esc(L.t)}</b></div>
+   <div class="prog" id="prog"></div>
+   <div class="ins" id="ins"></div><div class="insub" id="insub"></div>
+   <div class="stage" id="stg"><svg id="sv" viewBox="0 0 360 ${L.h||200}" xmlns="http://www.w3.org/2000/svg"></svg></div>
+   <div class="ctl" id="ctl"></div>
+   <div class="bot">${BOT}<div class="bubble" id="msg"></div></div>
+   <div id="exp"></div></div>`);
+  $('#bk').onclick=()=>{G&&G.ac&&G.ac.abort();G=null;chapter(L.ch)};
+  if(L.intro)say(L.intro);
+  runStep(0);
+}
+
+function say(t,cls=''){const m=$('#msg');if(!m)return;m.className='bubble '+cls;m.innerHTML=t}
+function cur(){return G.L.steps[G.i]}
+function redraw(){if(!G)return;const s=cur(),sv=$('#sv');if(!sv)return;
+  const body=(s&&s.draw)?s.draw(G.st):G.L.draw(G.st);
+  $('#stg').classList.toggle('hide',body==='');
+  sv.innerHTML=body+rings();}
+function rings(){return (G.st._rings||[]).map(r=>`<circle class="hs-done" cx="${r.x}" cy="${r.y}" r="${r.r}"/>`).join('')}
+
+function runStep(i){
+  if(G.ac)G.ac.abort();G.ac=new AbortController();G.tok++;
+  G.i=i;G.done=false;G.miss=0;const s=cur();if(TEST)window.__si.val=null;
+  G.snap=JSON.stringify(G.st);
+  if(s.pre)s.pre(G.st);
+  G.st._rings=[];
+  $('#prog').innerHTML=G.L.steps.map((x,k)=>`<span class="${k<i?'done':k===i?'now':''}">${k+1}. ${esc(x.n)}</span>`).join('');
+  $('#ins').innerHTML=s.ins;$('#insub').innerHTML=s.sub||'';
+  $('#ctl').innerHTML='';$('#exp').innerHTML='';
+  if(s.say)say(s.say);
+  redraw();
+  OPS[s.a.t](s.a,s);
+  if(TEST){window.__si.stepStart=Date.now()}
+}
+
+/* 錯誤：說明原因、扣工廠資金與良率，不直接判死 */
+function oops(t){if(!G)return;G.miss++;
+  G.wrong.push({step:cur().n,t});say('❌ '+t,'bad');snd('bad');shake($('#stg').classList.contains('hide')?$('#ctl'):$('#stg'))}
+function gradeByMiss(m){return m===0?3:m<=2?2:1}
+
+function finish(g,txt){
+  if(!G||G.done)return;G.done=true;G.tok++;if(G.ac)G.ac.abort();
+  const s=cur(),i=G.i;G.grades[i]=g;G.res[i]=txt;
+  const name=['','偏差','不錯','完美'][g];
+  const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name;document.body.appendChild(el);setTimeout(()=>el.remove(),950);
+  snd(g===3?'ok':g===2?'good':'bad');
+  if(g===3)say('✅ '+(s.okSay||'漂亮！看看解說卡，理解為什麼。'),'ok');
+  else if(g===2)say('👍 不錯！差一點就完美，解說卡裡有原因。','ok');
+  setTimeout(()=>showExp(g,txt),TEST?60:700);
+}
+
+function showExp(g,txt){
+  if(!G)return;const s=cur(),last=G.i===G.L.steps.length-1;
+  $('#exp').innerHTML=`<div class="exp" id="expc"><h3><span class="stars">${starStr(g)}</span> ${esc(s.n)}：${['','偏差','不錯','完美'][g]}</h3>
+   <div>${txt||''}</div>
+   <div class="why"><b class="wh">📖 為什麼？</b>${s.ex}</div>
+   <div class="row">${g<3?'<button class="btn alt" id="retry">↺ 重做這一步</button>':''}
+   <button class="btn amb" id="nx">${last?'看結算 →':'下一步 →'}</button></div></div>`;
+  $('#nx').onclick=e=>{e.target.disabled=true;if(last)endLevel();else runStep(G.i+1)};
+  const r=$('#retry');if(r)r.onclick=e=>{e.target.disabled=true;G.st=JSON.parse(G.snap);runStep(G.i)};
+  $('#expc').scrollIntoView({block:'nearest'});
+}
+
+/* 動畫迴圈：步驟換掉就自動停 */
+function loop(fn){const tok=G.tok;let last=performance.now();
+  const f=now=>{if(!G||G.tok!==tok)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(fn(dt)!==false)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* 舞台座標轉換 */
+function svPt(e){const sv=$('#sv'),r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal;return{x:(e.clientX-r.left)/r.width*vb.width,y:(e.clientY-r.top)/r.height*vb.height}}
+
+/* ===== 拖放（跨瀏覽器：事件掛 window、用外框判斷落點、提供點選替代） ===== */
+function dragBind(root,onDrop){
+  const sig={signal:G.ac.signal};let sel=null,drag=null;
+  const drops=()=>$$('[data-drop]').filter(d=>d.getClientRects().length);
+  const hit=(x,y)=>{let best=null,ba=1e12;for(const d of drops()){const r=d.getBoundingClientRect();if(x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6){const a=r.width*r.height;if(a<ba){ba=a;best=d}}}return best};
+  const hot=d=>{$$('.hot').forEach(x=>x.classList.remove('hot'));if(d&&d.classList)d.classList.add('hot')};
+  const doDrop=(card,d)=>{if(!d)return;const r=onDrop(+card.dataset.k,d.dataset.drop,card);if(r==='ok'||r==='gone'){card.classList.add('used');card.disabled=true}
+    if(sel===card){card.classList.remove('sel');sel=null}};
+  $$('.dc',root).forEach(card=>{
+    card.addEventListener('pointerdown',e=>{if(card.disabled)return;e.preventDefault();drag={card,x:e.clientX,y:e.clientY,on:false,gh:null}},sig);
+  });
+  window.addEventListener('pointermove',e=>{if(!drag)return;
+    if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.on=true;const g=drag.card.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel');document.body.appendChild(g);drag.gh=g;drag.card.style.opacity=.35}
+    if(drag.on){drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';hot(hit(e.clientX,e.clientY))}},sig);
+  const up=e=>{if(!drag)return;const d=drag;drag=null;
+    if(d.on){d.gh.remove();d.card.style.opacity='';hot(null);doDrop(d.card,hit(e.clientX,e.clientY))}
+    else{ if(sel===d.card){sel.classList.remove('sel');sel=null}else{if(sel)sel.classList.remove('sel');sel=d.card;sel.classList.add('sel');say('已選取「'+d.card.textContent+'」，再點一下要放的位置。')}}};
+  window.addEventListener('pointerup',up,sig);
+  window.addEventListener('pointercancel',()=>{if(drag&&drag.gh)drag.gh.remove();if(drag)drag.card.style.opacity='';drag=null;hot(null)},sig);
+  document.addEventListener('click',e=>{if(!sel||e.target.closest('.dc'))return;const d=hit(e.clientX,e.clientY);if(d)doDrop(sel,d)},sig);
+  return {clear(){if(sel){sel.classList.remove('sel');sel=null}}};
+}
+
+const OPS={};
+
+/* drag：mode any / order / bins */
+OPS.drag=(a,s)=>{
+  const ctl=$('#ctl'),st=G.st;
+  const cards=shuffle(a.cards.map((c,k)=>({...c,k})));
+  let h='';
+  if(a.mode==='bins')h+=`<div class="bins">${a.bins.map(b=>`<div class="bin" data-drop="${b.id}"><b>${esc(b.name)}</b><div class="in"></div></div>`).join('')}</div>`;
+  if(a.flow)h+=`<div class="flow" data-drop="flow" id="flow"><span class="ph">${a.flowPh||'把卡片依序拖到這裡'}</span></div>`;
+  h+=`<div class="cards">${cards.map(c=>`<button class="dc" data-k="${c.k}">${esc(c.txt)}</button>`).join('')}</div>`;
+  ctl.innerHTML=h;
+  const need=a.need??a.cards.filter(c=>c.ok!==false).length;let placed=0,oi=0;const seq=[];
+  const tgt=a.target||'flow';
+  const done=()=>{placed++;redraw();if(placed>=need)finish(gradeByMiss(G.miss),(a.doneTxt||'全部完成。')+(G.miss?`（這一步失誤 ${G.miss} 次）`:'（零失誤）'))};
+  dragBind(ctl,(k,id,el)=>{const c=a.cards[k];
+    if(a.mode==='bins'){
+      if(c.bin===id){const b=$(`.bin[data-drop="${id}"] .in`);b.insertAdjacentHTML('beforeend',`<span>${esc(c.txt)}</span>`);if(a.on)a.on(st,c);say('✅ '+(c.say||`「${c.txt}」放對了。`),'ok');snd('tap');done();return 'ok'}
+      oops(c.why||`「${c.txt}」不屬於這一類，再想想看。`);return false}
+    if(id!==tgt){say(`要拖到${a.tname||'指定的位置'}上喔。`);return false}
+    if(c.ok===false){oops(c.why);return 'gone'}
+    if(a.mode==='order'&&c.i!==oi){oops(c.why||`現在還不是「${c.txt}」的時候，想想哪一步要先做。`);return false}
+    oi++;seq.push(c.txt);
+    if(a.flow){const f=$('#flow');const ph=$('.ph',f);if(ph)ph.remove();f.insertAdjacentHTML('beforeend',`<span class="it"><em>${seq.length}</em>${esc(c.txt)}${c.note?` <small style="opacity:.75">${esc(c.note)}</small>`:''}</span>`)}
+    if(a.on)a.on(st,c);snd('tap');say('✅ '+(c.say||`「${c.txt}」放好了。`),'ok');done();return 'ok'});
+};
+
+/* hold：按住改變數值；fill 模式填滿即完成 */
+OPS.hold=(a,s)=>{
+  const st=G.st,ctl=$('#ctl');if(st[a.key]==null)st[a.key]=a.start??a.mn;
+  const pct=v=>(v-a.mn)/(a.mx-a.mn)*100;
+  const zone=a.zone&&a.target!=null?`<div class="z" style="left:${pct(a.target-a.tol[1])}%;width:${pct(a.target+a.tol[1])-pct(a.target-a.tol[1])}%"></div><div class="tg" style="left:calc(${pct(a.target)}% - 1px)"></div>`:'';
+  ctl.innerHTML=`<div class="meter" id="mt"><i></i>${zone}<span></span></div><button class="hb" id="hb">${a.btn||'按住'}</button>`;
+  const fmt=a.fmt||(v=>v.toFixed(0));
+  const upd=()=>{const v=st[a.key];$('#mt i').style.width=clamp(pct(v),0,100)+'%';$('#mt span').textContent=(a.label?a.label+' ':'')+fmt(v);if(TEST)window.__si.val=v};
+  upd();
+  let on=false,t0=0,v0=0,fin=false;const hb=$('#hb'),sig={signal:G.ac.signal};
+  const down=e=>{if(fin||on)return;if(e)e.preventDefault();on=true;t0=performance.now();v0=st[a.key];hb.classList.add('on');snd('tap');
+    loop(dt=>{if(!on)return false;st[a.key]=clamp(st[a.key]+a.rate*dt*SPD.hold,a.mn,a.mx);if(a.on)a.on(st,st[a.key]);upd();redraw();
+      if(a.fill&&st[a.key]>=a.mx){on=false;fin=true;hb.classList.remove('on');hb.disabled=true;if(a.after)a.after(st);redraw();finish(3,a.doneTxt||'完成。');return false}});};
+  const up=()=>{if(!on)return;on=false;hb.classList.remove('on');
+    if(a.fill)return;
+    if(performance.now()-t0<300&&Math.abs(st[a.key]-v0)<(a.mx-a.mn)*.03){say('要「按住不放」數值才會變化喔，再按一次。');return}
+    fin=true;hb.disabled=true;const v=st[a.key],d=Math.abs(v-a.target);
+    const g=d<=a.tol[0]?3:d<=a.tol[1]?2:1;
+    if(a.after)a.after(st,v,g);redraw();
+    finish(g,a.res?a.res(st,v,g):`結果 ${fmt(v)}，目標 ${fmt(a.target)}。`)};
+  hb.addEventListener('pointerdown',down,sig);
+  window.addEventListener('pointerup',up,sig);window.addEventListener('pointercancel',up,sig);
+  hb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down()}},sig);
+  hb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()},sig);
+  hb.addEventListener('contextmenu',e=>e.preventDefault(),sig);
+};
+
+/* keep：數值持續下降，按按鈕補回，撐過時間 */
+OPS.keep=(a,s)=>{
+  const st=G.st,ctl=$('#ctl');st[a.key]=a.max;let t=0,below=false,miss=0;
+  ctl.innerHTML=`<div class="meter" id="mt"><i></i><div class="tg" style="left:${a.min/a.max*100}%"></div><span></span></div><button class="hb" id="hb">${a.btn||'補充'}</button>`;
+  const upd=()=>{$('#mt i').style.width=st[a.key]/a.max*100+'%';$('#mt i').style.background=st[a.key]<a.min?'#D64545':'#00A3A3';$('#mt span').textContent=`剩 ${Math.max(0,a.time-t).toFixed(1)} 秒`;if(TEST)window.__si.val=st[a.key]};
+  $('#hb').addEventListener('pointerdown',e=>{e.preventDefault();st[a.key]=Math.min(a.max,st[a.key]+a.add);snd('tap');upd();redraw()},{signal:G.ac.signal});
+  $('#hb').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();st[a.key]=Math.min(a.max,st[a.key]+a.add);upd();redraw()}},{signal:G.ac.signal});
+  loop(dt=>{t+=dt;const r=a.decay*(1+a.up*t/a.time);st[a.key]=Math.max(0,st[a.key]-r*dt);
+    if(st[a.key]<a.min&&!below){below=true;miss++;st._miss=miss;say(`❌ 電量掉到紅線以下了（第 ${miss} 次）！${a.missTxt||''}`,'bad');snd('bad')}
+    if(st[a.key]>=a.min)below=false;
+    upd();redraw();
+    if(t>=a.time){finish(gradeByMiss(miss),(a.doneTxt||'撐過去了！')+`（掉到紅線以下 ${miss} 次）`);return false}});
+};
+
+/* timing：指針來回跑，進綠區按下 */
+OPS.timing=(a,s)=>{
+  const st=G.st,ctl=$('#ctl');let p=0,dir=1,sp=a.speed,k=0;const gs=[];
+  ctl.innerHTML=`<div class="tbar" id="tb"><div class="z" style="left:${a.zone[0]*100}%;width:${(a.zone[1]-a.zone[0])*100}%"></div><div class="p" id="tp"></div></div>
+   <div class="muted" style="text-align:center" id="tc">第 1 / ${a.n} 次</div><button class="hb" id="hb">${a.btn||'按！'}</button>`;
+  const press=()=>{if(k>=a.n)return;const c=(a.zone[0]+a.zone[1])/2,half=(a.zone[1]-a.zone[0])/2,d=Math.abs(p-c);
+    const g=d<=half*.45?3:d<=half?2:1;gs.push(g);if(a.hit)a.hit(st,k,g);k++;sp+=a.up||0;snd(g===3?'ok':g===2?'good':'bad');
+    say(['','❌ 偏掉了','👍 在綠區內','✅ 正中央！'][g],g>1?'ok':'bad');redraw();
+    $('#tc').textContent=k<a.n?`第 ${k+1} / ${a.n} 次`:'完成';
+    if(k>=a.n){const avg=gs.reduce((x,y)=>x+y,0)/gs.length;finish(avg>=2.6?3:avg>=1.8?2:1,(a.doneTxt||'')+`（${gs.map(x=>['','偏','好','準'][x]).join('／')}）`)}};
+  $('#hb').addEventListener('pointerdown',e=>{e.preventDefault();press()},{signal:G.ac.signal});
+  $('#hb').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press()}},{signal:G.ac.signal});
+  loop(dt=>{p+=dir*sp*SPD.timing*dt;if(p>1){p=1;dir=-1}if(p<0){p=0;dir=1}$('#tp').style.left=p*100+'%';if(TEST)window.__si.val=p;return k<a.n});
+};
+
+/* spot：點出舞台上有問題的地方 */
+OPS.spot=(a,s)=>{
+  const st=G.st;const left=new Set(Object.keys(a.bad));
+  $('#ctl').innerHTML=`<div class="muted" style="text-align:center" id="sc">還有 ${left.size} 個問題沒找到</div>`;
+  $('#sv').addEventListener('click',e=>{const el=e.target.closest('[data-h]');if(!el)return;const id=el.dataset.h;
+    if(left.has(id)){left.delete(id);const b=el.getBBox();st._rings.push({x:b.x+b.width/2,y:b.y+b.height/2,r:Math.max(b.width,b.height)/2+4});st.found=(st.found||[]).concat(id);
+      say('✅ '+a.bad[id],'ok');snd('ok');redraw();$('#sc').textContent=left.size?`還有 ${left.size} 個問題沒找到`:'全部找到了';
+      if(!left.size)finish(gradeByMiss(G.miss),(a.doneTxt||'全部找到了。')+(G.miss?`（誤判 ${G.miss} 次）`:'（零誤判）'))}
+    else if(a.ok&&a.ok[id])oops('這裡沒問題：'+a.ok[id])},{signal:G.ac.signal});
+};
+
+/* align：在舞台上拖動對準，再按確定 */
+OPS.align=(a,s)=>{
+  const st=G.st,sv=$('#sv'),ctl=$('#ctl');if(st[a.key]==null)st[a.key]=a.start??a.mn;
+  ctl.innerHTML=`<div class="row" style="justify-content:center"><button class="btn alt" id="am">◀</button><span class="mono" id="av"></span><button class="btn alt" id="ap">▶</button></div><button class="hb" id="hb">${a.btn||'確定'}</button>`;
+  const fmt=a.fmt||(v=>v.toFixed(1));const upd=()=>{$('#av').textContent=fmt(st[a.key]);if(TEST)window.__si.val=st[a.key];redraw()};upd();
+  const sig={signal:G.ac.signal};let dn=false;
+  const set=e=>{const p=svPt(e),vb=sv.viewBox.baseVal;const f=a.axis==='y'?p.y/vb.height:p.x/vb.width;st[a.key]=clamp(a.mn+f*(a.mx-a.mn),a.mn,a.mx);upd()};
+  sv.addEventListener('pointerdown',e=>{dn=true;e.preventDefault();set(e)},sig);
+  window.addEventListener('pointermove',e=>{if(dn)set(e)},sig);window.addEventListener('pointerup',()=>dn=false,sig);
+  const step=(a.mx-a.mn)/100;
+  $('#am').addEventListener('click',()=>{st[a.key]=clamp(st[a.key]-step,a.mn,a.mx);upd()},sig);
+  $('#ap').addEventListener('click',()=>{st[a.key]=clamp(st[a.key]+step,a.mn,a.mx);upd()},sig);
+  $('#hb').addEventListener('click',()=>{const v=st[a.key],d=Math.abs(v-a.target);const g=d<=a.tol[0]?3:d<=a.tol[1]?2:1;if(a.after)a.after(st,v,g);redraw();
+    finish(g,a.res?a.res(st,v,g):`偏差 ${fmt(Math.abs(v-a.target))}。`)},sig);
+};
+
+/* scrub：在舞台上來回刷，清掉目標點 */
+OPS.scrub=(a,s)=>{
+  const st=G.st,sv=$('#sv');const t0=performance.now();let dn=false;
+  $('#ctl').innerHTML=`<div class="muted" style="text-align:center" id="sc">還剩 ${st[a.key].length} 個</div>`;
+  const rub=e=>{const p=svPt(e);const n=st[a.key].length;st[a.key]=st[a.key].filter(q=>Math.hypot(q.x-p.x,q.y-p.y)>a.r);
+    if(st[a.key].length<n){snd('scrub');redraw();$('#sc').textContent=`還剩 ${st[a.key].length} 個`;
+      if(!st[a.key].length){const sec=(performance.now()-t0)/1000;finish(sec<=a.fast?3:2,`花了 ${sec.toFixed(1)} 秒${sec<=a.fast?'，又快又乾淨':''}。`)}}};
+  const sig={signal:G.ac.signal};
+  sv.addEventListener('pointerdown',e=>{dn=true;e.preventDefault();rub(e)},sig);
+  window.addEventListener('pointermove',e=>{if(dn||e.pointerType==='mouse')rub(e)},sig);
+  window.addEventListener('pointerup',()=>dn=false,sig);
+};
+
+/* watch：數據逐點出現，看到異常立刻按 */
+OPS.watch=(a,s)=>{
+  const st=G.st;st[a.key]=1;let t=0;
+  $('#ctl').innerHTML=`<button class="hb" id="hb">${a.btn||'🚨 通報異常'}</button>`;
+  $('#hb').addEventListener('pointerdown',e=>{e.preventDefault();const shown=st[a.key];
+    if(shown-1<a.badAt){oops(a.early||'現在的數據還正常，太早通報會讓產線白白停機。');return}
+    const late=shown-1-a.badAt;finish(late<=1?3:2,late<=1?'一出現異常就抓到了。':`晚了 ${late} 點才通報。`)},{signal:G.ac.signal});
+  loop(dt=>{t+=dt*1000;if(t>=a.every*SPD.watch){t=0;st[a.key]++;redraw();if(TEST)window.__si.val=st[a.key];
+    if(st[a.key]-1-a.badAt>a.late||st[a.key]>=a.pts.length){finish(1,'異常已經出現好幾點都沒通報，異常品可能已經流到下一站。');return false}}});
+};
+
+/* ===== 結算 ===== */
+function endLevel(){
+  const L=G.L,id=G.id,gs=G.grades;const avg=gs.reduce((a,b)=>a+b,0)/gs.length;
+  const score=Math.max(20,Math.round(avg/3*100));
+  const prev=SV.u[id]||{best:0,plays:0};
+  SV.u[id]={best:Math.max(prev.best,score),last:score,plays:(prev.plays||0)+1};
+  let fireTxt='';
+  if(G.daily){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(SV.lastDaily!==k){const y=new Date(d-864e5),yk=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;SV.fire=SV.lastDaily===yk?SV.fire+1:1;SV.lastDaily=k;fireTxt=`🔥 今日巡廠完成！連續 ${SV.fire} 天。`;unlock('fire')}}
+  save();unlock('first');if(score>=100)unlock('perfect');
+  if(L.ach)L.ach(G);
+  if(chLevels(1).every(x=>starsOf(x)===3))unlock('ch1');
+  const g=score>=90?'A':score>=70?'B':'C',stn=score>=90?3:score>=60?2:1;
+  const nxt=LVORD[LVORD.indexOf(id)+1];const hasNext=nxt&&!LV[nxt].dev&&LV[nxt].ch===L.ch;
+  const C=CH[L.ch-1];
+  const lines=score>=90?'太強了！每一步都踩在重點上，這就是工程師的手感。':score>=70?'很穩！有幾步差一點，看看下面的表現再挑戰一次。':'先別灰心，每個工程師都是從偏差開始學的。看完解說再來一次！';
+  page(`<div class="lv res">
+   <div class="card" style="text-align:center"><div class="muted">${esc(L.t)}｜結算</div>
+     <div class="big" style="margin:8px 0">${score}<span style="font-size:24px"> 分</span></div>
+     <div class="stars" style="font-size:30px">${starStr(stn)}</div><div style="font-weight:800;font-size:20px">評等 ${g} 級</div>
+     ${fireTxt?`<p><b>${fireTxt}</b></p>`:''}</div>
+   <div class="bot">${BOT}<div class="bubble">${lines}</div></div>
+   <h2 style="margin:6px 0 0">今天學到的重點</h2>
+   <div class="learn">${L.learn.map(x=>`<div><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div>
+   ${L.lib?`<div class="card"><b>想知道更多？</b> 到 ${C.fl} 看相關機台與圖解：<div class="rel" style="margin-top:6px">${L.lib.map(k=>`<button data-lib="${k}">${esc(libName(k))}</button>`).join('')}</div></div>`:''}
+   <div class="card"><b>每一步的表現</b><table class="pf">${L.steps.map((s,k)=>`<tr><td style="white-space:nowrap"><span class="stars">${starStr(gs[k])}</span></td><td><b>${esc(s.n)}</b><br><span class="muted">${G.res[k]||''}</span></td></tr>`).join('')}</table></div>
+   ${G.wrong.length?`<div class="card"><b>做錯的地方（看懂比做對更重要）</b><ul>${G.wrong.slice(0,8).map(w=>`<li><b>${esc(w.step)}</b>：${w.t}</li>`).join('')}</ul></div>`:''}
+   <div class="row" style="justify-content:center"><button class="btn alt" id="again">↺ 再玩一次</button><button class="btn alt" id="toch">回第 ${C.n} 章</button>${hasNext?`<button class="btn amb" id="nxl">下一關 →</button>`:''}</div></div>`);
+  if(score>=90)snd('win');
+  $('#again').onclick=()=>levelIntro(id);$('#toch').onclick=()=>chapter(L.ch);
+  if(hasNext)$('#nxl').onclick=()=>levelIntro(nxt);
+  $$('[data-lib]').forEach(b=>b.onclick=()=>openItem(b.dataset.lib));
+  G=null;
+}
+/* ===== ch1.js：第 1 章 半導體是什麼（5 關） ===== */
+const T=(x,y,s,o='')=>{o=o.replace(/fs=([\d.]+)/,'font-size="$1"');return `<text x="${x}" y="${y}" ${o} ${/font-size/.test(o)?'':'font-size="12"'} ${/fill=/.test(o)?'':'fill="#1F2A30"'} text-anchor="middle">${s}</text>`};
+const LN=(x1,y1,x2,y2,c='#1F2A30',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const ELEC=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#2F7FD1"/><text x="${x}" y="${y+3.5}" font-size="10" text-anchor="middle" fill="#fff" font-weight="900">−</text>`;
+const HOLE=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#D64545" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" fill="#D64545" font-weight="900">+</text>`;
+const BATT=(x,y,lab='')=>`<rect x="${x}" y="${y}" width="30" height="50" rx="4" fill="#1F2A30"/><rect x="${x+9}" y="${y-6}" width="12" height="6" fill="#1F2A30"/><rect x="${x+4}" y="${y+4}" width="22" height="18" fill="#FFB400"/>${T(x+15,y+18,'＋','font-weight="900"')}${T(x+15,y+42,'−','fill="#fff" font-weight="900"')}${lab}`;
+
+/* ---------- 1-1 導電實驗室 ---------- */
+const MAT={cu:{n:'銅',g:1},glass:{n:'玻璃',g:0},si:{n:'矽',g:.2}};
+function bulb(x,y,g,ring){return `${ring?`<circle cx="${x}" cy="${y}" r="${18+ring*34}" fill="none" stroke="#D64545" stroke-width="2" stroke-dasharray="5 4"/>`:''}
+ <circle cx="${x}" cy="${y}" r="${18+g*34}" fill="#FFB400" opacity="${.15+g*.45}"/>
+ <circle cx="${x}" cy="${y}" r="18" fill="${g>.05?'#FFE08A':'#eef0ea'}" stroke="#1F2A30" stroke-width="2.5"/>
+ <path d="M${x-7} ${y+4}q3-10 7 0q4-10 7 0" fill="none" stroke="${g>.05?'#E06A00':'#888'}" stroke-width="2"/>
+ <rect x="${x-9}" y="${y+16}" width="18" height="12" rx="2" fill="#5B6770"/>`}
+function l1draw(st){const m=st.mat?MAT[st.mat]:null;
+ return `<rect width="360" height="190" fill="#F7F8F5"/>
+ ${LN(45,70,45,40)}${LN(45,40,150,40)}${LN(210,40,300,40)}${LN(300,40,300,70)}${LN(300,123,300,165)}${LN(300,165,45,165)}${LN(45,165,45,120)}
+ ${BATT(30,70)}
+ <rect data-drop="gap" x="150" y="14" width="60" height="52" rx="8" fill="${m?'#fff':'#FFF7E0'}" stroke="${m?'#1F2A30':'#FFB400'}" stroke-width="2.5" stroke-dasharray="${m?'0':'6 4'}"/>
+ ${m?`<rect x="156" y="26" width="48" height="28" rx="4" fill="${st.mat==='cu'?'#C87533':st.mat==='glass'?'#BFE3EA':'#6F7C86'}"/>${T(180,45,m.n,'fill="#fff" font-weight="800" font-size="14"')}`:T(180,45,'材料放這裡','font-size="11" fill="#7a5600"')}
+ ${st.heat?`<g>${[160,180,200].map(x=>`<path d="M${x} 92q-8-12 0-24q8 12 0 24z" fill="#E06A00" opacity=".85"/>`).join('')}</g>${T(180,108,'加熱中','fill="#E06A00" font-weight="700"')}`:''}
+ ${st.lamp>0?`<g opacity="${.3+st.lamp/140}">${[150,165,180,195,210].map(x=>LN(x,105,x+(x-180)*.3,70,'#F2C200',3)).join('')}</g><circle cx="180" cy="118" r="12" fill="#F2C200"/>${T(180,145,'照光 '+Math.round(st.lamp)+'%','fill="#7a5600" font-weight="700"')}`:''}
+ ${bulb(300,95,st.g,st.ring)}
+ ${T(300,186,'燈泡亮度 '+Math.round(st.g*100)+'%','fs=11 fill="#5B6770"')}${T(45,186,'電池','fs=11 fill="#5B6770"')}`}
+const gT=T=>.2+clamp((T-25)/350,0,1)*.8, gL=L=>.2+L/100*.8;
+
+/* ---------- 1-2 摻雜 ---------- */
+const LPOS=[[1,1],[3,0],[2,2],[4,1]];
+function l2draw(st){const ox=68,oy=44,dx=56,dy=52;let b='',a='',e='';
+ for(let r=0;r<3;r++)for(let c=0;c<5;c++){const x=ox+c*dx,y=oy+r*dy;
+  if(c<4)b+=LN(x+15,y-3,x+dx-15,y-3,'#9aa39b',2)+LN(x+15,y+3,x+dx-15,y+3,'#9aa39b',2);
+  if(r<2)b+=LN(x-3,y+15,x-3,y+dy-15,'#9aa39b',2)+LN(x+3,y+15,x+3,y+dy-15,'#9aa39b',2);
+  const d=st.dop.find(q=>q[0]===c&&q[1]===r);
+  a+=`<circle cx="${x}" cy="${y}" r="15" fill="${d?(d[2]==='P'?'#2F7FD1':'#D64545'):'#5B6770'}"/>`+T(x,y+4,d?d[2]:'Si','fill="#fff" font-weight="800"');
+  if(d){const sh=(st.drift||0)%280;if(d[2]==='P'){let ex=x+20+sh;if(ex>ox+4*dx+20)ex-=280;e+=ELEC(ex,y-22)}else e+=HOLE(x+28,y+3)}}
+ const I=st.I||0;
+ return `<rect width="360" height="190" fill="#F7F8F5"/>
+ <rect data-drop="lat" x="40" y="18" width="282" height="160" rx="12" fill="#fff" stroke="#c9cfc6" stroke-width="2"/>${b}${a}${e}
+ ${I>0?`<rect x="6" y="40" width="22" height="110" rx="4" fill="#D64545"/>${T(17,100,'＋','fill="#fff" font-weight="900"')}<rect x="332" y="40" width="22" height="110" rx="4" fill="#2F7FD1"/>${T(343,100,'−','fill="#fff" font-weight="900"')}
+  <rect x="90" y="182" width="180" height="6" rx="3" fill="#e7e9e3"/><rect x="90" y="182" width="${I*1.8}" height="6" rx="3" fill="#00A3A3"/>`:''}
+ ${T(180,14,st.kind==='P'?'矽晶格（摻入磷 → N 型）':'矽晶格（摻入硼 → P 型）','fs=11 fill="#5B6770"')}`}
+
+/* ---------- 1-3 PN 接面 ---------- */
+const Imf=V=>1e-9*Math.exp(V/.026); // 遊戲簡化的二極體方程式（mA）
+function l3draw(st){const dep=st.dep,cx=125;let p='',n='';
+ for(let k=0;k<12;k++){const x=30+(k%4)*22+(k>7?6:0),y=68+Math.floor(k/4)*22;if(x<cx-dep/2-6)p+=HOLE(x,y)}
+ for(let k=0;k<12;k++){const x=cx+dep/2+16+(k%4)*22,y=68+Math.floor(k/4)*22;if(x<222)n+=ELEC(x,y)}
+ const fwd=st.bat==='fwd',rev=st.rev;
+ let chart='';
+ if(!rev){const pts=[];for(let v=0;v<=0.9;v+=.02){const i=Math.min(100,Imf(v));pts.push(`${250+v/0.9*95},${150-i}`)}
+  const V=st.V||0,I=Math.min(100,Imf(V));
+  chart=`<rect x="245" y="44" width="105" height="112" fill="#fff" stroke="#c9cfc6"/>${LN(250,150,345,150,'#5B6770',1)}${LN(250,150,250,48,'#5B6770',1)}
+  <line x1="250" y1="100" x2="345" y2="100" stroke="#D64545" stroke-dasharray="4 3" stroke-width="1.5"/>${T(320,96,'50 mA','fs=9 fill="#D64545"')}
+  <polyline points="${pts.join(' ')}" fill="none" stroke="#c9cfc6" stroke-width="1.5"/>
+  ${st.V!=null?`<circle cx="${250+V/0.9*95}" cy="${150-I}" r="4" fill="#00A3A3"/>`:''}
+  ${T(297,170,'電壓 V →','fs=9 fill="#5B6770"')}${T(262,40,'電流 I','fs=9 fill="#5B6770"')}`}
+ else{const R=st.R||0,br=R>5;
+  chart=`<rect x="245" y="44" width="105" height="112" fill="#fff" stroke="#c9cfc6"/>${T(297,66,'逆向電壓','fs=10 fill="#5B6770"')}${T(297,90,R.toFixed(1)+' V','fs=16 font-weight="800"')}
+  ${T(297,116,br?'崩潰！電流暴增':'電流 ≈ 0','fs=11 font-weight="700" fill="'+(br?'#D64545':'#1F9D55')+'"')}${T(297,140,'崩潰電壓 5 V','fs=9 fill="#7a5600"')}${T(297,151,'（遊戲簡化）','fs=9 fill="#7a5600"')}`}
+ return `<rect width="360" height="230" fill="#F7F8F5"/>
+ <rect x="20" y="52" width="${cx-20}" height="76" fill="#FBE6E6" stroke="#D64545" stroke-width="2"/>
+ <rect x="${cx}" y="52" width="${230-cx}" height="76" fill="#E6EEF9" stroke="#2F7FD1" stroke-width="2"/>
+ <rect x="${cx-dep/2}" y="52" width="${dep}" height="76" fill="#FFF2CC" opacity=".9"/>${T(cx,145,'空乏區 '+Math.round(dep)+'（寬度）','fs=10 fill="#7a5600"')}
+ ${p}${n}${T(50,145,'P 型（電洞多）','fs=11 fill="#D64545" font-weight="700"')}${T(200,145,'N 型（電子多）','fs=11 fill="#2F7FD1" font-weight="700"')}
+ ${LN(20,90,8,90)}${LN(8,90,8,22)}${LN(230,90,238,90)}${LN(238,90,238,22)}${LN(8,22,70,22)}${LN(178,22,238,22)}
+ <rect data-drop="bat" x="70" y="6" width="108" height="34" rx="8" fill="${st.bat?'#1F2A30':'#FFF7E0'}" stroke="${st.bat?'#1F2A30':'#FFB400'}" stroke-width="2" stroke-dasharray="${st.bat?0:'6 4'}"/>
+ ${st.bat?T(124,28,(rev?'＋接 N　−接 P':'＋接 P　−接 N'),'fill="#fff" font-weight="800"'):T(124,28,'電池放這裡','fs=11 fill="#7a5600"')}
+ ${chart}
+ ${!rev&&st.V!=null?T(124,180,`電壓 ${(st.V).toFixed(2)} V　電流 ${Math.min(999,Imf(st.V)).toFixed(1)} mA`,'fs=13 font-weight="800"'):''}
+ ${fwd&&!rev&&Imf(st.V||0)>50?T(124,200,'二極體導通了！','fs=12 fill="#1F9D55" font-weight="800"'):''}`}
+
+/* ---------- 1-4 電晶體 ---------- */
+function l4draw(st){const Vg=st.Vg||0,dens=clamp((Vg-.35)/.65,0,1),I=clamp((Vg-.7)/.8,0,1);
+ let ch='';const nE=Math.round(dens*8);for(let k=0;k<nE;k++)ch+=ELEC(140+k*12,118);
+ const bits=(st.bits||[]).map((b,k)=>`<rect x="${30+k*34}" y="178" width="28" height="28" rx="6" fill="${b.ok?'#1F2A30':'#D64545'}"/>${T(44+k*34,197,b.v,'fill="#fff" font-weight="900" font-size="15"')}`).join('');
+ return `<rect width="360" height="220" fill="#F7F8F5"/>
+ <rect x="30" y="108" width="300" height="60" fill="#FBE6E6" stroke="#D64545" stroke-width="2"/>${T(290,160,'P 型基板','fs=11 fill="#D64545" font-weight="700"')}
+ <rect x="45" y="108" width="80" height="26" fill="#bcd3f2" stroke="#2F7FD1" stroke-width="2"/>${T(85,126,'N+','fill="#2F7FD1" font-weight="800"')}
+ <rect x="235" y="108" width="80" height="26" fill="#bcd3f2" stroke="#2F7FD1" stroke-width="2"/>${T(275,126,'N+','fill="#2F7FD1" font-weight="800"')}
+ <rect x="125" y="100" width="110" height="8" fill="#BFE3EA" stroke="#00A3A3"/>
+ <rect x="125" y="70" width="110" height="30" fill="${st.gate||Vg>.7?'#FFB400':'#8b949b'}" stroke="#1F2A30" stroke-width="2"/>${T(180,90,'閘極 G','font-weight="800"')}
+ ${ch}
+ ${LN(85,108,85,50)}${LN(275,108,275,50)}${LN(180,70,180,50)}${T(85,44,'源極 S','font-weight="700"')}${T(275,44,'汲極 D','font-weight="700"')}${T(180,44,'Vg '+Vg.toFixed(2)+' V','font-weight="700" class="mono"')}
+ <rect x="110" y="6" width="140" height="16" rx="4" fill="#e7e9e3"/><rect x="110" y="6" width="${(st.gate!=null&&st.bits?st.gate:I)*140}" height="16" rx="4" fill="#00A3A3"/>
+ ${st.bits?'':`<line x1="${110+clamp((1-.7)/.8,0,1)*140}" y1="3" x2="${110+clamp((1-.7)/.8,0,1)*140}" y2="25" stroke="#D64545" stroke-width="3"/>`}${T(70,18,'汲極電流','fs=11 fill="#5B6770"')}
+ ${st.bits?T(180,172,'輸出的位元（目標 1 0 1 1）','fs=11 fill="#5B6770"')+bits:''}`}
+
+/* ---------- 1-5 DRAM ---------- */
+function l5draw(st){const q=st.q||0,h=100*q/100;
+ return `<rect width="360" height="210" fill="#F7F8F5"/>
+ ${LN(40,30,320,30,'#7A5CC9',4)}${T(300,22,'字元線 WL','fs=11 fill="#7A5CC9" font-weight="700"')}
+ ${LN(50,30,50,200,'#2F7FD1',4)}${T(50,206,'位元線 BL','fs=11 fill="#2F7FD1" font-weight="700"')}
+ <rect x="100" y="64" width="70" height="40" rx="8" fill="${st.wl?'#FFB400':'#fff'}" stroke="#1F2A30" stroke-width="2.5"/>${T(135,89,'電晶體','font-weight="800"')}
+ ${LN(135,30,135,64,'#7A5CC9',3)}${LN(50,84,100,84)}${LN(170,84,215,84)}
+ <rect x="215" y="60" width="80" height="110" rx="6" fill="#fff" stroke="#1F2A30" stroke-width="3"/>
+ <rect x="218" y="${167-h*1.04}" width="74" height="${h*1.04}" fill="#00A3A3" opacity=".85"/>
+ <line x1="210" y1="${167-52}" x2="300" y2="${167-52}" stroke="#D64545" stroke-width="2.5" stroke-dasharray="6 4"/>${T(330,121,'可判讀','fs=10 fill="#D64545"')}${T(330,133,'下限','fs=10 fill="#D64545"')}
+ ${T(255,186,'電容 '+Math.round(q)+'%','font-weight="800"')}
+ ${q>0&&q<100?`<circle cx="${228+(Date.now()/40)%50}" cy="172" r="2.5" fill="#00A3A3" opacity=".7"/>`:''}
+ <rect x="80" y="140" width="110" height="44" rx="10" fill="#1F2A30"/>${T(135,158,'讀到的值','fs=11 fill="#cfd6da"')}${T(135,177,q>=50?'1':q>0?'？（不確定）':'0','fill="#FFB400" font-weight="900" font-size="16"')}`}
+
+addLevels(1,[
+{id:'1-1',t:'第一關：導電實驗室',en:'Conductors, Semiconductors & Insulators',topics:'導體／半導體／絕緣體、溫度與光照的影響、三代半導體',
+ order:'新人報到第一天！先到 1F 實驗室搞懂：晶片為什麼要用「半導體」？把三種材料接進電路，看看燈泡的反應。',
+ tip:'燈泡越亮，代表材料越容易讓電流通過。記住半導體的關鍵字：<b>可以被控制</b>。',
+ rules:[['把材料卡拖進電路中間的空格，觀察燈泡亮度',1],['按住按鈕加熱或照光，燈泡亮到紅色虛線圈時放開',1],['分類卡片時，卡片不會用顏色提示答案，要看文字判斷',0]],
+ learn:[['導電度三分法','導體（銅、鋁）自由電子多；絕緣體（玻璃、塑膠）幾乎沒有；半導體介於中間，約 10⁻⁸～10³ S/cm（NTP 檔案一）。'],['半導體可以被「控制」','溫度、光照、雜質都會大幅改變半導體的導電性——正因為能被控制，才做得成開關與感測器。'],['一、二、三代半導體','矽、鍺是第一代；砷化鎵等化合物是第二代；氮化鎵、碳化矽是第三代，耐高電壓、高溫。']],
+ lib:['cond','gen'],h:190,
+ init:()=>({mat:null,g:0,T:25,L:0,lamp:0,heat:false,ring:0}),draw:l1draw,
+ intro:'把三種材料都放進電路試試看，順序隨你。',
+ steps:[
+ {n:'測試材料',ins:'把三種材料一一拖進電路中間的空格',sub:'每放一個，觀察燈泡亮度。',a:{t:'drag',mode:'any',target:'gap',tname:'電路中間的空格',
+   cards:[{id:'cu',txt:'銅',say:'燈泡超亮！銅裡有大量可以自由移動的電子。'},{id:'glass',txt:'玻璃',say:'完全不亮。玻璃的電子被原子綁得很緊，幾乎動不了。'},{id:'si',txt:'矽',say:'微微亮。矽的導電能力介於銅和玻璃之間。'}],
+   on:(st,c)=>{st.mat=c.id;st.g=MAT[c.id].g},doneTxt:'三種材料都測過了：銅很亮、矽微亮、玻璃不亮。'},
+  ex:'材料能不能導電，看的是有沒有「能自由移動的電子」。金屬的最外層電子幾乎不受束縛，所以導電很好；玻璃、塑膠的電子被牢牢綁住，是絕緣體。半導體介於兩者之間——NTP 教材（檔案一）指出半導體的導電度大約落在 10⁻⁸ 到 10³ S/cm，範圍非常廣，因為它很容易受到<b>雜質、溫度、光照</b>影響。這個「容易被改變」的特性，正是晶片能用它做出開關的原因。'},
+ {n:'加熱矽',pre:st=>{st.mat='si';st.g=gT(25);st.T=25;st.ring=gT(235)},ins:'按住加熱，讓燈泡亮到紅色虛線圈時放開',sub:'溫度越高越亮，但別超過虛線太多。',
+  a:{t:'hold',key:'T',mn:25,mx:400,rate:90,target:235,tol:[12,30],btn:'🔥 按住加熱',label:'溫度',fmt:v=>Math.round(v)+' °C',
+   on:(st,v)=>{st.g=gT(v);st.heat=true},after:st=>{st.heat=false},res:(st,v,g)=>`停在 ${Math.round(v)} °C，燈泡亮度 ${Math.round(gT(v)*100)}%（目標約 235 °C）。${v>265?'加熱過頭了，亮度超過虛線。':v<205?'溫度還不夠，亮度沒到虛線。':''}`},
+  ex:'半導體裡的電子平常大多被鍵結綁住，溫度升高時，有更多電子得到足夠能量掙脫出來，能導電的載子變多，電阻下降——所以加熱矽，燈泡變亮。金屬剛好相反：溫度升高時原子振動加劇、擋住電子，電阻反而上升。這也是為什麼晶片規格一定會寫「工作溫度範圍」，溫度跑掉，電性就跟著跑掉。<span class="tag t-game">遊戲簡化</span> 燈泡亮度與溫度的對應是為了遊戲設定的。'},
+ {n:'照光',pre:st=>{st.T=25;st.L=0;st.lamp=0;st.g=gL(0);st.ring=gL(69)},ins:'按住開燈照射矽，讓燈泡亮到紅色虛線圈時放開',sub:'這次不加熱，只用光。',
+  a:{t:'hold',key:'L',mn:0,mx:100,rate:40,target:69,tol:[4,10],btn:'💡 按住加強照光',label:'光強度',fmt:v=>Math.round(v)+'%',
+   on:(st,v)=>{st.lamp=v;st.g=gL(v)},res:(st,v)=>`光強度 ${Math.round(v)}%，亮度 ${Math.round(gL(v)*100)}%（目標約 69%）。`},
+  ex:'光也是一種能量。光子打到半導體時，能把電子從鍵結裡「敲」出來，同時留下一個空位（電洞），讓導電性上升，這叫做<b>光電導效應</b>。手機相機的影像感測器、太陽能電池都是利用半導體「吸收光、產生電子」的特性。這也提醒我們：在晶圓廠裡，光是會影響電性的變因之一。'},
+ {n:'分類材料',draw:()=>'',ins:'把材料分到導體、半導體、絕緣體',sub:'卡片都同一個顏色，要靠文字判斷。',
+  a:{t:'drag',mode:'bins',bins:[{id:'c',name:'導體'},{id:'s',name:'半導體'},{id:'i',name:'絕緣體'}],
+   cards:[{txt:'銅',bin:'c',why:'銅是金屬導體，晶片裡的金屬導線就是用銅做的。'},{txt:'鋁',bin:'c',why:'鋁也是金屬導體，早期晶片的導線用鋁。'},
+    {txt:'矽',bin:'s',why:'矽是最主要的半導體材料（第一代），晶圓就是用矽做的。'},{txt:'鍺',bin:'s',why:'鍺和矽一樣是元素半導體（第一代），最早的電晶體就用鍺。'},
+    {txt:'砷化鎵',bin:'s',why:'砷化鎵是化合物半導體（第二代），常用在高頻通訊與發光元件。'},{txt:'玻璃',bin:'i',why:'玻璃的電子被綁得很緊，是絕緣體。'},{txt:'塑膠',bin:'i',why:'塑膠是絕緣體，常用在電線外皮與封裝材料。'}],doneTxt:'七種材料都分好了。'},
+  ex:'晶片同時需要三種材料：<b>導體</b>當導線（銅、鋁）、<b>半導體</b>做電晶體（矽）、<b>絕緣體</b>把線路隔開（二氧化矽等）。半導體還依材料分成三代（NTP 檔案一）：第一代是矽、鍺等「元素半導體」；第二代是砷化鎵等「化合物半導體」，適合高頻、光電；第三代是氮化鎵、碳化矽等寬能隙材料，耐高電壓、高溫，用在電動車與快充。'}
+ ]},
+
+{id:'1-2',t:'第二關：摻雜實驗',en:'Doping: N-type & P-type',topics:'價電子、N 型（磷）、P 型（硼）、離子植入與擴散',
+ order:'純矽導電性很差，派不上用場。今天的任務是「加料」：在矽晶格裡摻入特定原子，做出兩種半導體，並搞懂工廠是怎麼加料的。',
+ tip:'矽有 4 個價電子。數一數加進去的原子有幾個價電子，就知道會多出電子還是少了電子。',
+ rules:[['把原子卡拖進矽晶格裡',1],['小心：卡片裡混了不屬於這一步的原子',1],['按住加電壓時，可以分很多次按，直到電流填滿',0]],
+ learn:[['N 型＝多出電子','磷、砷有 5 個價電子，和矽鍵結後多出 1 個自由電子，多數載子是電子（Negative）。'],['P 型＝多出電洞','硼、鎵只有 3 個價電子，少了 1 個電子形成電洞，多數載子是電洞（Positive）。'],['工廠怎麼摻雜','主流是離子植入：劑量決定濃度、能量決定深度，打完要退火修復晶格（NTP 檔案二）。']],
+ lib:['dope'],h:190,
+ init:()=>({dop:[],kind:'P',drift:0,I:0}),draw:l2draw,
+ steps:[
+ {n:'摻入磷',ins:'把 3 個「磷 P」拖進矽晶格',sub:'看看晶格裡出現了什麼。',
+  a:{t:'drag',mode:'any',target:'lat',tname:'矽晶格',need:3,
+   cards:[{txt:'磷 P'},{txt:'磷 P'},{txt:'磷 P'},{txt:'硼 B',ok:false,why:'硼只有 3 個價電子，加進去會產生電洞（P 型）。這一步要做的是 N 型，需要 5 個價電子的磷。'}],
+   on:st=>{st.dop.push([...LPOS[st.dop.length],'P'])},doneTxt:'3 個磷原子就位，晶格裡出現了藍色的自由電子。'},
+  ex:'矽有 4 個價電子，會和上下左右 4 個鄰居各共用一對電子，形成穩定的共價鍵。磷有 <b>5 個</b>價電子，其中 4 個拿去鍵結，<b>多出 1 個</b>幾乎不受束縛，很容易變成自由電子。這種以電子為主要載子的半導體叫 <b>N 型</b>（Negative，電子帶負電）。只要極少量的磷，導電性就能提高好幾個數量級。'},
+ {n:'加電壓',ins:'按住加電壓，讓電流條填滿',sub:'可以分很多次按。',
+  a:{t:'hold',fill:1,key:'I',mn:0,mx:100,rate:45,btn:'⚡ 按住加電壓',label:'電流',fmt:v=>Math.round(v)+'%',on:(st,v)=>{st.drift=v*3.2},doneTxt:'電流填滿了，自由電子朝正極移動。'},
+  ex:'兩端加上電壓後，帶負電的自由電子會被正極吸引、往同一個方向漂移，這就是電流。N 型半導體的「多數載子」是電子。注意：整塊材料仍然是電中性的——磷原子少掉那個電子後變成帶正電的離子，固定在晶格上不會動，會動的只有電子。'},
+ {n:'摻入硼',pre:st=>{st.dop=[];st.kind='B';st.I=0;st.drift=0},ins:'換一塊新晶格，把 3 個「硼 B」拖進去',sub:'這次出現的是什麼？',
+  a:{t:'drag',mode:'any',target:'lat',tname:'矽晶格',need:3,
+   cards:[{txt:'硼 B'},{txt:'硼 B'},{txt:'硼 B'},{txt:'磷 P',ok:false,why:'磷有 5 個價電子，會多出自由電子（N 型）。這一步要做的是 P 型，需要 3 個價電子的硼。'}],
+   on:st=>{st.dop.push([...LPOS[st.dop.length],'B'])},doneTxt:'3 個硼原子就位，晶格裡出現了紅框的「電洞」。'},
+  ex:'硼只有 <b>3 個</b>價電子，跟 4 個鄰居鍵結時<b>少了 1 個電子</b>，留下一個空位，叫做<b>電洞</b>。旁邊的電子很容易跳進來補位，結果空位就跑到別處——看起來就像一個帶正電的粒子在移動。以電洞為主要載子的半導體叫 <b>P 型</b>（Positive）。電晶體就是把 N 型和 P 型區域組合在一起做出來的。'},
+ {n:'分類雜質',draw:()=>'',ins:'把這些摻雜原子分到「N 型」或「P 型」',sub:'想想它們有幾個價電子。',
+  a:{t:'drag',mode:'bins',bins:[{id:'n',name:'做成 N 型'},{id:'p',name:'做成 P 型'}],
+   cards:[{txt:'磷 P',bin:'n',why:'磷在週期表第 15 族，有 5 個價電子，會多出電子 → N 型。'},{txt:'砷 As',bin:'n',why:'砷和磷同族（第 15 族），5 個價電子 → N 型。'},
+    {txt:'硼 B',bin:'p',why:'硼在第 13 族，只有 3 個價電子，會形成電洞 → P 型。'},{txt:'鎵 Ga',bin:'p',why:'鎵和硼同族（第 13 族），3 個價電子 → P 型。'},{txt:'銦 In',bin:'p',why:'銦也在第 13 族，3 個價電子 → P 型。'}],doneTxt:'雜質分類完成。'},
+  ex:'判斷規則只有一條：<b>比矽多一個價電子（第 15 族：磷、砷）→ N 型；比矽少一個（第 13 族：硼、鎵、銦）→ P 型</b>。晶圓廠最常用的是磷、砷（N 型）和硼（P 型）。這些原子在工廠裡叫做「摻雜物」或「雜質」，但它們是刻意加進去的，跟汙染的雜質意思不同。'},
+ {n:'工廠怎麼摻雜',draw:()=>'',ins:'把描述分到「離子植入」或「熱擴散」',sub:'這是真實晶圓廠用的兩種加料方法。',
+  a:{t:'drag',mode:'bins',bins:[{id:'imp',name:'離子植入'},{id:'dif',name:'熱擴散'}],
+   cards:[{txt:'把雜質離子加速，直接「打」進矽晶格',bin:'imp',why:'「加速打入」是離子植入的做法；擴散是靠高溫慢慢滲進去。'},{txt:'劑量和深度都能精準控制，是現在的主流',bin:'imp',why:'離子植入可以分別控制劑量（濃度）與能量（深度），所以是主流。'},
+    {txt:'會把晶格打壞，之後一定要退火修復',bin:'imp',why:'高速離子撞進晶格會造成損傷，所以離子植入後要退火。'},{txt:'在高溫下讓雜質從表面慢慢滲進去',bin:'dif',why:'這是熱擴散的原理。'},{txt:'製程與設備較單純，但控制精度較低',bin:'dif',why:'熱擴散設備簡單，但雜質會往各方向擴散，不容易精準控制。'}],doneTxt:'兩種方法的差別分清楚了。'},
+  ex:'NTP 教材（檔案二）比較了兩種方法：<b>離子植入</b>把雜質離子加速直接打進晶格，<b>劑量（ions/cm²）決定濃度、能量決定深度</b>，可以精準控制，是現在的主流，但會打壞晶格，必須<b>退火</b>修復並活化雜質。<b>熱擴散</b>在高溫下讓雜質慢慢滲入，設備單純，但雜質會往旁邊擴散、精度較低。檔案三也提到：劑量一偏，電晶體的臨界電壓（Vt）就會跑掉，所以植入站是 SPC 管制圖的常客。'}
+ ]},
+
+{id:'1-3',t:'第三關：PN 接面與二極體',en:'PN Junction & Diode',topics:'空乏區、順向偏壓、導通電壓、逆向偏壓與崩潰',
+ order:'把 P 型和 N 型接在一起，就是電子元件的基礎「PN 接面」。今天要測出這顆二極體什麼時候導通、什麼時候擋住電流。',
+ tip:'注意中間黃色的「空乏區」：它變窄，電流才過得去；它變寬，電流就被擋住。',
+ rules:[['電池有兩種接法，選對方向才會導通',1],['加電壓要慢，電流曲線一往上翹就放開',1],['逆向測試不能超過崩潰電壓',1]],
+ learn:[['空乏區','P、N 接觸處，電子和電洞互相中和，留下沒有自由載子的區域，像一道牆擋住電流。'],['順向約 0.6–0.7 V 導通','正極接 P、負極接 N，空乏區變窄，矽二極體約 0.6–0.7 V 開始大量導通。'],['逆向擋住、超過就崩潰','反接時空乏區變寬，只有極小漏電；超過崩潰電壓電流暴增，一般二極體可能損壞。']],
+ lib:['pn','diode'],h:230,ach:G=>{if(G.grades[1]===3)unlock('led')},
+ init:()=>({dep:30,bat:null,V:null,R:0,rev:false}),draw:l3draw,
+ steps:[
+ {n:'接上電池',ins:'選一種電池接法，拖到上方的電池位置',sub:'想讓二極體導通，正極要接哪一邊？',
+  a:{t:'drag',mode:'any',target:'bat',tname:'上方的電池位置',need:1,
+   cards:[{txt:'正極接 P、負極接 N',say:'接好了！這叫「順向偏壓」。'},{txt:'正極接 N、負極接 P',ok:false,why:'這是「逆向偏壓」：電洞被拉向負極、電子被拉向正極，空乏區反而變寬，幾乎沒有電流。第 3 步會專門測它。'},{txt:'兩端都接在 P 型上',ok:false,why:'兩端都接在 P 區，電流根本沒有經過 PN 接面，等於只是在測一塊 P 型半導體。'}],
+   on:st=>{st.bat='fwd';st.V=0},doneTxt:'電池以順向偏壓接上了。'},
+  ex:'<b>順向偏壓</b>是把正極接 P、負極接 N。正極把 P 區的電洞推向接面、負極把 N 區的電子推向接面，空乏區被壓窄，電流就有機會通過。反過來接就是<b>逆向偏壓</b>，空乏區被拉寬，電流幾乎過不去。這個「只讓電流單向通過」的特性，就是二極體的用途：整流（交流變直流）、保護電路。'},
+ {n:'加順向電壓',ins:'慢慢加電壓，電流一越過紅色虛線（50 mA）就放開',sub:'看右邊的曲線：電壓到某個值後，電流會突然暴增。',
+  a:{t:'hold',key:'V',mn:0,mx:1,rate:.12,target:.64,tol:[.015,.035],btn:'⚡ 按住加電壓',label:'電壓',fmt:v=>v.toFixed(2)+' V',
+   on:(st,v)=>{st.dep=Math.max(4,30*(1-v/.75))},res:(st,v,g)=>`停在 ${v.toFixed(2)} V，電流 ${Math.min(999,Imf(v)).toFixed(1)} mA。${v>.68?'電壓加過頭，電流已經衝很高了（真實電路會限流保護）。':v<.6?'電流還沒明顯上升。':''}`},
+  ex:'二極體的電流不是跟電壓成正比，而是<b>指數上升</b>：電壓還低時電流幾乎是 0，超過某個門檻後一點點電壓就讓電流暴增。<span class="tag t-real">真實參考</span> 矽二極體大約在 <b>0.6–0.7 V</b> 開始明顯導通；LED 用的是別的半導體材料，導通電壓依顏色約 1.8–3.3 V。所以實際電路一定會串聯電阻限流，否則電流衝過頭會燒壞元件。'},
+ {n:'逆向偏壓',pre:st=>{st.rev=true;st.dep=30;st.R=0},ins:'電池反接了。慢慢加逆向電壓到約 4 V 放開，絕對不要超過 5 V',sub:'觀察空乏區的寬度。',
+  a:{t:'hold',key:'R',mn:0,mx:7,rate:1.1,target:4,tol:[.25,.6],btn:'⚡ 按住加逆向電壓',label:'逆向電壓',fmt:v=>v.toFixed(1)+' V',
+   on:(st,v)=>{st.dep=Math.min(90,30+v*11)},res:(st,v)=>v>5?`衝到 ${v.toFixed(1)} V，超過崩潰電壓，電流暴增！一般二極體這時可能已經燒毀。`:`停在 ${v.toFixed(1)} V，空乏區變寬，電流幾乎是 0。`},
+  ex:'逆向偏壓時，空乏區被拉寬，只剩極微小的漏電流——二極體把電流「擋住」了。但電壓再加大，到了<b>崩潰電壓</b>，電流會突然暴增。一般二極體崩潰時可能因為過熱而損壞；但<b>稽納二極體（Zener）</b>刻意設計在固定電壓崩潰，用來穩壓。<span class="tag t-game">遊戲簡化</span> 崩潰電壓設為 5 V；真實元件依設計從幾伏到上千伏都有。'},
+ {n:'判斷導通',draw:()=>'',ins:'判斷每種情況下，矽二極體「導通」還是「不導通」',sub:'想想偏壓方向和電壓大小。',
+  a:{t:'drag',mode:'bins',bins:[{id:'on',name:'導通（電流大）'},{id:'off',name:'不導通（幾乎沒電流）'}],
+   cards:[{txt:'順向 0.75 V',bin:'on',why:'順向而且超過約 0.6–0.7 V，空乏區被壓窄，大量導通。'},{txt:'順向 1.0 V',bin:'on',why:'順向且遠超過導通電壓，導通（實際電路要限流）。'},
+    {txt:'順向 0.3 V',bin:'off',why:'雖然是順向，但還沒到約 0.6–0.7 V，電流非常小。'},{txt:'逆向 3 V',bin:'off',why:'逆向偏壓且沒到崩潰電壓，空乏區變寬，只有極小漏電。'},
+    {txt:'逆向超過崩潰電壓',bin:'on',why:'崩潰後電流會暴增——是「導通」，但一般二極體可能因此損壞。'},{txt:'完全沒接電池',bin:'off',why:'沒有外加電壓，就沒有電流流過。'}],doneTxt:'六種情況都判斷完了。'},
+  ex:'整理二極體的三種狀態：<b>順向且超過約 0.6–0.7 V → 導通</b>；<b>順向但電壓不夠或逆向偏壓 → 幾乎不導通</b>；<b>逆向超過崩潰電壓 → 電流暴增</b>。PN 接面不只用在二極體，電晶體裡也到處都是 PN 接面——下一關就會用到。'}
+ ]},
+
+{id:'1-4',t:'第四關：電晶體與線寬',en:'MOSFET, Line Width & Moore\'s Law',topics:'閘極／源極／汲極、臨界電壓、數位 0 與 1、線寬演進、摩爾定律',
+ order:'晶片裡有數十億顆電晶體，每一顆都是一個用電壓控制的開關。今天親手打開一顆電晶體，再看看它這五十年怎麼越縮越小。',
+ tip:'閘極加正電壓，會把電子吸到閘極下方，連成一條「通道」。通道一形成，電流就流得過去。',
+ rules:[['按住加閘極電壓，電流條碰到紅線時放開',1],['抓節拍：指針進綠區時按下',1],['線寬卡片沒有編號，單位有 µm 也有 nm，要自己換算',1]],
+ learn:[['電晶體＝電壓控制的開關','閘極電壓超過臨界電壓（Vt），閘極下方形成通道，源極到汲極導通；這就是數位的 1 與 0。'],['線寬一路縮小','從 1971 年的 10 µm 到 2020 年的 5 nm（NTP 檔案一）；但現在的「幾奈米」是世代名稱，已不等於實際線寬。'],['摩爾定律','摩爾 1975 年修正為「電晶體數約每 2 年加倍」；常聽到的 18 個月是另一位英特爾主管對「效能」的估計。']],
+ lib:['mos','node','moore'],h:220,
+ init:()=>({Vg:0}),draw:l4draw,
+ steps:[
+ {n:'打開通道',ins:'按住加閘極電壓，電流條碰到紅線時放開',sub:'看閘極下方慢慢出現的電子。',
+  a:{t:'hold',key:'Vg',mn:0,mx:2,rate:.5,target:1,tol:[.04,.1],btn:'⚡ 按住加閘極電壓',label:'Vg',fmt:v=>v.toFixed(2)+' V',
+   res:(st,v)=>`停在 ${v.toFixed(2)} V。${v<.7?'電壓還沒超過臨界電壓，通道沒打開，電流是 0。':v>1.1?'電壓加過頭，電流超過紅線。':'通道打開，電流剛好到紅線。'}`},
+  ex:'這是 N 通道 MOSFET（金屬–氧化物–半導體場效電晶體）。閘極下面隔著一層很薄的絕緣層，閘極加正電壓時，會把 P 型基板裡少量的電子吸到絕緣層正下方，聚成一條 N 型的<b>通道</b>，把源極和汲極連起來。能讓通道形成的最低電壓叫<b>臨界電壓 Vt</b>。NTP 檔案三提醒：離子植入劑量一偏，Vt 就會跑掉，晶片可能開不了或關不緊。<span class="tag t-game">遊戲簡化</span> 本關 Vt 設為 0.7 V。'},
+ {n:'打出 1 0 1 1',pre:st=>{st.Vg=0;st.bits=[];st.gate=0},ins:'指針進綠區時按下，依序送出 1、0、1、1',sub:'每按一次，電晶體就切換一次開或關。',
+  a:{t:'timing',n:4,zone:[.42,.58],speed:.9,up:.12,btn:'按下送出位元',hit:(st,k,g)=>{const v=[1,0,1,1][k];st.gate=v;st.bits.push({v,ok:g>1})},doneTxt:'送出了 4 個位元'},
+  ex:'數位電路用電晶體的「開＝1、關＝0」來表示資料。CPU 裡有一個<b>時脈</b>，就像節拍器，指揮數十億顆電晶體在同一個節拍上切換；時脈 3 GHz 代表每秒切換約 30 億次。拍子沒抓準，讀到的位元就會錯，這也是為什麼電晶體切換速度、訊號延遲是晶片設計的核心。'},
+ {n:'認識三個端點',draw:()=>'',ins:'把描述分到閘極、源極、汲極',sub:'剛才的圖已經收起來了，靠記憶判斷。',
+  a:{t:'drag',mode:'bins',bins:[{id:'g',name:'閘極 Gate'},{id:'s',name:'源極 Source'},{id:'d',name:'汲極 Drain'}],
+   cards:[{txt:'加電壓來控制通道開或關',bin:'g',why:'控制開關的是閘極，它不直接讓電流流過。'},{txt:'下方隔著一層很薄的絕緣層',bin:'g',why:'閘極和通道之間隔著閘極介電層（早期是二氧化矽，先進製程用 high-k 材料）。'},
+    {txt:'電子從這裡出發、進入通道',bin:'s',why:'源極是載子的來源（Source），N 通道電晶體的電子從源極出發。'},{txt:'流過通道的電子從這裡被收集',bin:'d',why:'汲極把流過通道的載子「汲取」出去（Drain）。'}],doneTxt:'三個端點都認識了。'},
+  ex:'記法：<b>源極</b>是載子的源頭，<b>汲極</b>把載子汲走，<b>閘極</b>像水閘控制開關。NTP 檔案二提到：先進製程的閘極介電層改用 <b>high-k</b> 材料，讓絕緣層在物理上可以厚一點、減少漏電，又維持控制能力；這層膜通常用<b>原子層沉積（ALD）</b>一層一層長出來。'},
+ {n:'線寬演進',draw:()=>'',ins:'把製程線寬從「最粗」排到「最細」',sub:'注意單位：1 µm（微米）＝ 1000 nm（奈米）。',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'從最粗開始，依序拖到這裡',
+   cards:[{txt:'10 µm',i:0,note:'1971'},{txt:'1.5 µm',i:1,note:'1982'},{txt:'350 nm',i:2,note:'1995'},{txt:'90 nm',i:3,note:'2004'},{txt:'22 nm',i:4,note:'2012'},{txt:'5 nm',i:5,note:'2020'},{txt:'2 nm',i:6,note:'約 2024'}],
+   doneTxt:'50 年間，線寬縮小了 5000 倍。'},
+  ex:'NTP 檔案一整理了半導體線寬的演進：1971 年 10 µm、1985 年 1 µm、1999 年 180 nm、2008 年 45 nm、2020 年 5 nm、約 2024 年 2 nm。早期的「線寬」指的是<b>閘極金屬的寬度</b>。但要注意 NTP 檔案二的提醒：現在說的「5 奈米、3 奈米」是<b>製程世代的名稱</b>，已經不等於實際量得到的線寬，比較不同廠的製程時，要看實際的電晶體密度。<span class="tag t-book">教材年份</span> 2 nm 標示為「約 2024 年」，依教材原文。'},
+ {n:'縮小的好處與挑戰',draw:()=>'',ins:'把卡片分到「縮小的好處」或「縮小的挑戰」',
+  a:{t:'drag',mode:'bins',bins:[{id:'g',name:'縮小的好處'},{id:'c',name:'縮小的挑戰'}],
+   cards:[{txt:'同樣面積放進更多電晶體',bin:'g',why:'這正是摩爾定律的核心：同面積塞進更多電晶體。'},{txt:'切換更快、更省電',bin:'g',why:'電晶體越小，要充放電的電容越小，切換更快、耗能更低。'},{txt:'每顆電晶體的成本下降',bin:'g',why:'一片晶圓上能做出更多晶片，平均到每顆電晶體的成本下降。'},
+    {txt:'關不緊，漏電變嚴重',bin:'c',why:'通道太短，閘極越來越難完全關住電流，漏電變多——這是挑戰。'},{txt:'微影要畫出更細的線',bin:'c',why:'線越細，曝光機的光波長要越短（ArF 193 nm → EUV 13.5 nm），技術與成本都更難。'},{txt:'研發與設備成本暴增',bin:'c',why:'一台 EUV 曝光機極其昂貴，先進製程的投資門檻越來越高。'}],doneTxt:'好處與挑戰都分清楚了。'},
+  ex:'<b>摩爾定律</b>說的是「積體電路上的電晶體數目會定期加倍」。<span class="tag t-book">教材原說法</span> 檔案一寫「約每 18 個月加倍」。<span class="tag t-real">真實參考</span> 摩爾在 1965 年觀察到「每年加倍」，<b>1975 年修正為約每 2 年</b>；「18 個月」其實是英特爾主管 David House 對「晶片效能」的估計。縮小帶來更多電晶體、更快更省電，但也帶來漏電與微影難度，所以電晶體從平面結構走向 FinFET（鰭式），再走向 GAA（環繞式閘極），讓閘極從更多面包住通道、關得更緊。'}
+ ]},
+
+{id:'1-5',t:'第五關：刷新人生',en:'DRAM: One Bit, Refreshed',topics:'1T1C、漏電與刷新、破壞性讀取、揮發性與非揮發性記憶體、DRAM 與 NAND',
+ order:'第 1 章最後一關，來到記憶體！一顆 DRAM 晶片裡有數十億個「1 個電晶體＋1 個電容」的小格子。你的任務：存進一個 1，並且守住它。',
+ tip:'電容就像一個會漏水的小水桶。水位在紅線以上讀得到 1，掉到紅線以下資料就可能讀錯。',
+ rules:[['按住充電，把電容充滿（可以分次按）',1],['刷新保衛戰：電量掉到紅線前按「刷新」，越到後面漏越快',1],['讀取流程和記憶體分類的卡片都沒有編號',0]],
+ learn:[['1T1C','DRAM 每個位元＝1 個電晶體（開關）＋ 1 個電容（存電荷）；有電荷是 1、沒有是 0。'],['一定要刷新','電容會漏電，所以要週期性刷新；DDR4 標準刷新窗口 64 ms，DDR5 為 32 ms，高溫時更短。'],['揮發性 vs 非揮發性','DRAM、SRAM 斷電資料就消失；Flash、EEPROM、Mask ROM 斷電仍保存。']],
+ lib:['dram','mem'],h:210,ach:G=>{if(G.grades[1]===3)unlock('refresh')},
+ init:()=>({q:0,wl:false}),draw:l5draw,
+ steps:[
+ {n:'寫入 1',pre:st=>{st.wl=true},ins:'按住充電，把電容充滿',sub:'字元線已經打開電晶體，電荷會從位元線流進電容。',
+  a:{t:'hold',fill:1,key:'q',mn:0,mx:100,rate:40,btn:'⚡ 按住充電（寫入 1）',label:'電容電量',fmt:v=>Math.round(v)+'%',after:st=>{st.wl=false},doneTxt:'電容充滿了，這個位元現在存著 1。'},
+  ex:'DRAM 的一個位元就是 <b>1 個電晶體＋1 個電容（1T1C）</b>（NTP 檔案一）。寫入時，<b>字元線</b>打開電晶體，<b>位元線</b>把電荷送進電容：電容有電荷代表 1，沒有代表 0。為了在很小的面積裡存夠電荷，DRAM 的電容做成又高又細的柱狀或深溝結構，這也是記憶體製程最困難的地方之一。'},
+ {n:'刷新保衛戰',ins:'電量掉到紅線之前按「刷新」補回來，撐過 15 秒',sub:'越到後面漏得越快！',
+  a:{t:'keep',key:'q',max:100,min:50,decay:8,up:1.6,time:15,add:24,btn:'🔁 刷新',missTxt:'這個位元可能已經被讀成 0 了。',doneTxt:'撐過 15 秒！'},
+  ex:'電晶體並不是完美的開關，電容裡的電荷會慢慢<b>漏掉</b>。漏到一定程度，就分不出是 1 還是 0，資料就毀了。所以 DRAM 必須<b>週期性刷新</b>：把每一格讀出來再寫回去，這就是「動態（Dynamic）」的由來。<span class="tag t-real">真實參考</span> JEDEC 標準規定 DDR4 每格最晚 64 ms 要刷新一次、DDR5 為 32 ms；溫度越高漏越快，高溫時刷新間隔要再縮短。<span class="tag t-game">遊戲簡化</span> 遊戲用 15 秒代表，真實世界是毫秒等級。'},
+ {n:'讀取流程',draw:()=>'',ins:'把 DRAM 讀取的四個動作依序排好',sub:'卡片沒有編號。',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'第一個動作放這裡',
+   cards:[{txt:'打開字元線，讓電晶體導通',i:0,why:'電晶體還關著，電容的電荷出不來。第一步一定是打開字元線。'},{txt:'電容的電荷分享到位元線',i:1,why:'電荷要先流到位元線，才有訊號可以判斷。'},{txt:'感測放大器放大微小訊號，判斷 0 或 1',i:2,why:'要等電荷分享到位元線、產生微小電壓變化，感測放大器才能判斷。'},{txt:'把讀到的值寫回電容',i:3,why:'寫回是最後一步：讀取時電荷已經被分走，要把資料補回去。'}],doneTxt:'讀取流程排好了。'},
+  ex:'DRAM 的電容非常小，電荷分享到又長又大的位元線後，只會造成很微小的電壓變化，所以需要<b>感測放大器</b>把它放大判斷。而且讀取時電荷已經被分走了，原本的資料被破壞，叫做<b>破壞性讀取</b>——因此讀完一定要<b>寫回</b>。刷新其實就是「讀出＋寫回」的動作。'},
+ {n:'記憶體分家',draw:()=>'',ins:'把記憶體分到「揮發性」或「非揮發性」',sub:'判斷標準：斷電之後，資料還在不在？',
+  a:{t:'drag',mode:'bins',bins:[{id:'v',name:'揮發性（斷電就消失）'},{id:'nv',name:'非揮發性（斷電仍保存）'}],
+   cards:[{txt:'DRAM',bin:'v',why:'DRAM 靠電容存電荷，斷電後電荷很快漏光，是揮發性。'},{txt:'SRAM',bin:'v',why:'NTP 檔案一寫「SRAM 存入後不刷新也不會丟失」。要補一句：前提是持續供電。SRAM 斷電後資料一樣消失，所以是揮發性。'},
+    {txt:'NAND Flash',bin:'nv',why:'Flash 把電荷困在絕緣層包住的儲存層裡，斷電仍能保存，是非揮發性（手機、SSD）。'},{txt:'EEPROM',bin:'nv',why:'EEPROM 可以用電抹除重寫，斷電仍保存，是非揮發性。'},{txt:'Mask ROM',bin:'nv',why:'Mask ROM 的資料在製造時就用光罩寫死，斷電也不會消失。'},{txt:'FeRAM 鐵電記憶體',bin:'nv',why:'FeRAM 用鐵電材料的極化方向存資料，斷電仍保存，是非揮發性。'}],doneTxt:'記憶體家族分好了。'},
+  ex:'NTP 檔案一把半導體記憶體分成兩大家族：<b>揮發性</b>（DRAM、SRAM）和<b>非揮發性</b>（FeRAM、Mask ROM、EPROM、EEPROM、Flash）。<span class="tag t-book">教材原說法</span> 檔案一寫 SRAM「縱使不刷新也不會丟失記憶」。<span class="tag t-real">補充</span> 這句的前提是「持續供電」：SRAM 用 6 個電晶體組成的正反器鎖住資料，不需要刷新，但斷電後一樣消失，所以仍是揮發性。'},
+ {n:'DRAM 還是 NAND',draw:()=>'',ins:'把特性分到 DRAM 或 NAND Flash',sub:'兩種都是記憶體大廠的主力產品。',
+  a:{t:'drag',mode:'bins',bins:[{id:'d',name:'DRAM'},{id:'n',name:'NAND Flash'}],
+   cards:[{txt:'電腦執行程式時的「工作記憶體」',bin:'d',why:'程式執行時的資料放在 DRAM（主記憶體），讀寫很快。'},{txt:'用電容存電荷',bin:'d',why:'1T1C：DRAM 用電容存電荷。'},{txt:'需要週期性刷新',bin:'d',why:'電容會漏電，所以 DRAM 要刷新；NAND 不需要。'},
+    {txt:'手機照片、SSD 的長期儲存',bin:'n',why:'長期儲存要斷電不消失，用的是 NAND Flash。'},{txt:'電荷被困在絕緣層包住的儲存層裡',bin:'n',why:'NAND 把電荷困在浮動閘或電荷擷取層裡，斷電也不會漏光。'},{txt:'容量大、每 GB 便宜，但寫入速度較慢',bin:'n',why:'NAND 以容量與成本取勝，速度不如 DRAM。'}],doneTxt:'DRAM 與 NAND 分清楚了。'},
+  ex:'<b>DRAM</b> 像辦公桌：放正在處理的資料，拿取很快，但下班（斷電）就清空。<b>NAND Flash</b> 像檔案櫃：容量大、便宜、斷電也保存，但存取較慢。兩者常一起出現：手機開 App 時，把程式從 NAND 讀進 DRAM 執行。AI 晶片需要的 <b>HBM（高頻寬記憶體）</b>，就是把多層 DRAM 垂直堆疊起來（NTP 檔案二），第 4 章會再看到它。'}
+ ]},
+]);
+
+/* ---------- 開發測試關：驗證其餘操作類型（只在 ?fmtest 出現） ---------- */
+addLevels(1,[{id:'T-1',dev:1,t:'引擎測試關',en:'Engine test',topics:'scrub、spot、align、watch',order:'測試用',tip:'測試用',rules:[['測試',0]],learn:[['a','b'],['c','d'],['e','f']],h:160,
+ init:()=>({dirt:[{x:60,y:60},{x:120,y:90},{x:200,y:70}],x:50,n:1}),
+ draw:st=>`<rect width="360" height="160" fill="#fff"/>${(st.dirt||[]).map(p=>`<circle cx="${p.x}" cy="${p.y}" r="6" fill="#333"/>`).join('')}
+  <g data-h="b1"><rect x="250" y="20" width="40" height="40" fill="#fdd"/></g><g data-h="o1"><rect x="300" y="20" width="40" height="40" fill="#dfd"/></g>
+  <line x1="${st.x*3.6}" y1="100" x2="${st.x*3.6}" y2="150" stroke="#00f" stroke-width="3"/><line x1="252" y1="100" x2="252" y2="150" stroke="#f00" stroke-dasharray="4"/>
+  ${Array.from({length:st.n||0},(_,k)=>`<circle cx="${20+k*20}" cy="140" r="4" fill="${k>=5?'#f00':'#0a0'}"/>`).join('')}`,
+ steps:[
+  {n:'刷',ins:'刷掉黑點',ex:'x',a:{t:'scrub',key:'dirt',r:22,fast:8}},
+  {n:'找',ins:'找紅框',ex:'x',a:{t:'spot',bad:{b1:'紅框'},ok:{o1:'綠框沒問題'}}},
+  {n:'對',ins:'對準紅線',ex:'x',a:{t:'align',key:'x',mn:0,mx:100,target:70,tol:[2,5]}},
+  {n:'看',ins:'看到紅點按',ex:'x',a:{t:'watch',key:'n',pts:new Array(12).fill(0),badAt:5,every:500,late:3}},
+ ]}]);
+/* ===== lib1.js：知識資料庫 1F 與圖鑑 ===== */
+const SRC={
+ f1:['NTP 檔案一《半導體產業、材料與元器件簡介》',''],
+ f2:['NTP 檔案二《半導體相關常用專有名詞與常用指標》',''],
+ f3:['NTP 檔案三《半導體製程與製造方法導讀》',''],
+ cacm:['Denning & Lewis, “Exponential Laws of Computing Growth”, Communications of the ACM','https://cacm.acm.org/research/exponential-laws-of-computing-growth'],
+ gblog:['Google Research Blog, “Moore’s Law, Part 1”（2013）','https://ai.googleblog.com/2013/11/moores-law-part-1-brief-history-of.html'],
+ hira:['Yağlıkçı et al., HiRA（MICRO 2022）：DDR4 刷新窗口 64 ms、DDR5 32 ms','https://arxiv.org/pdf/2209.10198'],
+ lat:['Hassan, “Understanding and Improving the Latency of DRAM-Based Memory Systems”：DDR3 64 ms，85 °C 以上 32 ms','https://arxiv.org/pdf/1712.08304'],
+};
+/* 圖解 */
+const FT=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o} ${/font-size/.test(o)?'':'font-size="13"'} ${/fill=/.test(o)?'':'fill="#1F2A30"'} text-anchor="middle">${s}</text>`;
+const FIG={
+ cond:()=>{const r=[['絕緣體',8,'玻璃、塑膠','#5B6770'],['半導體',46,'矽、鍺、砷化鎵','#00A3A3'],['導體',84,'銅、鋁、銀','#E08A00']];
+  return `<svg viewBox="0 0 520 170"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#d7dbd3"/><stop offset=".5" stop-color="#9fe0e0"/><stop offset="1" stop-color="#f7c46b"/></linearGradient></defs>
+  <rect x="20" y="70" width="480" height="26" rx="13" fill="url(#cg)"/>${FT(260,120,'導電度 →（越往右越好導電）','font-size="12" fill="#5B6770"')}
+  ${r.map(([n,p,e,c])=>`${FT(20+p*4.8,52,n,'font-weight="800" font-size="16" fill="'+c+'"')}${FT(20+p*4.8,148,e,'font-size="12"')}`).join('')}
+  <rect x="${20+30*4.8}" y="64" width="${32*4.8}" height="38" rx="6" fill="none" stroke="#00A3A3" stroke-width="2.5" stroke-dasharray="6 4"/>${FT(260,22,'半導體：約 10⁻⁸ ～ 10³ S/cm，受雜質、溫度、光照影響','font-size="13" font-weight="700"')}</svg>`},
+ gen:()=>{const g=[['第一代','元素半導體','矽 Si、鍺 Ge','邏輯晶片、記憶體','#00A3A3'],['第二代','化合物半導體','砷化鎵 GaAs、磷化銦 InP','射頻、HBT、雷射','#2F7FD1'],['第三代','寬能隙半導體','氮化鎵 GaN、碳化矽 SiC','快充、電動車、5G 基地台','#7A5CC9']];
+  return `<svg viewBox="0 0 520 190">${g.map(([a,b,c,d,col],i)=>`<rect x="${12+i*170}" y="14" width="156" height="166" rx="12" fill="#fff" stroke="${col}" stroke-width="2.5"/><rect x="${12+i*170}" y="14" width="156" height="34" rx="12" fill="${col}"/>${FT(90+i*170,37,a,'fill="#fff" font-weight="800" font-size="16"')}${FT(90+i*170,72,b,'font-weight="700"')}${FT(90+i*170,104,c,'font-size="12"')}${FT(90+i*170,140,d,'font-size="12" fill="#5B6770"')}`).join('')}</svg>`},
+ dope:()=>{let s='';for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=40+c*52,y=40+r*52,P=(r===1&&c===1),B=0;s+=`<circle cx="${x}" cy="${y}" r="15" fill="${P?'#2F7FD1':'#5B6770'}"/>${FT(x,y+4,P?'P':'Si','fill="#fff" font-weight="800"')}`}
+  let t='';for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=300+c*52,y=40+r*52,B=(r===1&&c===2);t+=`<circle cx="${x}" cy="${y}" r="15" fill="${B?'#D64545':'#5B6770'}"/>${FT(x,y+4,B?'B':'Si','fill="#fff" font-weight="800"')}`}
+  return `<svg viewBox="0 0 520 190">${s}<circle cx="118" cy="70" r="7" fill="#2F7FD1"/>${FT(118,74,'−','fill="#fff" font-weight="900"')}${t}<circle cx="430" cy="92" r="7" fill="#fff" stroke="#D64545" stroke-width="2"/>${FT(430,96,'+','fill="#D64545" font-weight="900"')}${FT(118,178,'N 型：磷多 1 個電子','font-weight="700" fill="#2F7FD1"')}${FT(378,178,'P 型：硼少 1 個電子＝電洞','font-weight="700" fill="#D64545"')}</svg>`},
+ pn:()=>`<svg viewBox="0 0 520 170"><rect x="40" y="40" width="200" height="80" fill="#FBE6E6" stroke="#D64545" stroke-width="2"/><rect x="240" y="40" width="240" height="80" fill="#E6EEF9" stroke="#2F7FD1" stroke-width="2"/><rect x="210" y="40" width="60" height="80" fill="#FFF2CC"/>${FT(120,85,'P 型（電洞）','font-weight="800" fill="#D64545"')}${FT(380,85,'N 型（電子）','font-weight="800" fill="#2F7FD1"')}${FT(240,140,'空乏區：沒有自由載子','font-weight="700" fill="#7a5600"')}${FT(240,26,'順向偏壓 → 空乏區變窄、導通；逆向 → 變寬、擋住','font-size="12"')}</svg>`,
+ diode:()=>{const p=[];for(let v=0;v<=.8;v+=.02)p.push(`${60+v/.8*420},${150-Math.min(120,1e-9*Math.exp(v/.026)*1.2)}`);
+  return `<svg viewBox="0 0 520 180"><line x1="60" y1="150" x2="490" y2="150" stroke="#5B6770"/><line x1="60" y1="150" x2="60" y2="20" stroke="#5B6770"/><polyline points="${p.join(' ')}" fill="none" stroke="#00A3A3" stroke-width="3"/><line x1="${60+.65/.8*420}" y1="20" x2="${60+.65/.8*420}" y2="150" stroke="#D64545" stroke-dasharray="5 4"/>${FT(60+.65/.8*420,170,'約 0.6–0.7 V（矽）','font-size="12" fill="#D64545"')}${FT(470,140,'電壓','font-size="12"')}${FT(86,30,'電流','font-size="12"')}${FT(250,60,'導通前幾乎沒電流，超過門檻後指數暴增','font-size="12"')}</svg>`},
+ mos:()=>`<svg viewBox="0 0 520 190"><rect x="40" y="100" width="440" height="70" fill="#FBE6E6" stroke="#D64545" stroke-width="2"/><rect x="60" y="100" width="110" height="30" fill="#bcd3f2" stroke="#2F7FD1" stroke-width="2"/><rect x="350" y="100" width="110" height="30" fill="#bcd3f2" stroke="#2F7FD1" stroke-width="2"/><rect x="165" y="90" width="190" height="10" fill="#BFE3EA" stroke="#00A3A3"/><rect x="165" y="55" width="190" height="35" fill="#FFB400" stroke="#1F2A30" stroke-width="2"/>${FT(260,78,'閘極 G','font-weight="800"')}${FT(115,120,'源極 S（N+）','font-weight="700" fill="#2F7FD1"')}${FT(405,120,'汲極 D（N+）','font-weight="700" fill="#2F7FD1"')}${[0,1,2,3,4,5,6,7].map(k=>`<circle cx="${180+k*23}" cy="108" r="5" fill="#2F7FD1"/>`).join('')}${FT(260,150,'Vg > Vt → 閘極下方形成電子通道','font-weight="700"')}${FT(260,40,'閘極介電層（絕緣層）','font-size="11" fill="#00A3A3"')}</svg>`,
+ node:()=>{const d=[['1971','10 µm',10000],['1985','1 µm',1000],['1999','180 nm',180],['2008','45 nm',45],['2014','14 nm',14],['2020','5 nm',5],['~2024','2 nm',2]];
+  return `<svg viewBox="0 0 520 200">${d.map(([y,s,v],i)=>{const h=Math.log10(v)/4*140;return `<rect x="${30+i*68}" y="${170-h}" width="40" height="${h}" rx="4" fill="#00A3A3"/>${FT(50+i*68,190,y,'font-size="12"')}${FT(50+i*68,162-h,s,'font-size="12" font-weight="700"')}`}).join('')}${FT(260,16,'製程線寬（對數刻度）｜資料：NTP 檔案一','font-size="12" fill="#5B6770"')}</svg>`},
+ moore:()=>{const pts=[];for(let k=0;k<=10;k++)pts.push(`${50+k*44},${170-k*15}`);
+  return `<svg viewBox="0 0 520 200"><line x1="50" y1="170" x2="500" y2="170" stroke="#5B6770"/><line x1="50" y1="170" x2="50" y2="14" stroke="#5B6770"/><polyline points="${pts.join(' ')}" fill="none" stroke="#7A5CC9" stroke-width="3"/>${pts.map(p=>`<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="4" fill="#7A5CC9"/>`).join('')}${FT(275,192,'時間（每格約 2 年）','font-size="12"')}${FT(140,40,'電晶體數（對數刻度）：每格加倍','font-size="12"')}</svg>`},
+ dram:()=>`<svg viewBox="0 0 520 200"><line x1="40" y1="30" x2="480" y2="30" stroke="#7A5CC9" stroke-width="4"/>${FT(440,22,'字元線 WL','font-size="12" fill="#7A5CC9" font-weight="700"')}<line x1="70" y1="30" x2="70" y2="190" stroke="#2F7FD1" stroke-width="4"/>${FT(110,188,'位元線 BL','font-size="12" fill="#2F7FD1" font-weight="700"')}<rect x="150" y="70" width="90" height="46" rx="8" fill="#fff" stroke="#1F2A30" stroke-width="2.5"/>${FT(195,98,'電晶體 1T','font-weight="800"')}<line x1="195" y1="30" x2="195" y2="70" stroke="#7A5CC9" stroke-width="3"/><line x1="70" y1="93" x2="150" y2="93" stroke="#1F2A30" stroke-width="3"/><line x1="240" y1="93" x2="310" y2="93" stroke="#1F2A30" stroke-width="3"/><rect x="310" y="60" width="80" height="110" rx="6" fill="#fff" stroke="#1F2A30" stroke-width="3"/><rect x="313" y="100" width="74" height="67" fill="#00A3A3"/>${FT(350,188,'電容 1C','font-weight="800"')}${FT(450,120,'有電荷＝1','font-size="12"')}${FT(450,138,'沒電荷＝0','font-size="12"')}</svg>`,
+ mem:()=>`<svg viewBox="0 0 520 200"><rect x="200" y="10" width="120" height="34" rx="8" fill="#1F2A30"/>${FT(260,32,'半導體記憶體','fill="#fff" font-weight="800"')}<path d="M260 44v16M130 60h260M130 60v14M390 60v14" stroke="#1F2A30" stroke-width="2" fill="none"/><rect x="50" y="74" width="160" height="34" rx="8" fill="#D64545"/>${FT(130,96,'揮發性','fill="#fff" font-weight="800"')}<rect x="310" y="74" width="160" height="34" rx="8" fill="#1F9D55"/>${FT(390,96,'非揮發性','fill="#fff" font-weight="800"')}${['DRAM','SRAM'].map((t,i)=>`<rect x="${50+i*84}" y="128" width="76" height="30" rx="6" fill="#fff" stroke="#D64545"/>${FT(88+i*84,148,t,'font-weight="700"')}`).join('')}${['Flash','EEPROM','EPROM','Mask ROM','FeRAM'].map((t,i)=>`<rect x="${250+(i%3)*90}" y="${122+Math.floor(i/3)*38}" width="84" height="30" rx="6" fill="#fff" stroke="#1F9D55"/>${FT(292+(i%3)*90,142+Math.floor(i/3)*38,t,'font-size="12" font-weight="700"')}`).join('')}${FT(130,184,'斷電資料消失','font-size="12" fill="#5B6770"')}</svg>`,
+};
+
+/* 1F 熱點（位置以場景百分比 [x,y,寬,高]） */
+const LIB=[
+ {id:'cond',fl:1,box:[0.75,48,12.75,50],zh:'導體、半導體、絕緣體',en:'Conductor / Semiconductor / Insulator',ab:'',
+  d:'依導電能力把材料分三類。半導體的導電性介於導體與絕緣體之間，而且很容易被雜質、溫度、光照改變。',
+  use:'晶片同時用三種材料：銅導線（導體）、矽電晶體（半導體）、二氧化矽隔離層（絕緣體）。',
+  err:'常見誤解：「半導體就是導電一半」。其實重點不是「一半」，而是導電性「可以被控制」。',rel:['gen','dope'],
+  how:['材料裡能自由移動的電子越多，越好導電。','金屬的外層電子幾乎不受束縛 → 導體。','絕緣體的電子被緊緊綁住 → 幾乎不導電。','半導體只有少量電子能掙脫，溫度、光、摻雜都能讓它變多。'],
+  nums:[['半導體導電度範圍','約 10⁻⁸～10³ S/cm','book'],['矽的價電子數','4 個','real']],
+  pe:'材料純度與摻雜濃度直接決定電性。工程師看到電性飄移時，會回頭查來料、摻雜劑量與熱製程溫度——因為半導體「很容易被改變」，製程條件的小變化就會反映在電性上。',src:['f1'],cap:'半導體位在導體與絕緣體之間，範圍很寬。'},
+ {id:'gen',fl:1,box:[15.0,3,12.75,44],zh:'第一、二、三代半導體',en:'Semiconductor Generations',ab:'GaAs / GaN / SiC',
+  d:'依材料分三代：第一代是矽、鍺等元素半導體；第二代是砷化鎵等化合物；第三代是氮化鎵、碳化矽等寬能隙材料。',
+  use:'矽做邏輯與記憶體；砷化鎵做射頻與異質接面雙極電晶體（HBT）；氮化鎵、碳化矽做快充、電動車功率元件。',
+  err:'常見誤解：「第三代會取代矽」。三代是依用途分工，矽仍是邏輯晶片與記憶體的主力。',rel:['cond'],
+  how:['能隙（band gap）越寬，材料越能耐高電壓、高溫。','矽能隙約 1.12 eV，量產成熟、成本最低。','氮化鎵約 3.4 eV、碳化矽（4H）約 3.26 eV，適合高功率。'],
+  nums:[['矽能隙（室溫）','約 1.12 eV','real'],['砷化鎵能隙','約 1.42 eV','real'],['氮化鎵能隙','約 3.4 eV','real']],
+  pe:'不同材料的晶圓尺寸、製程設備與良率挑戰差很多。化合物半導體晶圓較小、缺陷密度較高，生產管理上更重視來料檢驗與缺陷監控。',src:['f1'],cap:'三代半導體的材料與用途。'},
+ {id:'dope',fl:1,box:[15.0,48,12.75,50],zh:'摻雜：N 型與 P 型',en:'Doping',ab:'',
+  d:'在純矽裡加入少量特定原子改變導電性。加磷、砷（5 個價電子）多出電子 → N 型；加硼（3 個價電子）形成電洞 → P 型。',
+  use:'電晶體的源極、汲極、井區都是靠摻雜做出來的。工廠主要用離子植入，再用退火修復晶格。',
+  err:'劑量偏移 → 臨界電壓（Vt）跑掉；通道效應 → 植入深度超出預期。這些不會留下外觀缺陷，要靠電性測試才抓得到（NTP 檔案三）。',rel:['cond','pn','mos'],
+  how:['選擇摻雜物：磷、砷 → N 型；硼 → P 型。','離子植入：把離子加速打進晶格，能量決定深度、劑量決定濃度。','退火：高溫讓晶格重新排好，並活化雜質。','量測：用電性測試與 SPC 監控結果。'],
+  nums:[['劑量單位','ions/cm²','book'],['N 型摻雜物價電子','5 個（第 15 族）','real'],['P 型摻雜物價電子','3 個（第 13 族）','real']],
+  pe:'植入站是 SPC 管制圖的常客：劑量與能量的小漂移不會立刻看得到，卻會讓整批晶圓的電性慢慢偏掉。看到 Vt 趨勢上升，就要回頭查植入機台與退火爐。',src:['f2','f3'],cap:'磷多出 1 個電子（N 型）、硼少 1 個電子形成電洞（P 型）。'},
+ {id:'pn',fl:1,box:[29.25,48,12.75,50],zh:'PN 接面',en:'p-n Junction',ab:'',
+  d:'同一塊半導體一側摻成 P 型、另一側摻成 N 型，兩者相接的界面就是 PN 接面，是二極體、電晶體的物理基礎（NTP 檔案一）。',
+  use:'二極體、LED、太陽能電池、電晶體的源極與汲極都包含 PN 接面。',
+  err:'接面附近的雜質或缺陷會造成漏電；逆向電壓過大會崩潰。',rel:['dope','diode','mos'],
+  how:['P 區的電洞與 N 區的電子在接面附近互相中和。','留下沒有自由載子的「空乏區」，像一道牆。','順向偏壓壓窄空乏區 → 導通。','逆向偏壓拉寬空乏區 → 擋住電流。'],
+  nums:[['矽 PN 接面導通電壓','約 0.6–0.7 V','real']],
+  pe:'接面漏電是常見的電性失效模式。晶圓允收測試（WAT）會量接面漏電，偏高時要查植入、退火與表面汙染。',src:['f1','f2'],cap:'空乏區的寬度隨偏壓方向改變。'},
+ {id:'diode',fl:1,box:[43.5,48,12.75,50],zh:'二極體',en:'Diode',ab:'',
+  d:'只讓電流單向通過的元件：順向偏壓超過門檻電壓就導通，逆向偏壓則擋住電流。',
+  use:'整流（交流變直流）、保護電路；LED 是會發光的二極體；稽納二極體利用崩潰特性穩壓。',
+  err:'沒有限流電阻 → 電流過大燒毀；逆向電壓超過崩潰電壓 → 損壞。',rel:['pn'],
+  how:['順向偏壓：正極接 P、負極接 N。','電壓超過門檻後，電流呈指數上升。','逆向偏壓：只有極小漏電流。','超過崩潰電壓：電流暴增。'],
+  nums:[['矽二極體導通','約 0.6–0.7 V','real'],['LED 導通（依顏色）','約 1.8–3.3 V','real'],['遊戲裡的崩潰電壓','5 V','game']],
+  pe:'在 CP／FT 測試裡，「開路／短路測試」常是第一道關卡，量的就是各接腳對保護二極體的導通特性（NTP 檔案二）。',src:['f1','f2'],cap:'矽二極體的電流–電壓曲線。'},
+ {id:'mos',fl:1,box:[57.75,48,12.75,50],zh:'電晶體 MOSFET',en:'Metal-Oxide-Semiconductor Field-Effect Transistor',ab:'MOSFET',
+  d:'用閘極電壓控制電流開關的元件。閘極電壓超過臨界電壓，閘極下方形成通道，源極與汲極導通。',
+  use:'IC 裡最基本的元件，數位電路用它的開與關代表 1 與 0；DRAM 每個位元也有一顆電晶體當開關。',
+  err:'Vt 偏移（植入劑量）、閘極介電層漏電、短通道效應造成關不緊。',rel:['pn','node','moore','dram'],
+  how:['N 通道 MOSFET：P 型基板上做兩個 N+ 區（源極、汲極）。','閘極與通道之間隔著很薄的閘極介電層。','閘極加正電壓，吸引電子形成通道。','電壓移除，通道消失，電晶體關閉。'],
+  nums:[['遊戲裡的 Vt','0.7 V','game'],['先進閘極介電層','high-k（ALD 沉積）','book']],
+  pe:'電晶體的關鍵參數（Vt、驅動電流、漏電）是晶圓允收測試的核心項目。台灣業界說「電晶體」，中國大陸資料常寫「晶體管」（NTP 檔案二）。',src:['f1','f2'],cap:'閘極電壓把電子吸到閘極下方，形成通道。'},
+ {id:'node',fl:1,box:[57.75,3,12.75,44],zh:'線寬與製程節點',en:'Line Width & Process Node',ab:'CD / Node',
+  d:'線寬是電路圖形的寬度；早期指閘極金屬的寬度。現在的「5 奈米、3 奈米」是製程世代名稱，已不等於實際線寬。',
+  use:'比較製程能力時，要看實際的電晶體密度、線寬／線距（Pitch），而不是只看節點名稱。',
+  err:'線寬偏大或偏小（CD 偏差）是微影與蝕刻最常見的異常之一。',rel:['mos','moore'],
+  how:['1971 年 10 µm → 1985 年 1 µm。','1999 年 180 nm → 2008 年 45 nm。','2020 年 5 nm → 約 2024 年 2 nm（教材年份）。','縮小靠微影：光的波長從 i 線 365 nm 一路到 EUV 13.5 nm。'],
+  nums:[['1971 年線寬','10 µm','book'],['2020 年節點','5 nm','book'],['1 µm 等於','1000 nm','real']],
+  pe:'產線上天天講的是「CD」（關鍵尺寸）：CD 偏大 3 奈米，就要查曝光劑量、焦距與蝕刻速率。',src:['f1','f2'],cap:'50 年來線寬的縮小（對數刻度）。'},
+ {id:'moore',fl:1,box:[72.0,3,12.75,44],zh:'摩爾定律',en:"Moore's Law",ab:'',
+  d:'積體電路上的電晶體數目會定期加倍的經驗觀察。摩爾 1965 年說每年加倍，1975 年修正為約每 2 年。',
+  use:'過去 50 年半導體業的路線圖與投資節奏，都以摩爾定律為目標推進。',
+  err:'常見誤解：「摩爾定律是 18 個月」。18 個月是英特爾主管 David House 對「晶片效能」的估計，不是摩爾本人的說法。',rel:['node','mos'],
+  how:['縮小電晶體 → 同面積放更多電晶體。','電晶體更小 → 更快、更省電、單位成本下降。','縮小變難 → FinFET、GAA 等新結構與先進封裝接手。'],
+  nums:[['教材寫的加倍週期','約 18 個月','book'],['摩爾 1975 年修正','約每 2 年','real'],['摩爾 1965 年原說法','每年加倍','real']],
+  pe:'摩爾定律放緩後，2.5D／3D 先進封裝與 HBM 變成新的戰場（NTP 檔案二、三）。',src:['f1','cacm','gblog'],cap:'對數刻度下，定期加倍會畫成一條直線。'},
+ {id:'dram',fl:1,box:[72.0,48,12.75,50],zh:'DRAM（1T1C）',en:'Dynamic Random Access Memory',ab:'DRAM',
+  d:'用電容裡電荷的多寡代表 1 或 0 的記憶體。電容會漏電，所以必須週期性刷新，才叫「動態」（NTP 檔案一）。',
+  use:'電腦、手機、伺服器的主記憶體；多層 DRAM 垂直堆疊就是 AI 晶片用的 HBM。',
+  err:'電容漏電太快 → 保持時間（retention）不足；電容柱倒塌、高度不足；高溫下資料更容易流失。',rel:['mos','mem'],
+  how:['寫入：字元線打開電晶體，位元線把電荷送進電容。','保持：電荷慢慢漏掉，需要刷新。','讀取：電荷分享到位元線，感測放大器判斷 0 或 1。','寫回：讀取會破壞資料，讀完要寫回。'],
+  nums:[['DDR4 刷新窗口','64 ms','real'],['DDR5 刷新窗口','32 ms','real'],['遊戲裡的保衛戰時間','15 秒','game']],
+  pe:'記憶體廠的關鍵良率之一是保持時間：電容要在很小的面積裡存夠電荷，所以要挖又深又細的孔做電容。測試時會在高溫下驗證保持時間。',src:['f1','hira','lat'],cap:'1 個電晶體＋1 個電容存 1 個位元。'},
+ {id:'mem',fl:1,box:[86.25,48,12.75,50],zh:'記憶體家族',en:'Memory Family',ab:'',
+  d:'半導體記憶體分成揮發性（斷電就消失：DRAM、SRAM）和非揮發性（斷電仍保存：Flash、EEPROM、EPROM、Mask ROM、FeRAM）。',
+  use:'DRAM 當工作記憶體、SRAM 當 CPU 快取、NAND Flash 做長期儲存（手機、SSD）。',
+  err:'常見誤解：「SRAM 不用刷新，所以斷電也不會丟」。SRAM 只要持續供電就不用刷新，但斷電一樣消失。',rel:['dram'],
+  how:['問一句：斷電後資料還在嗎？','不在 → 揮發性（DRAM、SRAM）。','還在 → 非揮發性（Flash 等）。','再看速度、容量與每 GB 成本決定用途。'],
+  nums:[['SRAM 每位元電晶體數','6 個（常見 6T 設計）','real'],['DRAM 每位元','1T1C','real']],
+  pe:'DRAM 與 NAND 都是記憶體大廠的主力產品，兩者的製程差異很大：DRAM 拼電容與刷新、NAND 拼垂直堆疊層數。',src:['f1'],cap:'NTP 檔案一的記憶體分類。'},
+];
+/* 圖鑑術語（不在樓層上的） */
+const GLX=[
+ ['free','自由電子','Free Electron','掙脫原子束縛、能在材料中移動的電子，是導電的主角之一。',['cond','dope']],
+ ['hole','電洞','Hole','共價鍵中少了一個電子留下的空位，看起來像帶正電的粒子在移動，是 P 型半導體的多數載子。',['dope']],
+ ['valence','價電子','Valence Electron','原子最外層、參與鍵結的電子。矽有 4 個，磷 5 個、硼 3 個。',['dope']],
+ ['depl','空乏區','Depletion Region','PN 接面附近沒有可動載子的區域，是電晶體運作的基礎（NTP 檔案二）。',['pn']],
+ ['fwd','順向偏壓','Forward Bias','正極接 P、負極接 N，空乏區變窄，二極體導通。',['pn','diode']],
+ ['rev','逆向偏壓','Reverse Bias','正極接 N、負極接 P，空乏區變寬，只有極小漏電流。',['pn','diode']],
+ ['bd','崩潰電壓','Breakdown Voltage','逆向電壓超過此值時電流暴增；稽納二極體刻意利用它來穩壓。',['diode']],
+ ['vt','臨界電壓','Threshold Voltage, Vt','讓電晶體通道剛好形成的閘極電壓。植入劑量偏移會讓 Vt 跑掉（NTP 檔案三）。',['mos']],
+ ['clock','時脈','Clock','指揮電晶體同步切換的節拍，3 GHz 代表每秒約 30 億拍。',['mos']],
+ ['anneal','退火','Annealing','用高溫修復離子植入打壞的晶格並活化雜質，常用快速熱處理（RTA）（NTP 檔案三）。',['dope']],
+ ['imp','離子植入','Ion Implantation','把雜質離子加速打進晶格；能量決定深度、劑量決定濃度，是主流摻雜方法。',['dope']],
+ ['highk','high-k 介電層','High-k Dielectric','高介電常數材料，做閘極介電層可減少漏電，用 ALD 沉積（NTP 檔案二）。',['mos']],
+ ['sa','感測放大器','Sense Amplifier','放大 DRAM 位元線上的微小電壓變化，判斷讀到的是 0 還是 1。',['dram']],
+ ['refresh','刷新','Refresh','把 DRAM 每一格讀出再寫回，補回漏掉的電荷。',['dram']],
+ ['hbm','HBM 高頻寬記憶體','High Bandwidth Memory','多層 DRAM 垂直堆疊、以矽穿孔（TSV）互連，專供 AI 晶片（NTP 檔案二）。',['dram','mem']],
+ ['finfet','FinFET／GAA','Fin / Gate-All-Around FET','讓閘極從三面（FinFET）或四面（GAA）包住通道，在電晶體縮小時仍能關得緊。',['mos','moore']],
+];
+const GL=[...LIB.map(x=>({id:x.id,zh:x.zh,en:x.en,d:x.d,rel:x.rel,lib:1})),...GLX.map(([id,zh,en,d,rel])=>({id,zh,en,d,rel}))];
+function libName(id){const x=LIB.find(q=>q.id===id)||GL.find(q=>q.id===id);return x?x.zh:id}
+const TAGN={real:['t-real','真實參考'],game:['t-game','遊戲簡化'],book:['t-book','教材數據']};
+
+/* 1F 場景插畫（800×200）：上排牆面海報、下排實驗桌模型，每格 114 寬 */
+const SL=i=>i*114+6;
+function scene1(){const B=(i,inner)=>`<g transform="translate(${SL(i)} 0)">${inner}</g>`;
+ return `<svg viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg">
+ <rect width="800" height="200" fill="#EAF6F6"/><rect y="0" width="800" height="5" fill="#00A3A3"/><rect y="150" width="800" height="50" fill="#d8dcd4"/><rect y="146" width="800" height="8" fill="#1F2A30"/>
+ ${B(1,`<rect x="10" y="10" width="82" height="70" rx="4" fill="#fff" stroke="#1F2A30"/><rect x="18" y="22" width="18" height="48" fill="#00A3A3"/><rect x="42" y="34" width="18" height="36" fill="#2F7FD1"/><rect x="66" y="28" width="18" height="42" fill="#7A5CC9"/>`)}
+ ${B(4,`<rect x="10" y="10" width="82" height="70" rx="4" fill="#fff" stroke="#1F2A30"/>${[0,1,2,3,4].map(k=>`<rect x="${18+k*15}" y="${70-(5-k)*11}" width="10" height="${(5-k)*11}" fill="#00A3A3"/>`).join('')}`)}
+ ${B(5,`<rect x="10" y="10" width="82" height="70" rx="4" fill="#fff" stroke="#1F2A30"/><polyline points="18,70 32,62 46,52 60,42 74,30 86,18" fill="none" stroke="#7A5CC9" stroke-width="3"/>`)}
+ ${B(0,`<rect x="6" y="118" width="90" height="28" rx="4" fill="#5B6770"/><rect x="14" y="123" width="22" height="18" fill="#C87533"/><rect x="40" y="123" width="22" height="18" fill="#BFE3EA"/><rect x="66" y="123" width="22" height="18" fill="#6F7C86"/>`)}
+ ${B(1,`${[0,1,2].map(r=>[0,1,2].map(c=>`<circle cx="${28+c*22}" cy="${100+r*16}" r="6.5" fill="${r===1&&c===1?'#2F7FD1':'#5B6770'}"/>`).join('')).join('')}`)}
+ ${B(2,`<rect x="12" y="104" width="40" height="42" fill="#FBE6E6" stroke="#D64545"/><rect x="52" y="104" width="40" height="42" fill="#E6EEF9" stroke="#2F7FD1"/><rect x="44" y="104" width="16" height="42" fill="#FFF2CC"/>`)}
+ ${B(3,`<rect x="8" y="120" width="86" height="26" rx="3" fill="#f2f2ea" stroke="#9aa39b"/><circle cx="51" cy="108" r="10" fill="#FFB400"/><path d="M45 118h12" stroke="#5B6770" stroke-width="3"/>`)}
+ ${B(4,`<rect x="6" y="122" width="90" height="24" fill="#FBE6E6"/><rect x="32" y="102" width="38" height="20" fill="#FFB400" stroke="#1F2A30"/><rect x="10" y="122" width="20" height="9" fill="#bcd3f2"/><rect x="72" y="122" width="20" height="9" fill="#bcd3f2"/>`)}
+ ${B(5,`<rect x="6" y="118" width="90" height="28" rx="3" fill="#fff" stroke="#1F2A30"/><line x1="10" y1="122" x2="92" y2="122" stroke="#7A5CC9" stroke-width="3"/><rect x="62" y="100" width="24" height="44" fill="#fff" stroke="#1F2A30"/><rect x="64" y="118" width="20" height="24" fill="#00A3A3"/>`)}
+ ${B(6,`<rect x="2" y="92" width="98" height="54" rx="4" fill="#5B6770"/>${[0,1,2,3].map(k=>`<rect x="${9+k*23}" y="100" width="17" height="40" rx="2" fill="${k<2?'#D64545':'#1F9D55'}"/>`).join('')}<rect x="2" y="84" width="98" height="10" fill="#1F2A30"/>`)}
+ </svg>`}
+/* ===== views.js：頁面 ===== */
+const PLAN={2:['一顆 IC 的旅程','黃光區親手做微影','蝕刻：乾式與濕式','長膜與植入','CMP 與多層內連線'],3:['量測站巡禮','Wafer Map 偵探','良率瀑布','DPPM 出貨把關'],4:['封裝七字訣','打線還是覆晶','CP、FT 與 Bin 判讀','燒機與先進封裝'],5:['SPC 即時監控','Cpk 調校台','OEE 與瓶頸站','利特爾法則與異常時鐘']};
+
+function topbar(){return `<header class="top"><button class="logo" data-go="home">矽<i>憶</i>猶新</button>
+ <nav><button data-go="home">太空港</button><button data-go="db">知識資料庫</button><button data-go="gl">圖鑑</button><button data-go="ach">成就</button><button data-go="about">關於</button></nav>
+ <div class="stats" id="stats">${statsHtml()}</div></header>`}
+function statsHtml(){return `<span>★ <b>${totalStars()}</b></span><span>成就 <b>${SV.ach.length} / ${ACH.length}</b></span>`}
+function updStats(){const s=$('#stats');if(s)s.innerHTML=statsHtml()}
+function page(html,isHome){document.body.className=isHome?'home':'';$('#app').innerHTML=topbar()+html;$('#layer').innerHTML='';
+  $$('[data-go]').forEach(b=>b.onclick=()=>({home,db:()=>db(),gl,ach,about}[b.dataset.go]||home)());window.scrollTo(0,0)}
+
+/* ---------- 首頁：太空港 ---------- */
+const ISL=[[150,330],[360,215],[540,345],[720,205],[870,350]];
+function building(n,c){return [
+ `<path d="M-34 0v-30q34-34 68 0v30z" fill="#e8f7f7" stroke="${c}" stroke-width="3"/><path d="M-8 -14l-6 14h28l-6-14v-12h-16z" fill="${c}"/><rect x="-4" y="-50" width="8" height="10" fill="#FFB400"/>`,
+ `<rect x="-40" y="-36" width="80" height="36" fill="#e8eef9" stroke="${c}" stroke-width="3"/><rect x="-30" y="-56" width="22" height="20" fill="${c}"/><rect x="10" y="-26" width="20" height="14" fill="#FFB400"/><circle cx="-19" cy="-46" r="5" fill="#fff"/>`,
+ `<rect x="-14" y="-60" width="28" height="60" fill="#e8f5ee" stroke="${c}" stroke-width="3"/><circle cx="0" cy="-60" r="16" fill="${c}"/><circle cx="0" cy="-60" r="7" fill="#fff"/><rect x="-36" y="-20" width="20" height="20" fill="#FFB400"/>`,
+ `<rect x="-36" y="-34" width="72" height="34" rx="4" fill="#1F2A30" stroke="${c}" stroke-width="3"/>${[-26,-14,-2,10,22].map(x=>`<rect x="${x}" y="-42" width="5" height="8" fill="#cfd6da"/>`).join('')}<rect x="-14" y="-26" width="28" height="18" fill="${c}"/>`,
+ `<rect x="-10" y="-64" width="20" height="64" fill="#efeaf9" stroke="${c}" stroke-width="3"/><rect x="-26" y="-80" width="52" height="20" rx="4" fill="${c}"/><polyline points="-20,-66 -10,-72 0,-68 10,-76 20,-74" stroke="#FFB400" stroke-width="3" fill="none"/><rect x="18" y="-24" width="20" height="24" fill="#fff" stroke="${c}" stroke-width="2"/>`][n-1]}
+function spaceSVG(){let s='',seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let i=0;i<140;i++)s+=`<circle cx="${rnd()*1000}" cy="${rnd()*560}" r="${rnd()*1.4+.3}" fill="#fff" opacity="${.3+rnd()*.7}"/>`;
+ const nx=LV[nextLevel()]?LV[nextLevel()].ch:1;
+ const isl=CH.map((c,i)=>{const[x,y]=ISL[i];return `<g class="isl" tabindex="0" role="button" aria-label="第 ${c.n} 島 ${c.t}" data-isl="${c.n}" transform="translate(${x} ${y})"><g class="flt" style="animation-delay:${-i*1.1}s">
+  <ellipse class="halo" cx="0" cy="6" rx="96" ry="30" fill="${c.c}" opacity=".35" style="transition:opacity .2s"/>
+  <path d="M-80 0q80 120 160 0z" fill="#3b2f4a"/><path d="M-60 8q60 80 120 0z" fill="#53406a"/><path d="M-30 40l10 30 8-26z" fill="#3b2f4a"/>
+  <ellipse cx="0" cy="0" rx="82" ry="20" fill="${c.open?c.c:'#4a5578'}"/><ellipse cx="0" cy="-4" rx="78" ry="16" fill="${c.open?'#d7f4ee':'#8a93b3'}"/>
+  <g transform="translate(0 2)" opacity="${c.open?1:.55}">${building(c.n,c.open?c.c:'#8a93b3')}</g>
+  ${c.open?'':`<g transform="translate(40 -10)"><rect x="-4" y="-30" width="4" height="30" fill="#cfd6da"/><rect x="-26" y="-42" width="48" height="18" rx="3" fill="#FFB400"/><text x="-2" y="-29" font-size="11" text-anchor="middle" font-weight="800" fill="#1F2A30">建造中</text></g>`}
+  ${c.n===nx?`<g transform="translate(-56 -40) scale(.62)">${BOT.replace('<svg viewBox="0 0 64 64" aria-label="小矽">','').replace('</svg>','')}</g>`:''}
+  <rect x="-70" y="30" width="140" height="26" rx="13" fill="#0b1128" stroke="${c.c}" stroke-width="2"/><text x="0" y="48" font-size="14" text-anchor="middle" fill="#fff" font-weight="800">${c.n}. ${c.t}</text></g></g>`}).join('');
+ return `<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="太空港：五座浮島">
+ <defs><radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#5fd1d1"/><stop offset=".6" stop-color="#1b5f86"/><stop offset="1" stop-color="#0b1f3a"/></radialGradient>
+ <radialGradient id="nb" cx=".5" cy=".5"><stop offset="0" stop-color="#7A5CC9" stop-opacity=".45"/><stop offset="1" stop-color="#7A5CC9" stop-opacity="0"/></radialGradient></defs>
+ ${s}<ellipse cx="760" cy="90" rx="260" ry="110" fill="url(#nb)"/><ellipse cx="200" cy="470" rx="240" ry="90" fill="url(#nb)" opacity=".6"/>
+ <circle cx="930" cy="80" r="70" fill="url(#pl)"/><ellipse cx="930" cy="80" rx="110" ry="18" fill="none" stroke="#9fdcdc" stroke-width="2" opacity=".6" transform="rotate(-14 930 80)"/>
+ <path id="orb" d="M60 470 C 300 560, 700 560, 960 460 S 700 150, 420 130 S 80 300, 60 470" fill="none" stroke="#ffffff22" stroke-dasharray="3 7"/>
+ <g><path d="M-10 -5l20 5-20 5 5-5z" fill="#FFB400"/><circle cx="-12" cy="0" r="3" fill="#7CF0F0"/><animateMotion dur="40s" repeatCount="indefinite" rotate="auto"><mpath href="#orb"/></animateMotion></g>
+ ${isl}</svg>`}
+function home(){
+  const nx=nextLevel();
+  page(`<div class="hm"><div>
+   <div class="sky">${spaceSVG()}<h1>矽憶猶新</h1><div class="sub">從一粒沙到一顆記憶體｜點一座浮島開始</div></div>
+   <div class="chbtns">${CH.map(c=>`<button data-ch="${c.n}" style="border-left:5px solid ${c.c}">第 ${c.n} 島｜${c.t}<small>${c.open?`${chLevels(c.n).reduce((s,id)=>s+starsOf(id),0)} / ${chLevels(c.n).length*3} ★`:'建造中'}</small></button>`).join('')}</div></div>
+   <aside class="side">
+    <div class="pc"><h3>工程師</h3><div style="font-size:20px;font-weight:800">${esc(SV.name||'新進工程師')}</div><div style="font-size:15px;color:#9aa6c9;margin-top:4px">★ ${totalStars()} / ${chLevels(1).length*3}　｜　成就 ${SV.ach.length} / ${ACH.length}</div></div>
+    <div class="pc"><h3>繼續學習</h3><div>${esc(LV[nx].t)}</div><button class="btn amb" id="cont">繼續 →</button></div>
+    <div class="pc"><h3>今日巡廠 🔥 ${SV.fire}</h3><div style="font-size:14px">隨機挑一關，完成可點燃火苗，連續天數會累積。</div><button class="btn alt" id="daily">開始巡廠</button></div>
+    <div class="pc"><h3>知識資料庫</h3><div style="font-size:14px">一棟晶圓廠剖面圖，點機台看圖解。已探索 ${SV.seen.filter(x=>LIB.some(l=>l.id===x)).length} / ${LIB.length}</div><button class="btn alt" id="todb">進入資料庫</button></div>
+    <div class="pc"><button class="btn alt" id="how" style="margin-top:0">玩法說明</button><button class="btn alt" id="rst">重新開始</button></div>
+   </aside></div>`,1);
+  $$('[data-isl]').forEach(g=>{g.addEventListener('click',()=>islPreview(+g.dataset.isl));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();islPreview(+g.dataset.isl)}})});
+  $$('[data-ch]').forEach(b=>b.onclick=()=>chapter(+b.dataset.ch));
+  $('#cont').onclick=()=>levelIntro(nx);$('#daily').onclick=daily;$('#todb').onclick=()=>db();$('#how').onclick=howTo;$('#rst').onclick=resetAsk;
+  if(!SV.name)setTimeout(askName,300);
+}
+function islPreview(n){const c=CH[n-1],ls=chLevels(n),st=ls.reduce((s,id)=>s+starsOf(id),0);
+  const m=modal(`<div style="border-left:6px solid ${c.c};padding-left:12px"><div class="muted">第 ${n} 島｜${c.en}</div><h2>${c.t}</h2></div>
+   <p><b>涵蓋主題：</b>${c.topics}</p>${c.open?`<p><b>星數進度：</b><span class="stars">★</span> ${st} / ${ls.length*3}</p>`:`<p class="muted">這座島正在建造中，完成後開放。</p>`}
+   <div class="row"><button class="btn amb" id="pgo">進入第 ${n} 島</button><button class="btn alt" id="pdb">到知識資料庫看 ${c.fl}</button></div>`);
+  $('#pgo').onclick=()=>{m.close();chapter(n)};$('#pdb').onclick=()=>{m.close();db(n)}}
+function askName(){const m=modal(`<h2>歡迎報到！</h2><p>你是剛加入晶圓廠的新進工程師。先告訴陳廠長，該怎麼稱呼你？</p><input class="nm" id="nm" maxlength="12" placeholder="輸入你的名字"><div style="margin-top:12px"><button class="btn amb" id="ok">報到 →</button></div>`);
+  const go=()=>{const v=$('#nm').value.trim()||'新進工程師';SV.name=v;save();unlock('hello');m.close();home()};$('#ok').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};$('#nm').focus()}
+function howTo(){modal(`<h2>玩法說明</h2><ul>
+ <li><b>五座浮島＝五個章節</b>，由淺入深：半導體原理 → 前段製程 → 量測與良率 → 封裝測試 → 品質與生產管理。章節可以任意選。</li>
+ <li><b>每一關都是「親手做」</b>：拖曳、按住、抓時機、對準、找問題、盯數據。沒有選擇題考試。</li>
+ <li><b>每步完成後</b>停在解說卡，看完「為什麼」再自己按下一步；沒拿到完美可以重做那一步。</li>
+ <li><b>做錯沒關係</b>：會立刻告訴你錯在哪、會造成什麼後果，可以重做。</li>
+ <li><b>標籤說明</b>：<span class="tag t-real">真實參考</span> 可查證的真實數據；<span class="tag t-game">遊戲簡化</span> 為了遊戲設定的數值；<span class="tag t-book">教材數據</span> 來自 NTP 課程教材。</li>
+ <li>進度存在這台裝置的瀏覽器裡；不需要網路也能玩。</li></ul>`)}
+function resetAsk(){const m=modal(`<h2>重新開始？</h2><p>會清除名字、所有關卡紀錄、成就與資料庫探索進度，無法復原。</p><div class="row"><button class="btn" id="y" style="background:#D64545;border-color:#D64545">確定清除</button><button class="btn alt" id="n">取消</button></div>`);
+  $('#y').onclick=()=>{SV=DEF();save();m.close();home()};$('#n').onclick=m.close}
+function daily(){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const pool=LVORD.filter(id=>!LV[id].dev);
+  if(!SV.daily.startsWith(k+'|')){SV.daily=k+'|'+pool[Math.floor(Math.random()*pool.length)];save()}
+  levelIntro(SV.daily.split('|')[1],true)}
+
+/* ---------- 章節頁 ---------- */
+function chapter(n){const c=CH[n-1],ls=chLevels(n);
+  page(`<div class="wrap"><div class="chhead" style="background:${c.c}"><div style="opacity:.85">第 ${n} 島｜${c.en}</div><h1 style="margin:4px 0">${c.t}</h1><div>${c.topics}</div>
+    ${c.open?`<div style="margin-top:8px"><span class="stars" style="color:#fff">★</span> ${ls.reduce((s,id)=>s+starsOf(id),0)} / ${ls.length*3}</div>`:''}</div>
+   ${c.open?`<div class="grid" style="margin-top:16px">${ls.map(id=>{const L=LV[id],r=SV.u[id];return `<button class="lvcard" data-lv="${id}"><span class="k">親手做｜${id}</span><h3>${esc(L.t)}</h3><span class="muted" style="font-size:14px">${esc(L.topics)}</span><span class="stars">${starStr(starsOf(id))}</span><span class="muted" style="font-size:13px">${r?`最佳 ${r.best} 分`:'尚未挑戰'}</span></button>`}).join('')}</div>`
+    :`<div class="card" style="margin-top:16px"><h2 style="margin-top:0">🚧 建造中</h2><p>這座島會依 NTP 課程教材製作，規劃中的關卡：</p><ol>${PLAN[n].map(x=>`<li>${x}</li>`).join('')}</ol><p class="muted">先完成第 1 島，之後會陸續開放。</p></div>`}
+   <div class="row" style="margin-top:16px"><button class="btn alt" id="hm">← 回太空港</button><button class="btn alt" id="tdb">到 ${c.fl}</button></div></div>`);
+  $$('[data-lv]').forEach(b=>b.onclick=()=>levelIntro(b.dataset.lv));$('#hm').onclick=home;$('#tdb').onclick=()=>db(n)}
+
+/* ---------- 知識資料庫 ---------- */
+function db(fl,flash){
+  const seenN=LIB.filter(l=>SV.seen.includes(l.id)).length;
+  const floors=[5,4,3,2,1].map(n=>{const c=CH[n-1];
+    if(n!==1)return `<div class="fl lock" id="fl${n}"><div class="lb" style="background:${c.c}">${c.fl}</div>施工中：第 ${n} 章完成後開放</div>`;
+    const its=LIB.filter(l=>l.fl===1);return `<div class="fl" id="fl1"><div class="lb" style="background:${c.c}">${c.fl}｜已探索 ${its.filter(l=>SV.seen.includes(l.id)).length} / ${its.length}</div>
+     <div class="sc">${scene1()}${its.map(l=>`<button class="hs ${SV.seen.includes(l.id)?'seen':''}" data-it="${l.id}" style="left:${l.box[0]}%;top:${l.box[1]}%;width:${l.box[2]}%;height:${l.box[3]}%">${esc(l.zh)}</button>`).join('')}</div>
+     <div class="chips">${its.map(l=>`<button data-it="${l.id}" class="${SV.seen.includes(l.id)?'seen':''}">${esc(l.zh)}</button>`).join('')}</div></div>`}).join('');
+  page(`<div class="wrap bld"><h1>知識資料庫</h1><p class="muted" style="margin-top:0">一棟晶圓廠的剖面圖。每層樓對應一座島，點黃框的機台與模型看圖解、怎麼運作、關鍵數字與生產工程師的觀點。</p>
+   <div class="row" style="margin-bottom:12px"><input class="search" id="q" placeholder="搜尋名稱，例如：DRAM" aria-label="搜尋"><div style="flex:1;min-width:160px"><div class="muted" style="font-size:14px">探索進度 ${seenN} / ${LIB.length}</div><div class="bar" style="background:#e7e9e3"><i style="width:${seenN/LIB.length*100}%"></i></div></div></div>
+   <div class="roof"><b style="font-size:18px">矽憶猶新 知識資料庫</b><span style="font-size:14px;opacity:.8">5 層樓｜目前開放 1F</span></div>${floors}
+   <div style="height:12px;background:#1F2A30;border-radius:0 0 8px 8px"></div></div>`);
+  $$('[data-it]').forEach(b=>b.onclick=()=>openItem(b.dataset.it));
+  $('#q').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('[data-it]').forEach(b=>{const l=LIB.find(x=>x.id===b.dataset.it);const hit=!q||(l.zh+l.en+l.ab).toLowerCase().includes(q);b.style.opacity=hit?1:.15})};
+  if(fl){const el=$('#fl'+fl);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),50)}
+  if(flash){const b=$(`[data-it="${flash}"]`);if(b){b.classList.add('flash');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),50)}}
+}
+function openItem(id){
+  const l=LIB.find(x=>x.id===id),g=GL.find(x=>x.id===id);if(!l&&!g)return;markSeen(id);
+  const rel=(l?l.rel:g.rel)||[];
+  let h;
+  if(l){h=`<div class="muted">${CH[l.fl-1].fl}</div><h2>${esc(l.zh)}</h2><div class="muted">${esc(l.en)}${l.ab?'｜'+esc(l.ab):''}</div>
+   <dl class="kv"><dt>白話解釋</dt><dd>${l.d}</dd><dt>製程用途</dt><dd>${l.use}</dd><dt>常見異常／誤解</dt><dd>${l.err}</dd><dt>所在位置</dt><dd>${CH[l.fl-1].fl}</dd></dl>
+   <h3>圖解</h3><div class="fig">${FIG[l.id]()}<div class="muted" style="text-align:center;font-size:14px">${l.cap}</div></div>
+   <h3>怎麼運作</h3><ol>${l.how.map(x=>`<li>${x}</li>`).join('')}</ol>
+   <h3>關鍵數字</h3><div class="nums">${l.nums.map(([k,v,t])=>`<div><span class="tag ${TAGN[t][0]}">${TAGN[t][1]}</span><b>${v}</b>${k}</div>`).join('')}</div>
+   <h3>生產工程師的觀點</h3><p>${l.pe}</p>
+   <h3>資料來源</h3><ul class="src">${l.src.map(k=>`<li>${SRC[k][1]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`:esc(SRC[k][0])}</li>`).join('')}</ul>`}
+  else h=`<div class="muted">圖鑑術語</div><h2>${esc(g.zh)}</h2><div class="muted">${esc(g.en)}</div><p>${g.d}</p>`;
+  h+=rel.length?`<h3>相關概念</h3><div class="rel">${rel.map(r=>`<button data-rel="${r}">${esc(libName(r))}</button>`).join('')}</div>`:'';
+  if(l&&!$('#fl1'))h+=`<div style="margin-top:12px"><button class="btn alt" id="where">到知識資料庫看它在哪</button></div>`;
+  const m=modal(h);$$('[data-rel]',m.el).forEach(b=>b.onclick=()=>openItem(b.dataset.rel));
+  const w=$('#where',m.el);if(w)w.onclick=()=>{m.close();db(null,id)};
+  const hs=$(`.hs[data-it="${id}"]`);if(hs)hs.classList.add('seen');
+}
+
+/* ---------- 圖鑑、成就、關於 ---------- */
+function gl(){page(`<div class="wrap"><h1>圖鑑</h1><p class="muted" style="margin-top:0">已看過 ${GL.filter(x=>SV.seen.includes(x.id)).length} / ${GL.length} 個術語。綠色邊條代表看過。</p>
+  <input class="search" id="q" placeholder="搜尋中文或英文" aria-label="搜尋術語" style="margin-bottom:12px"><div class="gl" id="gll"></div></div>`);
+  const draw=q=>{$('#gll').innerHTML=GL.filter(x=>!q||(x.zh+x.en).toLowerCase().includes(q)).map(x=>`<button data-g="${x.id}" class="${SV.seen.includes(x.id)?'seen':''}"><b>${esc(x.zh)}</b><small>${esc(x.en)}${x.lib?'｜資料庫 1F':''}</small></button>`).join('');
+    $$('[data-g]').forEach(b=>b.onclick=()=>{openItem(b.dataset.g);b.classList.add('seen')})};
+  draw('');$('#q').oninput=e=>draw(e.target.value.trim().toLowerCase())}
+function ach(){page(`<div class="wrap"><h1>成就</h1><p class="muted" style="margin-top:0">已解鎖 ${SV.ach.length} / ${ACH.length}</p><div class="ach">${ACH.map(a=>`<div class="${SV.ach.includes(a[0])?'':'off'}"><span class="ic">${a[1]}</span><span><b>${a[2]}</b><br><span class="muted" style="font-size:14px">${a[3]}</span></span></div>`).join('')}</div></div>`)}
+function about(){page(`<div class="wrap" style="max-width:820px"><h1>關於《矽憶猶新》</h1>
+ <p>一款給「沒有半導體背景的人」的學習遊戲：不考選擇題，每一步都用手做——刷、按住、拖曳、對準、找問題、抓時機、盯數據——做完再看「為什麼」。名字取自「記憶猶新」：<b>矽</b>是材料，<b>憶</b>是記憶體，也希望玩過的人學了會記得。</p>
+ <h2>內容怎麼來的</h2><ul><li>主要依據 NTP 課程教材五份檔案，目前開放第 1 章（${chLevels(1).length} 關）與資料庫 1F（${LIB.length} 個項目）。</li>
+ <li>教材內容與業界通用說法不一致時，遊戲寫較精確的說法，並以 <span class="tag t-book">教材原說法</span> 註明教材怎麼寫。例如摩爾定律的加倍週期、SRAM 是否需要供電。</li>
+ <li>可查證的數據標 <span class="tag t-real">真實參考</span>；為了遊戲手感設定的數值標 <span class="tag t-game">遊戲簡化</span>。</li></ul>
+ <h2>主要參考資料</h2><ul class="src">${Object.values(SRC).map(s=>`<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join('')}<li>NTP 檔案四《製程能力分析》、檔案五《半導體製程管理》：第 3、5 章使用</li></ul>
+ <h2>技術</h2><p>單一 HTML 檔、所有圖形都是程式繪製的 SVG、音效用 Web Audio 即時合成，不載入任何外部圖片或字型，離線也能玩。進度存在瀏覽器的 localStorage。</p></div>`)}
+
+/* ---------- 測試掛鉤 ---------- */
+if(TEST)window.__si={G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,LIB,GL};
+home();
+
+}
+</script>
+</body>
+</html>
