@@ -1737,6 +1737,7 @@ const SRC={
  f3:['NTP 檔案三《半導體製程與製造方法導讀》',''],
  f4:['NTP 檔案四《製程能力分析》',''],
  basic:['數位電路基礎知識（NTP 教材未涵蓋，屬補充內容）',''],
+ sup:['半導體元件與製程基礎知識（NTP 教材未涵蓋，屬補充內容）',''],
  yl:['US Patent 10,465,878「LED-based clean room lighting」：濾光套吸收光阻敏感的 435、405、365 nm 等波長','https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10465878'],
  yl2:['MIT labnetwork 討論：黃光濾片規格要求 500 nm 以下穿透率遠低於 1%','https://mtl.mit.edu/pipermail/labnetwork/2018-December/003440.html'],
  f5:['NTP 檔案五《半導體製程管理》',''],
@@ -2538,6 +2539,8 @@ function findItem(q){const t=x=>(x.zh+' '+x.en+' '+(x.ab||'')).toLowerCase();
 const PG={cond:{f1:[4]},gen:{f1:[5,34,36]},dope:{f2:[14]},pn:{f2:[14]},diode:{f1:[6,10]},mos:{f1:[19]},node:{f1:[19,20],f2:[16]},moore:{f1:[13]},chain:{f2:[5]},track:{f2:[11]},scanner:{f1:[31,32]},reticle:{f2:[11],f3:[12]},implanter:{f2:[14]},cdsem:{f3:[18]},ovl:{f3:[18]},aoi:{f3:[18]},grr:{f3:[18]},wafermap:{f2:[23,24],f3:[29]},yield:{f3:[27,43]},dppm:{f2:[29]},diebond:{f2:[20]},wirebond:{f2:[20]},molding:{f2:[20]},probe:{f2:[23]},ftest:{f3:[29]},burnin:{f2:[23]},adv:{f2:[22]},spc:{f4:[5,11]},cpk:{f3:[35]},oee:{f2:[32],f5:[21]},mtbf:{f2:[33]},bottleneck:{f3:[22],f5:[22]},little:{f2:[37],f3:[24]},anomaly:{f2:[34]}};
 const CNUM={f1:'一',f2:'二',f3:'三',f4:'四',f5:'五'};
 function srcPages(l,k){if(!CNUM[k])return '';const t=JSON.stringify(l),set=new Set();const re=new RegExp('檔案'+CNUM[k]+' p\\.(\\d+)','g');let m;while((m=re.exec(t)))set.add(+m[1]);(PG[l.id]&&PG[l.id][k]||[]).forEach(x=>set.add(x));return set.size?'p.'+[...set].sort((a,b)=>a-b).join('、'):''}
+/* 圖鑑小名詞的出處：[來源, 講義頁碼] */
+const GLSRC={free:[['f1',[6]]],hole:[['f1',[9]],['f2',[10,14]]],valence:[['f1',[6]],['f2',[14]]],depl:[['f2',[14]]],fwd:[['sup']],rev:[['sup']],bd:[['sup']],vt:[['f3',[16]]],clock:[['basic']],anneal:[['f2',[14]],['f3',[16]]],imp:[['f2',[14]],['f3',[16]]],highk:[['f2',[13,16]]],sa:[['sup']],refresh:[['f1',[14]]],hbm:[['f2',[22]],['f3',[31]]],finfet:[['sup']],cd:[['f2',[11,17]]],overlay:[['f2',[11]]],rework:[['f2',[7]]],selectivity:[['f2',[12]],['f3',[14]]],endpoint:[['sup']],plasma:[['f2',[12]]],damascene:[['sup']],dishing:[['f2',[15]],['f3',[17]]],tapeout:[['f2',[7,8]]],particle:[['f2',[17]]],bin:[['f2',[24]]],rma:[['f2',[29]]],retest:[['f2',[24]]],bathtub:[['f3',[30]]],tsv:[['f2',[22]]],interposer:[['f2',[22]],['f3',[31]]],ucl:[['f4',[5]]],ocap:[['f2',[34]]],'8d':[['f2',[29,34]],['f3',[37]]],smed:[['f3',[23]]],ecn:[['f5',[11]]]};
 function openItem(id){
   const l=LIB.find(x=>x.id===id),g=GL.find(x=>x.id===id);if(!l&&!g)return;markSeen(id);
   const rel=(l?l.rel:g.rel)||[];
@@ -2551,7 +2554,7 @@ function openItem(id){
    <h3>關鍵數字</h3><div class="nums">${l.nums.map(([k,v,t])=>`<div><span class="tag ${TAGN[t][0]}">${TAGN[t][1]}</span><b>${v}</b>${k}</div>`).join('')}</div>
    <h3>生產工程師的觀點</h3><p>${l.pe}</p>
    <h3>資料來源</h3><ul class="src">${l.src.map(k=>{const pg=srcPages(l,k);return `<li>${SRC[k][1]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`:esc(SRC[k][0])}${pg?`<span class="pg">｜${pg}</span>`:''}</li>`}).join('')}</ul>`}
-  else h=`<div class="muted">圖鑑術語</div><h2>${esc(g.zh)}</h2><div class="muted">${esc(g.en)}</div><p>${g.d}</p>${play}`;
+  else h=`<div class="muted">圖鑑術語</div><h2>${esc(g.zh)}</h2><div class="muted">${esc(g.en)}</div><p>${g.d}</p>${play}${GLSRC[g.id]?`<h3>資料來源</h3><ul class="src">${GLSRC[g.id].map(([k,pg])=>`<li>${esc(SRC[k][0])}${pg?`<span class="pg">｜p.${pg.join('、')}</span>`:''}</li>`).join('')}</ul>`:''}`;
   h+=rel.length?`<h3>相關概念</h3><div class="rel">${rel.map(r=>`<button data-rel="${r}">${esc(libName(r))}</button>`).join('')}</div>`:'';
   if(l&&!$('#fl'+l.fl+':not(.lock)'))h+=`<div style="margin-top:12px"><button class="btn alt" id="where">到知識晶圓廠看它在哪</button></div>`;
   const m=modal(h);$$('[data-rel]',m.el).forEach(b=>b.onclick=()=>openItem(b.dataset.rel));
