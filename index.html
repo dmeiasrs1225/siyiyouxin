@@ -23,7 +23,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amb);outli
 
 /* top bar */
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px;background:var(--ink);color:#fff}
-.top .logo{font-weight:800;font-size:18px;margin-right:6px;background:none;border:0;padding:4px 6px;color:#fff;display:flex;align-items:center;gap:6px}
+.top .logo{font-weight:800;font-size:18px;margin-right:6px;background:none;border:0;padding:4px 6px;color:#fff;display:flex;align-items:center;gap:0}
 .top .logo i{font-style:normal;color:var(--amb)}
 .top .fs{background:none;border:1px solid #ffffff44;color:#fff;border-radius:8px;width:40px;height:40px;font-size:20px;margin-left:4px}
 .sky h1 .si{color:var(--amb)}
@@ -272,6 +272,39 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .gis{align-items:start}.gis .gterm{min-height:36px;padding:6px 9px;background:#ECEEE9;justify-content:center}
 .gis .gterm b{font-size:13.5px;font-weight:700}
 .gis .gfull.seen{background:#F3FBF6;border-color:#BFE6CD}
+.hm4{max-width:1300px;margin:0 auto;padding:14px}
+.hm4 .sky h1,.hm4 .sky .sub{position:static}
+.hm4 .sky h1{padding:18px 22px 0;font-size:clamp(28px,4vw,42px)}
+.hm4 .sky .sub{padding:4px 22px 0;font-size:clamp(13px,1.5vw,16px)}
+.hm4 .chbtns{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.hm4 .chbtns button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-left:5px solid var(--c);padding:12px}
+.hm4 .chbtns .n{font-size:12px;font-weight:800;color:var(--c)}
+.hm4 .chbtns b{font-size:16px;line-height:1.35}
+.hm4 .chbtns .pb{display:block;width:100%;height:6px;background:#ffffff18;border-radius:99px;overflow:hidden}.hm4 .chbtns .pb i{display:block;height:100%;background:var(--c)}
+.hm4 .chbtns small{display:block;color:#9aa6c9;font-size:12px}
+.hrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.hrow .pc{display:flex;flex-direction:column}.hrow .pc .btn{margin-top:auto}.hrow .pc .sm{font-size:13px;color:#9aa6c9;margin-bottom:8px}
+.hrow .pc>div:not(.sm):not(.enm){margin-bottom:8px}
+.enm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:20px;font-weight:800;margin-bottom:4px}
+.ed{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}
+.ed:hover{background:#ffffff26}
+.hbtm{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.hbtm .btn{width:auto;margin-top:0}
+@media(max-width:1100px){.hm4 .chbtns{grid-template-columns:repeat(3,minmax(0,1fr))}.hrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hm4{padding:10px}.hm4 .chbtns{grid-template-columns:1fr}
+ .hm4 .chbtns button{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
+ .hm4 .chbtns .n{width:50px}.hm4 .chbtns b{flex:1}.hm4 .chbtns .pb{order:9}
+ .hrow{grid-template-columns:1fr}.hbtm .btn{flex:1}}
+.faq details{background:#F4F5F2;border-radius:12px;margin-bottom:8px;padding:2px 14px}
+.faq summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'▾';margin-left:auto;color:var(--mute);transition:transform .2s}.faq details[open] summary::after{transform:rotate(180deg)}
+.faq .qi{flex:none;width:28px;text-align:center;font-size:18px}
+.faq .qa{padding:0 0 10px 36px;font-size:14px;line-height:1.7;color:#3a4650}.faq .qa p{margin:4px 0}
+.faq .pf{margin-top:6px}.faq .pf td:nth-child(-n+3){white-space:nowrap}
+.qbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qbtn span{border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:800;font-size:12.5px;background:#fff}.qbtn span.a{background:var(--amb);border-color:var(--amb)}
+.qt{color:#00838A;font-weight:900}.qk{background:#FFF1BF;padding:0 4px;border-radius:4px;font-weight:700}.qw{color:#D64545;font-weight:800}
+.hbtm .btn{background:#fff!important;color:#1F2A30!important;border-color:#fff!important}
+@media(max-width:700px){.faq .qa{padding-left:4px}}
 </style>
 </head>
 <body>
@@ -2452,19 +2485,21 @@ function spaceSVG(pt){let s='',seed=7;const rnd=()=>(seed=(seed*9301+49297)%2332
  ${isl}</svg>`}
 function home(){
   const nx=nextLevel();
-  page(`<div class="hm"><div>
+  const chSt=c=>{const ls=chLevels(c.n),st=ls.reduce((s,id)=>s+starsOf(id),0);return [st,ls.length*3]};
+  page(`<div class="hm4">
    <div class="sky"><h1><span class="si">矽</span>憶猶新</h1><div class="sub">冒險之旅：從一粒沙到一顆記憶體｜點一座浮島出發</div>${spaceSVG()}${spaceSVG(1)}</div>
-   <div class="chbtns">${CH.map(c=>`<button data-ch="${c.n}" style="border-left:5px solid ${c.c}">第 ${c.n} 島｜${c.t}<small>${c.open?`${chLevels(c.n).reduce((s,id)=>s+starsOf(id),0)} / ${chLevels(c.n).length*3} ★`:'建造中'}</small></button>`).join('')}</div></div>
-   <aside class="side">
-    <div class="pc"><h3>工程師</h3><div style="font-size:20px;font-weight:800">${esc(SV.name||'新進工程師')}</div><div style="font-size:15px;color:#9aa6c9;margin-top:4px">★ ${totalStars()} / ${LVORD.filter(id=>!LV[id].dev).length*3}　｜　成就 ${SV.ach.length} / ${ACH.length}</div></div>
+   <div class="chbtns">${CH.map(c=>{const[st,mx]=chSt(c);return `<button data-ch="${c.n}" style="--c:${c.c}"><span class="n">第 ${c.n} 島</span><b>${esc(c.t)}</b><span class="pb"><i style="width:${c.open&&mx?Math.max(3,Math.round(st/mx*100)):0}%"></i></span><small>${c.open?`${st} / ${mx} ★`:'建造中'}</small></button>`}).join('')}</div>
+   <div class="hrow">
+    <div class="pc eng"><h3>工程師</h3><div class="enm"><span>${esc(SV.name||'新進工程師')}</span><button class="ed" id="rename" aria-label="更改工程師名字">✏️ 改名</button></div><div class="sm">★ ${totalStars()} / ${LVORD.filter(id=>!LV[id].dev).length*3}　｜　成就 ${SV.ach.length} / ${ACH.length}</div></div>
     <div class="pc"><h3>製造任務中心｜下一個任務</h3><div>${esc(LV[nx].t)}</div><button class="btn amb" id="cont">繼續 →</button></div>
-    <div class="pc"><h3>製造任務中心｜今日巡廠 🔥 ${SV.fire}</h3><div style="font-size:14px">隨機挑一關，完成可點燃火苗，連續天數會累積。</div><button class="btn alt" id="daily">開始巡廠</button></div>
-    <div class="pc"><h3>知識晶圓廠</h3><div style="font-size:14px">五層樓的知識百科，選樓層、點項目看圖解。已探索 ${SV.seen.filter(x=>LIB.some(l=>l.id===x)).length} / ${LIB.length}</div><button class="btn alt" id="todb">進入知識晶圓廠</button></div>
-    <div class="pc"><button class="btn alt" id="how" style="margin-top:0">玩法說明</button><button class="btn alt" id="rst">重新開始</button></div>
-   </aside></div>`,1);
+    <div class="pc"><h3>製造任務中心｜今日巡廠 🔥 ${SV.fire}</h3><div class="sm">隨機挑一關，完成可點燃火苗，連續天數會累積。</div><button class="btn alt" id="daily">開始巡廠</button></div>
+    <div class="pc"><h3>知識晶圓廠</h3><div class="sm">五層樓的知識百科，選樓層、點項目看圖解。已探索 ${SV.seen.filter(x=>LIB.some(l=>l.id===x)).length} / ${LIB.length}</div><button class="btn alt" id="todb">進入知識晶圓廠</button></div>
+   </div>
+   <div class="hbtm"><button class="btn alt" id="how">📘 玩法說明</button><button class="btn alt" id="rst">重新開始</button></div>
+  </div>`,1);
   $$('[data-isl]').forEach(g=>{g.addEventListener('click',()=>islPreview(+g.dataset.isl));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();islPreview(+g.dataset.isl)}})});
   $$('[data-ch]').forEach(b=>b.onclick=()=>chapter(+b.dataset.ch));
-  $('#cont').onclick=()=>levelIntro(nx);$('#daily').onclick=daily;$('#todb').onclick=()=>db();$('#how').onclick=howTo;$('#rst').onclick=resetAsk;
+  $('#cont').onclick=()=>levelIntro(nx);$('#daily').onclick=daily;$('#todb').onclick=()=>db();$('#how').onclick=howTo;$('#rst').onclick=resetAsk;$('#rename').onclick=()=>askName(1);
   if(!SV.name)setTimeout(askName,300);
 }
 function islPreview(n){const c=CH[n-1],ls=chLevels(n),st=ls.reduce((s,id)=>s+starsOf(id),0);
@@ -2472,19 +2507,21 @@ function islPreview(n){const c=CH[n-1],ls=chLevels(n),st=ls.reduce((s,id)=>s+sta
    <p><b>涵蓋主題：</b>${c.topics}</p>${c.open?`<p><b>星數進度：</b><span class="stars">★</span> ${st} / ${ls.length*3}</p>`:`<p class="muted">這座島正在建造中，完成後開放。</p>`}
    <div class="row"><button class="btn amb" id="pgo">進入第 ${n} 島</button><button class="btn alt" id="pdb">到知識晶圓廠看 ${c.fl}</button></div>`);
   $('#pgo').onclick=()=>{m.close();chapter(n)};$('#pdb').onclick=()=>{m.close();db(n)}}
-function askName(){const m=modal(`<h2>歡迎報到！</h2><p>你是剛加入晶圓廠的新進工程師。先告訴陳廠長，該怎麼稱呼你？</p><input class="nm" id="nm" maxlength="12" placeholder="輸入你的名字"><div style="margin-top:12px"><button class="btn amb" id="ok">報到 →</button></div>`);
-  const go=()=>{const v=$('#nm').value.trim()||'新進工程師';SV.name=v;save();unlock('hello');m.close();home()};$('#ok').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};$('#nm').focus()}
-function howTo(){modal(`<h2>玩法說明</h2><ul>
- <li><b>五座浮島＝五個章節</b>，由淺入深：半導體原理 → 前段製程 → 量測與良率 → 封裝測試 → 品質與生產管理。章節可以任意選。</li>
- <li><b>每一關都是「親手做」</b>：拖曳、按住、抓時機、對準、找問題、盯數據。沒有選擇題考試。</li>
- <li><b>每步完成後</b>停在解說卡，看完「為什麼」再自己按下一步；沒拿到完美可以重做那一步。</li>
- <li><b>做錯沒關係</b>：會立刻告訴你錯在哪、會造成什麼後果，可以重做。</li>
- <li><b>進度會自動儲存</b>：每玩完一關，分數、星數、成就和資料庫探索進度都會自動存在<b>這台裝置的這個瀏覽器</b>裡，下次打開會接著玩，不用按儲存。換裝置、換瀏覽器或清除瀏覽器資料，進度不會跟著過去；想從頭開始，可以按首頁的「重新開始」。</li>
- <li><b>全螢幕</b>：按右上角 ⛶。電腦和 Android 手機都能用；iPhone 請在 Safari 按「分享 → 加入主畫面」，從主畫面打開就沒有網址列。</li>
- <li><b>離線也能玩</b>：把 index.html 存到電腦或手機裡，沒有網路時直接打開就能玩，所有圖都是程式畫的，不需要下載任何東西。</li>
- <li><b>分數的意思</b>：每一步評「完美 3／不錯 2／偏差 1」，總分＝各步平均 ÷ 3 × 100。<table class="pf" style="margin-top:6px">${SCORE_TABLE.map((r,k)=>`<tr><td>${k?(r[0]?r[0]+'–'+(SCORE_TABLE[k-1][0]-1):'60 以下'):'90–100'}</td><td class="stars">${r[1]}</td><td>${r[2]} 級</td><td>${r[3]}</td></tr>`).join('')}</table></li>
- <li><b>標籤說明</b>：<span class="tag t-real">真實參考</span> 可查證的真實數據；<span class="tag t-game">遊戲簡化</span> 為了遊戲設定的數值；<span class="tag t-book">教材數據</span> 來自 NTP 課程教材。</li>
- <li>進度存在這台裝置的瀏覽器裡；不需要網路也能玩。</li></ul>`)}
+function askName(re){const m=modal((re?`<h2>更改工程師名字</h2><p>輸入新的名字，進度和星星都會保留。</p><input class="nm" id="nm" maxlength="12" placeholder="輸入你的名字" value="${esc(SV.name||'')}">`:`<h2>歡迎報到！</h2><p>你是剛加入晶圓廠的新進工程師。先告訴陳廠長，該怎麼稱呼你？</p><input class="nm" id="nm" maxlength="12" placeholder="輸入你的名字">`)+`<div style="margin-top:12px"><button class="btn amb" id="ok">${re?'儲存 ✓':'報到 →'}</button></div>`);
+  const go=()=>{const v=$('#nm').value.trim()||'新進工程師';SV.name=v;save();unlock('hello');m.close();if(re)toast('✏️ 名字已改成：'+v);home()};$('#ok').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};$('#nm').focus()}
+function howTo(){
+  const tbl=`<table class="pf">${SCORE_TABLE.map((r,k)=>`<tr><td>${k?(r[0]?r[0]+'–'+(SCORE_TABLE[k-1][0]-1):'60 以下'):'90–100'}</td><td class="stars">${r[1]}</td><td>${r[2]} 級</td><td>${r[3]}</td></tr>`).join('')}</table>`;
+  const Q=[
+   ['🎮','一關要怎麼玩？',`<p>選一座島 → 選一關 → 照指示<b>親手做</b>（拖曳、按住、抓時機、對準、找問題、盯數據）→ 看<b>一句重點和一張圖</b> → 下一步。沒有選擇題考試。</p><p>五座島由淺入深：半導體原理 → 前段製程 → 量測與良率 → 封裝測試 → 品質與生產管理，可以任意選。</p>`,1],
+   ['↺','做錯或想再玩一次？',`<p>做錯會立刻告訴你錯在哪。每一步答完都有三顆按鈕，拿到 3 星也能重玩：</p><div class="qbtn"><span>← 上一步</span><span>↺ 重玩這一步</span><span class="a">下一步 →</span></div>`,1],
+   ['⭐','分數和星星怎麼算？',`<p>每一步評「完美 3／不錯 2／偏差 1」，總分＝各步平均 ÷ 3 × 100。</p>${tbl}`],
+   ['🎨','解說裡的顏色是什麼意思？',`<p>打開「📖 看完整解說」：<span class="qt">藍綠＝名詞</span>、<span class="qk">黃底＝最重要的一句</span>、<span class="qw">⚠ 紅字＝要小心</span>。</p>`],
+   ['🧭','還有哪些地方可以逛？',`<p><b>📝 晶片考研所</b>：NTP 結業測驗卷＋延伸考區，每題有解析。<br><b>🏭 知識晶圓廠</b>：想把一個主題弄懂，看完整圖解。<br><b>📖 圖鑑</b>：聽到名詞想快速查。<br><b>🏆 榮耀殿堂</b>：看已解鎖的成就。</p>`],
+   ['🏷️','標籤和頁碼是什麼意思？',`<p><span class="tag t-real">真實參考</span> 可查證的真實數據；<span class="tag t-game">遊戲簡化</span> 為了遊戲設定的數值；<span class="tag t-book">教材數據</span> 來自 NTP 課程教材。</p><p>「NTP 檔案二 p.17」的 p. 是<b>講義上印的頁碼</b>，翻講義就找得到原文。</p>`],
+   ['💾','進度會存嗎？可以離線玩嗎？',`<p>會<b>自動儲存</b>在這台裝置的這個瀏覽器，下次打開接著玩。換裝置、換瀏覽器或清除瀏覽器資料，進度不會跟過去。</p><p>把 index.html 存下來，沒有網路也能直接打開玩。</p>`],
+   ['⛶','怎麼全螢幕？',`<p>按右上角 ⛶。電腦和 Android 手機都能用；iPhone 請在 Safari 按「分享 → 加入主畫面」，從主畫面打開就沒有網址列。</p>`],
+   ['✏️','可以改名字嗎？',`<p>可以，首頁「工程師」卡片上按「✏️ 改名」，進度和星星都會保留。</p>`]];
+  modal(`<h2>玩法說明</h2><p class="muted" style="margin-top:0">點問題看答案。</p><div class="faq">${Q.map(([i,q,a,o])=>`<details${o?' open':''}><summary><span class="qi">${i}</span>${q}</summary><div class="qa">${a}</div></details>`).join('')}</div>`)}
 function resetAsk(){const m=modal(`<h2>重新開始？</h2><p>會清除名字、所有關卡紀錄、成就與資料庫探索進度，無法復原。</p><div class="row"><button class="btn" id="y" style="background:#D64545;border-color:#D64545">確定清除</button><button class="btn alt" id="n">取消</button></div>`);
   $('#y').onclick=()=>{SV=DEF();save();m.close();home()};$('#n').onclick=m.close}
 function daily(){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;const pool=LVORD.filter(id=>!LV[id].dev);
