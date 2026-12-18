@@ -266,6 +266,12 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
  .chbtns button{display:flex;justify-content:space-between;align-items:center;gap:10px}
  .chbtns button small{flex:none}
 }
+.gis .gfull{background:#fff;border:1px solid #E3E5E0}
+.gis .gfull .th3{display:block;width:100%;height:58px;background:#F4F5F2;border-radius:6px;margin-bottom:4px;overflow:hidden;pointer-events:none}
+.gis .gfull .th3 svg{width:100%;height:100%;display:block}
+.gis{align-items:start}.gis .gterm{min-height:36px;padding:6px 9px;background:#ECEEE9;justify-content:center}
+.gis .gterm b{font-size:13.5px;font-weight:700}
+.gis .gfull.seen{background:#F3FBF6;border-color:#BFE6CD}
 </style>
 </head>
 <body>
@@ -2568,13 +2574,13 @@ const GLOPEN={};
 function glFl(g){if(g.lib)return g.lib;const r=(g.rel||[]).map(k=>LIB.find(x=>x.id===k)).find(Boolean);return r?r.fl:1}
 function gl(){
   page(`<div class="wrap glx"><h1>圖鑑</h1><p class="muted" style="margin-top:0">${GL.length} 個術語，照冒險之旅五座島的順序排：從材料原理、前段製程、量測良率、封裝測試，一路到品質與生產管理。已看過 ${GL.filter(x=>SV.seen.includes(x.id)).length} / ${GL.length}。</p>
-  <input class="search" id="q" placeholder="🔍 搜尋中文或英文，例如 Cpk、蝕刻" aria-label="搜尋術語" style="margin-bottom:12px;width:100%"><div class="gmap" id="gll"></div></div>`);
+  <input class="search" id="q" placeholder="🔍 搜尋中文或英文，例如 Cpk、蝕刻" aria-label="搜尋術語" style="margin-bottom:6px;width:100%"><div class="muted" style="font-size:13px;margin-bottom:12px">有縮圖的大卡片是<b>完整圖解</b>（圖解、怎麼運作、關鍵數字）；灰色小條是<b>名詞解釋</b>。</div><div class="gmap" id="gll"></div></div>`);
   const N=8;
   const draw=q=>{$('#gll').innerHTML=[1,2,3,4,5].map((n,k)=>{const c=CH[n-1];
     const all=GL.filter(g=>glFl(g)===n),its=all.filter(x=>!q||(x.zh+' '+x.en).toLowerCase().includes(q));
     const open=q||GLOPEN[n],show=open?its:its.slice(0,N);
     return `${k?'<div class="gar" aria-hidden="true"></div>':''}<section class="gcol" style="--cc:${c.c}"><header><b>第 ${n} 島｜${esc(c.t)}</b><small>${all.filter(x=>SV.seen.includes(x.id)).length} / ${all.length} 已看</small></header>
-      <div class="gis">${show.map(x=>`<button data-g="${x.id}" class="${SV.seen.includes(x.id)?'seen':''}" title="${esc(x.en)}"><b>${esc(x.zh)}</b><small>${esc(x.en)}</small></button>`).join('')||'<p class="muted" style="font-size:13px;margin:4px">沒有符合的術語</p>'}</div>
+      <div class="gis">${show.map(x=>{const full=LIB.some(l=>l.id===x.id);return full?`<button data-g="${x.id}" class="gfull${SV.seen.includes(x.id)?' seen':''}" title="${esc(x.en)}"><span class="th3">${FIG[x.id]?FIG[x.id]():''}</span><b>${esc(x.zh)}</b><small>${esc(x.en)}</small></button>`:`<button data-g="${x.id}" class="gterm${SV.seen.includes(x.id)?' seen':''}" title="${esc(x.en)}"><b>${esc(x.zh)}</b></button>`}).join('')||'<p class="muted" style="font-size:13px;margin:4px">沒有符合的術語</p>'}</div>
       ${!q&&its.length>N?`<button class="gmore" data-more="${n}">${open?'▲ 收合':`▼ 展開全部（還有 ${its.length-N} 個）`}</button>`:''}</section>`}).join('');
     $$('[data-g]').forEach(b=>b.onclick=()=>{openItem(b.dataset.g);draw($('#q').value.trim().toLowerCase())});
     $$('[data-more]').forEach(b=>b.onclick=()=>{const n=+b.dataset.more;GLOPEN[n]=!GLOPEN[n];draw($('#q').value.trim().toLowerCase())})};
