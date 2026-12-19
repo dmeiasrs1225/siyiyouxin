@@ -146,6 +146,7 @@ h2{font-size:24px;margin:24px 0 10px}
 .exp .key{font-size:18px;font-weight:800;line-height:1.5;margin:10px 0 6px;padding:10px 12px;background:#FFF7E0;border-left:5px solid var(--amb);border-radius:8px}
 .exp .xfig{background:#F4F5F2;border-radius:12px;padding:8px;margin:6px 0}.exp .xfig svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}
 .grade{position:fixed;left:50%;top:14%;z-index:80;transform:translate(-50%,-50%);font-size:clamp(24px,5vw,40px);background:rgba(255,255,255,.95);border-radius:40px;padding:4px 22px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-weight:900;pointer-events:none;animation:gpop .9s forwards;text-shadow:0 3px 0 #fff,0 0 18px #fff}
+.grade.in{position:absolute;top:8px;transform:translateX(-50%);font-size:clamp(20px,4.5vw,30px);animation:gpin 1.1s forwards}@keyframes gpin{0%{opacity:0;transform:translateX(-50%) scale(.6)}20%{opacity:1;transform:translateX(-50%) scale(1.08)}85%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-6px)}}
 @keyframes gpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
 @keyframes pop{from{transform:scale(.97);opacity:.4}}
 .shake{animation:shk .35s}
@@ -534,7 +535,7 @@ function runStep(i){
   $('#prog').innerHTML=G.L.steps.map((x,k)=>`<span class="${k<i?'done':k===i?'now':''}">${k+1}. ${esc(x.n)}</span>`).join('');
   $('#ins').innerHTML=s.ins;$('#insub').innerHTML=s.sub||'';
   $('#ctl').innerHTML='';$('#exp').innerHTML='';
-  if(s.say)say(s.say);
+  say(s.say||({drag:'👉 把卡片拖到正確的位置。',align:'👉 拖動或微調，把它對準。',hold:'👉 按住按鈕，到剛好的時候放開。',timing:'👉 看準時機，在綠色區按下去！',spot:'👉 點出畫面裡有問題的地方。',watch:'👉 盯著畫面，看到異常就出手。',keep:'👉 保持在安全範圍內。',toggle:'👉 點一下切換，找出正確組合。',scrub:'👉 拖動滑桿，看看會怎麼變化。',seq:'👉 照正確順序一個一個點。'}[s.a.t]||'👉 照上面的指示動手試試看！'));
   redraw();
   OPS[s.a.t](s.a,s);
   if(G.L.amb){FX.t0=FX.last=performance.now();const id=++FX.run,g0=G;let lt=0;const f=now=>{if(FX.run!==id||G!==g0||G.i!==i)return;if(now-lt>=33){lt=now;redraw()}requestAnimationFrame(f)};requestAnimationFrame(f)}
@@ -550,7 +551,7 @@ function finish(g,txt){
   if(!G||G.done)return;G.done=true;G.tok++;if(G.ac)G.ac.abort();
   const s=cur(),i=G.i;G.grades[i]=g;G.res[i]=txt;
   const name=['','偏差','不錯','完美'][g];
-  const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name;if(!G.demo){document.body.appendChild(el);setTimeout(()=>el.remove(),950)}
+  const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name+' '+'★'.repeat(g);if(!G.demo){const hs=$('#stg');if(hs&&!hs.classList.contains('hide')){el.classList.add('in');hs.appendChild(el)}else document.body.appendChild(el);setTimeout(()=>el.remove(),1100)}
   snd(g===3?'perfect':g===2?'good':'bad');
   if(G.demo)say(g===3?'✅ 完美！前往下一站…':g===2?'👍 不錯！前往下一站…':'❌ 有偏差，示範繼續，前往下一站…',g>1?'ok':'bad');
   else if(g===3)say('✅ '+(s.okSay||'漂亮！看看解說卡，理解為什麼。'),'ok');
@@ -865,7 +866,7 @@ function endLevel(){
   G=null;
 }
 /* ===== ch1.js：第 1 章 半導體是什麼（5 關） ===== */
-const T=(x,y,s,o='')=>{o=o.replace(/fs=([\d.]+)/,'font-size="$1"');return `<text x="${x}" y="${y}" ${o} ${/font-size/.test(o)?'':'font-size="12"'} ${/fill=/.test(o)?'':'fill="#1F2A30"'} text-anchor="middle">${s}</text>`};
+const T=(x,y,s,o='')=>{o=o.replace(/fs=([\d.]+)/,(m,v)=>'font-size="'+(+v<12?Math.min(+v+1.5,12.5):+v)+'"');return `<text x="${x}" y="${y}" ${o} ${/font-size/.test(o)?'':'font-size="12"'} ${/fill=/.test(o)?'':'fill="#1F2A30"'} text-anchor="middle">${s}</text>`};
 const LN=(x1,y1,x2,y2,c='#1F2A30',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const ELEC=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#2F7FD1"/><text x="${x}" y="${y+3.5}" font-size="10" text-anchor="middle" fill="#fff" font-weight="900">−</text>`;
 const HOLE=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#D64545" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" fill="#D64545" font-weight="900">+</text>`;
@@ -1769,7 +1770,7 @@ function bathDraw(st){const t=st.bt||0,f=x=>x<.25?140-(.25-x)*360:x<.75?140:140-
  return `<rect width="360" height="180" fill="#F7F8F5"/><rect x="30" y="20" width="${t*310}" height="130" fill="#FFB400" opacity=".18"/>
  <line x1="30" y1="150" x2="345" y2="150" stroke="#5B6770"/><line x1="30" y1="150" x2="30" y2="18" stroke="#5B6770"/><polyline points="${p.join(' ')}" fill="none" stroke="#D64545" stroke-width="3"/>
  ${T(70,40,'早夭期','fs=11 font-weight="700"')}${T(185,128,'隨機期（失效率最低）','fs=11 font-weight="700"')}${T(305,40,'耗損期','fs=11 font-weight="700"')}
- <line x1="${30+t*310}" y1="20" x2="${30+t*310}" y2="150" stroke="#E08A00" stroke-width="2.5"/>${T(30+t*310,172,'燒機做到這裡','fs=10 fill="#7a5600" font-weight="700"')}${T(14,90,'失效率','fs=10 fill="#5B6770"')}`}
+ <line x1="${30+t*310}" y1="20" x2="${30+t*310}" y2="150" stroke="#E08A00" stroke-width="2.5"/>${T(Math.min(Math.max(30+t*310,48),312),172,'燒機做到這裡','fs=10 fill="#7a5600" font-weight="700"')}${T(19,90,'失效率','fs=10 fill="#5B6770"')}`}
 const CW=['封裝基板','矽中介層（Interposer）','GPU 與 HBM 並排放上去'];
 function cowosDraw(st){const n=st.cw||0;let s=`<rect width="360" height="190" fill="#F7F8F5"/>${T(180,18,'2.5D 封裝（CoWoS 類型）由下往上組裝','fs=11 fill="#5B6770"')}`;
  if(n>=1)s+=`<rect x="40" y="150" width="280" height="26" rx="3" fill="#1F9D55"/>${T(180,168,'封裝基板','fs=11 fill="#fff" font-weight="700"')}`;
@@ -2018,7 +2019,7 @@ function tgtCore(st,cx,cy,R){const k=R/5,gx=cx+(st.mu-100)*k,sg=st.sg*k;let s=''
  ARW.forEach(([a,b])=>{const x=gx+a*sg,y=cy+b*sg;s+=`<line x1="${x}" y1="${y}" x2="${x+7}" y2="${y-7}" stroke="#7A5CC9" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.2" fill="#1F2A30"/>`});
  s+=`<line x1="${gx}" y1="${cy-R-6}" x2="${gx}" y2="${cy+R+6}" stroke="#E08A00" stroke-width="1.5"/><circle cx="${gx}" cy="${cy}" r="9" fill="none" stroke="#E08A00" stroke-width="2.5"/>`;return s}
 function targetDraw(st){const cpk=cpkOf(st),col=cpk>=1.33?'#1F9D55':cpk>=1?'#E08A00':'#D64545';
- let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(130,16,'靶場：紅圈＝規格界線，橘色準心＝μ，藍虛線圈＝3σ','fs=10 fill="#5B6770"')}`+tgtCore(st,130,122,80);
+ let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(130,16,'紅圈＝規格　橘準心＝μ　藍虛線＝3σ','fs=10 fill="#5B6770"')}`+tgtCore(st,130,122,80);
  s+=`<rect x="252" y="40" width="100" height="150" rx="10" fill="#1F2A30"/>${T(302,62,'計分板','fs=10 fill="#9aa39b"')}${T(302,86,'μ '+st.mu.toFixed(2),'fs=12 fill="#fff" font-weight="700"')}${T(302,108,'σ '+st.sg.toFixed(3),'fs=12 fill="#fff" font-weight="700"')}
   <rect x="262" y="122" width="80" height="34" rx="8" fill="${col}"/>${T(302,145,'Cpk '+cpk.toFixed(2),'fs=13 fill="#fff" font-weight="800"')}${T(302,178,cpk>=1.33?'達標 ✓':'目標 1.33','fs=10 fill="#FFB400" font-weight="700"')}`;
  return s+T(130,224,st.hint||'','fs=10 fill="#5B6770" font-weight="700"')}
@@ -2996,7 +2997,7 @@ const PLAN={2:['一顆 IC 的旅程','黃光區親手做微影','蝕刻：乾式
 function topbar(){return `<header class="top"><button class="logo" data-go="home"><i>矽</i>憶猶新</button>
  <nav>${[['home','🪐','矽晶星球'],['db','🏭','知識晶圓廠'],['gl','📖','圖鑑'],['ex','📝','晶片考研所'],['ach','🏆','榮耀殿堂'],['about','ℹ️','關於']].map(([k,i,t])=>`<button data-go="${k}"><span class="ni" aria-hidden="true">${i}</span><span class="nt">${t}</span></button>`).join('')}</nav>
  <div class="stats" id="stats">${statsHtml()}</div><button class="fs" id="fsb" aria-label="全螢幕" title="全螢幕">⛶</button></header>`}
-function statsHtml(){return `<span>★ <b>${totalStars()}</b></span><span>成就 <b>${SV.ach.length} / ${ACH.length}</b></span>`}
+function statsHtml(){return `<span>⭐ 星星 <b>${totalStars()}</b>/${LVORD.filter(id=>!LV[id].dev).length*3}</span><span>🏆 成就 <b>${SV.ach.length}</b>/${ACH.length}</span>`}
 function updStats(){const s=$('#stats');if(s)s.innerHTML=statsHtml()}
 function page(html,isHome){document.body.className=isHome?'home':'';$('#app').innerHTML=topbar()+html;$('#layer').innerHTML='';
   $$('[data-go]').forEach(b=>b.onclick=()=>({home,db:()=>db(),gl,ex:exams,ach,about}[b.dataset.go]||home)());window.scrollTo(0,0);
