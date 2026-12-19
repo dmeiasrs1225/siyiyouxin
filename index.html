@@ -531,7 +531,7 @@ function runStep(i){
   G.i=i;G.done=false;G.miss=0;const s=cur();if(TEST)window.__si.val=null;
   G.snap=JSON.stringify(G.st);(G.snaps=G.snaps||{})[i]=G.snap;
   if(s.pre)s.pre(G.st);
-  G.st._rings=[];
+  G.st._rings=[];document.querySelectorAll('.grade.in').forEach(e=>e.remove());
   $('#prog').innerHTML=G.L.steps.map((x,k)=>`<span class="${k<i?'done':k===i?'now':''}">${k+1}. ${esc(x.n)}</span>`).join('');
   $('#ins').innerHTML=s.ins;$('#insub').innerHTML=s.sub||'';
   $('#ctl').innerHTML='';$('#exp').innerHTML='';
@@ -1429,7 +1429,7 @@ addLevels(2,[
    after:(st,v)=>{st.win=[150+v,210+v]},res:(st,v)=>`疊對偏移 ${Math.abs(v).toFixed(1)}（遊戲單位）。${Math.abs(v)>4?'偏太多，這一層的圖形會和下一層錯開。':'對準良好。'}`},
   ex:'晶片是一層一層疊上去的，每一層的圖形都要和下面那一層對齊。光罩和晶圓上都有<b>對準記號</b>，曝光機會先量記號、再修正位置。這一層對上一層（下面那層）的偏移量叫<b>疊對（Overlay）</b>，NTP 檔案二 p.11 說它是微影最常見的異常之一；檔案三 p.12 更直接：對錯了整層報廢。'},
  {n:'曝光',pre:st=>{st.mask=1},draw:st=>xs(st)+maskDraw(st)+fxExpose(st),ins:'按住曝光，看右上的線寬，到 45 nm 時放開',sub:'劑量越大，被曝開的區域越寬。',
-  a:{t:'hold',key:'dose',mn:0,mx:100,rate:22,target:60,tol:[2.5,6],btn:'💡 按住曝光',label:'劑量',fmt:v=>`劑量 ${Math.round(v)}｜線寬 ${cdF(v).toFixed(1)} nm`,
+  a:{t:'hold',key:'dose',mn:0,mx:100,rate:22,target:60,tol:[2.5,6],btn:'💡 按住曝光',label:'劑量',fmt:v=>`${Math.round(v)}｜線寬 ${v<11?'—（還沒曝開）':cdF(v).toFixed(1)+' nm'}`,
    on:(st,v)=>{st.exp=Math.min(1,v/60);const c=(st.win[0]+st.win[1])/2,w=60*cdF(v)/45;st.win=[c-w/2,c+w/2];st.beam=1},after:st=>{st.beam=0},
    res:(st,v)=>`線寬 ${cdF(v).toFixed(1)} nm（目標 45 nm）。${cdF(v)>49?'劑量太多，線寬偏大。':cdF(v)<41?'劑量不足，線寬偏小，可能還有光阻沒曝開。':'線寬剛好。'}`},
   ex:'曝光機把光罩上的圖形透過鏡頭<b>縮小投影</b>到光阻上。正型光阻被光照到的地方，之後會被顯影液溶掉。<b>劑量</b>（光照的總能量）會影響開口寬度，也就是最重要的線寬<b>CD（關鍵尺寸）</b>。「CD 偏大／偏小」是製程調整天天講的話（NTP 檔案二 p.11）。<span class="tag t-game">遊戲簡化</span> 目標 45 nm 與劑量對應關係是遊戲設定。'},
