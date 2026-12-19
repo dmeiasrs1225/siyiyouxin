@@ -440,9 +440,14 @@ function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidt
 
 /* ---------- 音效（Web Audio 即時合成） ---------- */
 let AC=null;
-function snd(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
-  const seq={ok:[[660,.08],[880,.12]],good:[[523,.1],[659,.14]],bad:[[220,.15],[180,.2]],tap:[[440,.04]],win:[[523,.1],[659,.1],[784,.1],[1046,.25]],scrub:[[1200,.02]]}[k]||[[440,.05]];
-  let s=t;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02);s+=d}}catch(e){}}
+function snd(k){try{if(SV&&SV.mute)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const seq={ok:[[660,.08],[880,.12]],good:[[523,.1],[659,.14]],bad:[[220,.15],[180,.2]],tap:[[440,.04]],win:[[523,.1],[659,.1],[784,.1],[1046,.25]],scrub:[[1200,.02]],pick:[[520,.035]],drop:[[700,.05],[940,.07]],tick:[[1500,.012]],perfect:[[784,.07],[988,.07],[1318,.16]],stamp:[[160,.05],[110,.14]]}[k]||[[440,.05]];
+  let s=t;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'sawtooth':k==='stamp'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02);s+=d}}catch(e){}}
+
+/* 按住時的持續音：音高跟著數值上升 */
+let TN=null;function toneOn(){try{if(SV&&SV.mute)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=220;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();TN={o,g}}catch(e){}}
+function toneSet(f){if(TN)try{TN.o.frequency.setTargetAtTime(220+f*660,AC.currentTime,.03)}catch(e){}}
+function toneOff(){if(TN)try{TN.g.gain.setTargetAtTime(0,AC.currentTime,.03);TN.o.stop(AC.currentTime+.12)}catch(e){}TN=null}
 
 /* ---------- 角色 ---------- */
 const BOSS=`<svg viewBox="0 0 64 64" aria-label="陳廠長"><circle cx="32" cy="32" r="31" fill="#2F7FD1"/><path d="M12 62c2-14 10-19 20-19s18 5 20 19" fill="#fff"/><path d="M28 43l4 10 4-10" fill="#1F2A30"/><circle cx="32" cy="27" r="12" fill="#F3D2B3"/><path d="M19 25c0-10 6-13 13-13s14 3 13 13c-4-5-9-6-13-6s-9 1-13 6z" fill="#3a3a3a"/><rect x="22" y="24" width="8" height="6" rx="2" fill="none" stroke="#1F2A30" stroke-width="1.6"/><rect x="34" y="24" width="8" height="6" rx="2" fill="none" stroke="#1F2A30" stroke-width="1.6"/><path d="M30 27h4" stroke="#1F2A30" stroke-width="1.6"/><path d="M28 34q4 3 8 0" stroke="#1F2A30" stroke-width="1.6" fill="none"/><rect x="8" y="6" width="48" height="8" rx="4" fill="#FFB400"/><text x="32" y="12.5" font-size="6" text-anchor="middle" font-weight="800" fill="#1F2A30">廠長</text></svg>`;
@@ -541,7 +546,7 @@ function finish(g,txt){
   const s=cur(),i=G.i;G.grades[i]=g;G.res[i]=txt;
   const name=['','偏差','不錯','完美'][g];
   const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name;if(!G.demo){document.body.appendChild(el);setTimeout(()=>el.remove(),950)}
-  snd(g===3?'ok':g===2?'good':'bad');
+  snd(g===3?'perfect':g===2?'good':'bad');
   if(G.demo)say(g===3?'✅ 完美！前往下一站…':g===2?'👍 不錯！前往下一站…':'❌ 有偏差，示範繼續，前往下一站…',g>1?'ok':'bad');
   else if(g===3)say('✅ '+(s.okSay||'漂亮！看看解說卡，理解為什麼。'),'ok');
   else if(g===2&&!G.demo)say('👍 不錯！差一點就完美，解說卡裡有原因。','ok');
@@ -594,7 +599,7 @@ function dragBind(root,onDrop){
   const doDrop=(card,d)=>{if(!d)return;const r=onDrop(+card.dataset.k,d.dataset.drop,card);if(r==='ok'||r==='gone'){card.classList.add('used');card.disabled=true}
     if(sel===card){card.classList.remove('sel');sel=null}};
   $$('.dc',root).forEach(card=>{
-    card.addEventListener('pointerdown',e=>{if(card.disabled)return;e.preventDefault();drag={card,x:e.clientX,y:e.clientY,on:false,gh:null}},sig);
+    card.addEventListener('pointerdown',e=>{if(card.disabled)return;e.preventDefault();snd('pick');drag={card,x:e.clientX,y:e.clientY,on:false,gh:null}},sig);
   });
   window.addEventListener('pointermove',e=>{if(!drag)return;
     if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.on=true;const g=drag.card.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel');document.body.appendChild(g);drag.gh=g;drag.card.style.opacity=.35}
@@ -625,14 +630,14 @@ OPS.drag=(a,s)=>{
   const done=()=>{placed++;redraw();if(placed>=need)finish(gradeByMiss(G.miss),(a.doneTxt||'全部完成。')+(G.miss?`（這一步失誤 ${G.miss} 次）`:'（零失誤）'))};
   dragBind(ctl,(k,id,el)=>{const c=a.cards[k];
     if(a.mode==='bins'){
-      if(c.bin===id){const b=$(`.bin[data-drop="${id}"] .in`);b.insertAdjacentHTML('beforeend',`<span>${esc(c.txt)}</span>`);if(a.on)a.on(st,c);say('✅ '+(c.say||`「${c.txt}」放對了。`),'ok');snd('tap');done();return 'ok'}
+      if(c.bin===id){const b=$(`.bin[data-drop="${id}"] .in`);b.insertAdjacentHTML('beforeend',`<span>${esc(c.txt)}</span>`);if(a.on)a.on(st,c);say('✅ '+(c.say||`「${c.txt}」放對了。`),'ok');snd('drop');done();return 'ok'}
       oops(c.why||`「${c.txt}」不屬於這一類，再想想看。`);return false}
     if(id!==tgt){say(`要拖到${a.tname||'指定的位置'}上喔。`);return false}
     if(c.ok===false){oops(c.why);return 'gone'}
     if(a.mode==='order'&&c.i!==oi){oops(c.why||`現在還不是「${c.txt}」的時候，想想哪一步要先做。`);return false}
     oi++;seq.push(c.txt);
     {const f=$(`.flow[data-drop="${tgt}"]`);if(f){const ph=$('.ph',f);if(ph)ph.remove();f.insertAdjacentHTML('beforeend',`<span class="it"><em>${seq.length}</em>${esc(c.txt)}${c.note?` <small style="opacity:.75">${esc(c.note)}</small>`:''}</span>`)}}
-    if(a.on)a.on(st,c);snd('tap');say('✅ '+(c.say||`「${c.txt}」放好了。`),'ok');done();return 'ok'});
+    if(a.on)a.on(st,c);snd('drop');say('✅ '+(c.say||`「${c.txt}」放好了。`),'ok');done();return 'ok'});
 };
 
 /* hold：按住改變數值；fill 模式填滿即完成 */
@@ -645,10 +650,10 @@ OPS.hold=(a,s)=>{
   const upd=()=>{const v=st[a.key];$('#mt i').style.width=clamp(pct(v),0,100)+'%';$('#mt span').textContent=(a.label?a.label+' ':'')+fmt(v);if(TEST)window.__si.val=v};
   upd();
   let on=false,t0=0,v0=0,fin=false;const hb=$('#hb'),sig={signal:G.ac.signal};
-  const down=e=>{if(fin||on)return;if(e)e.preventDefault();on=true;t0=performance.now();v0=st[a.key];hb.classList.add('on');snd('tap');
-    loop(dt=>{if(!on)return false;st[a.key]=clamp(st[a.key]+a.rate*dt*SPD.hold,a.mn,a.mx);if(a.on)a.on(st,st[a.key]);upd();redraw();
-      if(a.fill&&st[a.key]>=a.mx){on=false;fin=true;hb.classList.remove('on');hb.disabled=true;if(a.after)a.after(st);redraw();finish(3,a.doneTxt||'完成。');return false}});};
-  const up=()=>{if(!on)return;on=false;hb.classList.remove('on');
+  const down=e=>{if(fin||on)return;if(e)e.preventDefault();on=true;t0=performance.now();v0=st[a.key];hb.classList.add('on');snd('tap');toneOn();
+    loop(dt=>{if(!on){toneOff();return false}st[a.key]=clamp(st[a.key]+a.rate*dt*SPD.hold,a.mn,a.mx);toneSet(pct(st[a.key])/100);if(a.on)a.on(st,st[a.key]);upd();redraw();
+      if(a.fill&&st[a.key]>=a.mx){on=false;toneOff();fin=true;hb.classList.remove('on');hb.disabled=true;if(a.after)a.after(st);redraw();finish(3,a.doneTxt||'完成。');return false}});};
+  const up=()=>{if(!on)return;on=false;toneOff();hb.classList.remove('on');
     if(a.fill)return;
     if(performance.now()-t0<300&&Math.abs(st[a.key]-v0)<(a.mx-a.mn)*.03){say('要「按住不放」數值才會變化喔，再按一次。');return}
     fin=true;hb.disabled=true;const v=st[a.key],d=Math.abs(v-a.target);
@@ -682,7 +687,7 @@ OPS.timing=(a,s)=>{
   ctl.innerHTML=`<div class="tbar" id="tb"><div class="z" style="left:${a.zone[0]*100}%;width:${(a.zone[1]-a.zone[0])*100}%"></div><div class="p" id="tp"></div></div>
    <div class="muted" style="text-align:center" id="tc">第 1 / ${a.n} 次</div><button class="hb" id="hb">${a.btn||'按！'}</button>`;
   const press=()=>{if(k>=a.n)return;const c=(a.zone[0]+a.zone[1])/2,half=(a.zone[1]-a.zone[0])/2,d=Math.abs(p-c);
-    const g=d<=half*.45?3:d<=half?2:1;gs.push(g);if(a.hit)a.hit(st,k,g);k++;sp+=a.up||0;snd(g===3?'ok':g===2?'good':'bad');
+    const g=d<=half*.45?3:d<=half?2:1;gs.push(g);if(a.hit)a.hit(st,k,g);k++;sp+=a.up||0;snd(g===3?'perfect':g===2?'good':'bad');
     say(['','❌ 偏掉了','👍 在綠區內','✅ 正中央！'][g],g>1?'ok':'bad');redraw();
     $('#tc').textContent=k<a.n?`第 ${k+1} / ${a.n} 次`:'完成';
     if(k>=a.n){const avg=gs.reduce((x,y)=>x+y,0)/gs.length;finish(avg>=2.6?3:avg>=1.8?2:1,(a.doneTxt||'')+`（${gs.map(x=>['','偏','好','準'][x]).join('／')}）`)}};
@@ -707,13 +712,14 @@ OPS.align=(a,s)=>{
   const st=G.st,sv=$('#sv'),ctl=$('#ctl');if(st[a.key]==null)st[a.key]=a.start??a.mn;
   ctl.innerHTML=`<div class="row" style="justify-content:center"><button class="btn alt" id="am">◀</button><span class="mono" id="av"></span><button class="btn alt" id="ap">▶</button></div><button class="hb" id="hb">${a.btn||'確定'}</button>`;
   const fmt=a.fmt||(v=>v.toFixed(1));const upd=()=>{$('#av').textContent=fmt(st[a.key]);if(TEST)window.__si.val=st[a.key];redraw()};upd();
-  const sig={signal:G.ac.signal};let dn=false;
-  const set=e=>{const p=svPt(e),vb=sv.viewBox.baseVal;const f=a.axis==='y'?p.y/vb.height:p.x/vb.width;st[a.key]=clamp(a.mn+f*(a.mx-a.mn),a.mn,a.mx);upd()};
-  sv.addEventListener('pointerdown',e=>{dn=true;e.preventDefault();set(e)},sig);
+  const sig={signal:G.ac.signal};let dn=false,p0=0,v0=0,lt=0;const FINE=.4;
+  const pos=e=>{const p=svPt(e),vb=sv.viewBox.baseVal;return a.axis==='y'?p.y/vb.height:p.x/vb.width};
+  const set=e=>{const v=clamp(v0+(pos(e)-p0)*(a.mx-a.mn)*FINE,a.mn,a.mx);if(Math.abs(v-lt)>(a.mx-a.mn)/60){snd('tick');lt=v}st[a.key]=v;upd()};
+  sv.addEventListener('pointerdown',e=>{dn=true;e.preventDefault();p0=pos(e);v0=lt=st[a.key];snd('pick')},sig);
   window.addEventListener('pointermove',e=>{if(dn)set(e)},sig);window.addEventListener('pointerup',()=>dn=false,sig);
-  const step=(a.mx-a.mn)/100;
-  $('#am').addEventListener('click',()=>{st[a.key]=clamp(st[a.key]-step,a.mn,a.mx);upd()},sig);
-  $('#ap').addEventListener('click',()=>{st[a.key]=clamp(st[a.key]+step,a.mn,a.mx);upd()},sig);
+  const step=(a.mx-a.mn)/200;
+  $('#am').addEventListener('click',()=>{st[a.key]=clamp(st[a.key]-step,a.mn,a.mx);snd('tick');upd()},sig);
+  $('#ap').addEventListener('click',()=>{st[a.key]=clamp(st[a.key]+step,a.mn,a.mx);snd('tick');upd()},sig);
   $('#hb').addEventListener('click',()=>{const v=st[a.key],d=Math.abs(v-a.target);const g=d<=a.tol[0]?3:d<=a.tol[1]?2:1;if(a.after)a.after(st,v,g);redraw();
     finish(g,a.res?a.res(st,v,g):`偏差 ${fmt(Math.abs(v-a.target))}。`)},sig);
 };
@@ -839,7 +845,7 @@ function endLevel(){
    <div class="card"><b>每一步的表現</b><table class="pf">${L.steps.map((s,k)=>`<tr><td style="white-space:nowrap"><span class="stars">${starStr(gs[k])}</span></td><td><b>${esc(s.n)}</b><br><span class="muted">${G.res[k]||''}</span></td></tr>`).join('')}</table></div>
    ${G.wrong.length?`<div class="card"><b>做錯的地方（看懂比做對更重要）</b><ul>${G.wrong.slice(0,8).map(w=>`<li><b>${esc(w.step)}</b>：${w.t}</li>`).join('')}</ul></div>`:''}
    <div class="row" style="justify-content:center"><button class="btn alt" id="again">↺ 再玩一次</button><button class="btn alt" id="toch">回第 ${C.n} 章</button>${navBtns(id,1)}${hasNext?`<button class="btn amb" id="nxl">下一關 ${nxt} →</button>`:''}</div></div>`);
-  if(score>=90)snd('win');
+  if(score>=90)snd('win');if(ctag)setTimeout(()=>snd('stamp'),score>=90?650:150);
   $('#again').onclick=()=>levelIntro(id);$('#toch').onclick=()=>chapter(L.ch);
   if(hasNext)$('#nxl').onclick=()=>levelIntro(nxt);bindNav();
   $$('[data-lib]').forEach(b=>b.onclick=()=>openItem(b.dataset.lib));bindCert();
@@ -2936,6 +2942,7 @@ function about(){
   page(`<div class="wrap abx"><h1>關於《<span class="si">矽</span>憶猶新》</h1>
    <div class="card"><h2>🌱 遊戲開發理念</h2><p class="mot">${ABOUT_MOT}</p></div>
    <div class="card"><h2>✨ 遊戲命名由來</h2><p class="mot">${ABOUT_NAME}</p></div>
+   <div class="card"><h2>🔊 音效</h2><p class="mot">拖曳、按住、評分、拿到上崗證都有音效。<br><button class="btn alt" id="muteb">${SV.mute?'🔇 目前關閉，點一下打開':'🔊 目前開啟，點一下關閉'}</button></p></div>
    <div class="card"><h2>👩‍💻 製作者</h2><p class="mot"><b>林勁嘉 Ginny</b><br>✉️ <a href="mailto:dmeiasrs1225@gmail.com">dmeiasrs1225@gmail.com</a></p></div>
    <h2>🧭 設計理念與內容依據</h2><div class="ab2">${IDE.map(x=>`<div class="card"><span class="ic">${x[0]}</span><div><b>${x[1]}</b><div class="muted">${x[2]}</div></div></div>`).join('')}</div>
    <h2>📊 製作技術與數據</h2><div class="ab6">${N.map(x=>`<div class="card"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
@@ -2943,7 +2950,7 @@ function about(){
    <h2>🏷️ 標籤與頁碼怎麼看</h2><ul class="abl"><li>「NTP 檔案二 p.17」的 p. 是<b>講義上印的頁碼</b>，翻講義就能找到原文。</li>
     <li>教材內容與業界通用說法不一致時，遊戲寫較精確的說法，並以 <span class="tag t-book">教材原說法</span> 註明教材怎麼寫。</li>
     <li>可查證的數據標 <span class="tag t-real">真實參考</span>；為了遊戲手感設定的數值標 <span class="tag t-game">遊戲簡化</span>。</li></ul>
-   <h2>📖 主要參考資料</h2><ul class="src">${Object.values(SRC).sort((a,b)=>{const k=x=>{const m=x[0].match(/^NTP 檔案([一二三四五])/);return m?'一二三四五'.indexOf(m[1]):9};return k(a)-k(b)}).map(s=>`<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join('')}</ul></div>`)}
+   <h2>📖 主要參考資料</h2><ul class="src">${Object.values(SRC).sort((a,b)=>{const k=x=>{const m=x[0].match(/^NTP 檔案([一二三四五])/);return m?'一二三四五'.indexOf(m[1]):9};return k(a)-k(b)}).map(s=>`<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join('')}</ul></div>`);const mb=$('#muteb');if(mb)mb.onclick=()=>{SV.mute=!SV.mute;save();about();snd('tap')}}
 
 /* ---------- 測試掛鉤 ---------- */
 if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,chapter,exams,examRun,ach,about,howTo,demoStart};
