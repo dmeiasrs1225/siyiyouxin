@@ -287,6 +287,7 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .hrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .hrow .pc{display:flex;flex-direction:column}.hrow .pc .btn{margin-top:auto}.hrow .pc .sm{font-size:13px;color:#9aa6c9;margin-bottom:8px}
 .hrow .pc>div:not(.sm):not(.enm){margin-bottom:8px}
+.stt{display:flex;gap:10px;margin:6px 0 8px}.stt>div{flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 6px;text-align:center}.stt i{display:block;font-style:normal;font-size:22px}.stt b{display:block;font-size:24px;font-weight:900}.stt small{font-size:14px;color:#9aa6c9;font-weight:700}.stt span{font-size:12px;color:#9aa6c9}
 .enm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:20px;font-weight:800;margin-bottom:4px}
 .ed{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}
 .ed:hover{background:#ffffff26}
@@ -3044,7 +3045,7 @@ function home(){
    <div class="sky"><h1><span class="si">矽</span>憶猶新</h1><div class="sub">冒險之旅：從一粒沙到一顆記憶體｜點一座浮島出發</div>${spaceSVG()}${spaceSVG(1)}</div>
    <div class="chbtns">${CH.map(c=>{const[st,mx]=chSt(c);return `<button data-ch="${c.n}" style="--c:${c.c}"><span class="n">第 ${c.n} 島</span><b>${esc(c.t)}</b><span class="pb"><i style="width:${c.open&&mx?Math.max(3,Math.round(st/mx*100)):0}%"></i></span><small>${c.open?`${st} / ${mx} ★`:'建造中'}</small></button>`}).join('')}</div>
    <div class="hrow">
-    <div class="pc eng"><h3>工程師</h3><div class="enm"><span>${esc(SV.name||'新進工程師')}</span><button class="ed" id="rename" aria-label="更改工程師名字">✏️ 改名</button></div><div class="sm">★ ${totalStars()} / ${LVORD.filter(id=>!LV[id].dev).length*3}　｜　成就 ${SV.ach.length} / ${ACH.length}</div></div>
+    <div class="pc eng"><h3>工程師</h3><div class="enm"><span>${esc(SV.name||'新進工程師')}</span><button class="ed" id="rename" aria-label="更改工程師名字">✏️ 改名</button></div><div class="stt"><div><i>⭐</i><b>${totalStars()}<small> / ${LVORD.filter(id=>!LV[id].dev).length*3}</small></b><span>拿到的星星</span></div><div><i>🏆</i><b>${SV.ach.length}<small> / ${ACH.length}</small></b><span>解鎖的成就</span></div></div></div>
     <div class="pc"><h3>製造任務中心｜下一個任務</h3><div>${esc(LV[nx].t)}</div><button class="btn amb" id="cont">繼續 →</button></div>
     <div class="pc"><h3>製造任務中心｜今日巡廠 🔥 ${SV.fire}</h3><div class="sm">隨機挑一關，完成可點燃火苗，連續天數會累積。</div><button class="btn alt" id="daily">開始巡廠</button></div>
     <div class="pc"><h3>知識晶圓廠</h3><div class="sm">五層樓的知識百科，選樓層、點項目看圖解。已探索 ${SV.seen.filter(x=>LIB.some(l=>l.id===x)).length} / ${LIB.length}</div><button class="btn alt" id="todb">進入知識晶圓廠</button></div>
