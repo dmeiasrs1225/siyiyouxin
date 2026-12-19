@@ -1636,23 +1636,23 @@ addLevels(3,[
 {id:'3-4',t:'第四關：DPPM 出貨把關',en:'DPPM & Outgoing Quality',topics:'DPPM 計算、σ 水準、兩種 DPPM 慣例、車規要求',
  order:'晶片出貨後，客戶用 DPPM 衡量品質：每一百萬顆裡壞幾顆。車用客戶要求個位數。今天你負責出貨前的最後把關。',
  tip:'DPPM ＝ 客退不良數 ÷ 出貨總數 × 10⁶，分子分母的時間區間要對齊（NTP 檔案二 p.29）。',
- rules:[['把數字拖進 DPPM 公式',1],['品質水準卡片沒有編號',1],['車規標準：DPPM ≤ 10',1]],
+ rules:[['把數字拖進檢驗站的公式',1],['溫度計越上面不良越多',1],['車用貨車只收 DPPM ≤ 10',1]],
  learn:[['DPPM','每百萬顆出貨中的不良顆數；車規客戶常要求個位數（NTP 檔案二 p.29）。'],['σ 水準的兩種算法','教材的 4σ＝6,210、6σ＝3.4 DPPM 是「允許平均值偏移 1.5σ」的六標準差慣例；完全置中時 4σ 約 63 DPPM。'],['先看趨勢','DPPM 一越線就要 Hold 與追溯，別等月報才發現。']],
- lib:['dppm'],h:180,
- init:()=>({n:0}),draw:()=>'',
+ lib:['dppm'],h:230,
+ init:()=>({n:0,f:{},th:{},dk:{ok:[],no:[]}}),draw:dppmDraw,
  steps:[
- {n:'算 DPPM',ins:'本月出貨 2,000,000 顆，客戶退回 12 顆不良。把數字拖到 DPPM 公式的正確位置',sub:'DPPM ＝ 分子 ÷ 分母 × 10⁶',
-  a:{t:'drag',mode:'bins',bins:[{id:'num',name:'分子'},{id:'den',name:'分母'},{id:'no',name:'用不到'}],
+ {n:'算 DPPM',pre:st=>{st.f={no:[]}},draw:dppmDraw,ins:'把數字拖進檢驗站的 DPPM 公式，用不到的丟進回收區',sub:'DPPM ＝ 分子 ÷ 分母 × 10⁶',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{if(c.bin==='no')st.f.no.push(c.txt.replace(/（.*）/,''));else st.f[c.bin]=c.txt.replace(/（.*）/,'')},bins:[{id:'num',name:'分子'},{id:'den',name:'分母'},{id:'no',name:'用不到'}],
    cards:[{txt:'12 顆（客退不良）',bin:'num',why:'客退不良數是分子。'},{txt:'2,000,000 顆（本月出貨）',bin:'den',why:'出貨總數是分母。'},{txt:'上個月的出貨數',bin:'no',why:'分子和分母的時間區間要對齊（同月份），不能拿上個月的出貨數當分母。'},{txt:'工廠員工人數',bin:'no',why:'和 DPPM 無關。'}],doneTxt:'DPPM ＝ 12 ÷ 2,000,000 × 10⁶ ＝ 6。'},
   ex:'<b>DPPM ＝ 客退不良數 ÷ 出貨總數 × 10⁶</b> ＝ 12 ÷ 2,000,000 × 1,000,000 ＝ <b>6 DPPM</b>。NTP 檔案二 p.29 提醒：分子分母的時間區間要對齊（例如同月份）。客戶端發現不良後，會走<b>客訴與 RMA（退貨與索賠）</b>流程，重大客訴要啟動 <b>8D</b> 報告。'},
- {n:'品質水準',ins:'把品質水準從「不良最多」排到「不良最少」',sub:'依 NTP 檔案二 p.9 的表格。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'不良最多的放第一個',cards:[{txt:'一般水準',i:0,note:'10,000 DPPM'},{txt:'4σ',i:1,note:'6,210 DPPM'},{txt:'5σ',i:2,note:'233 DPPM'},{txt:'6σ',i:3,note:'3.4 DPPM'}],doneTxt:'σ 越高，不良越少。'},
+ {n:'品質水準',pre:st=>{st.th={}},draw:thermoDraw,ins:'把每個品質水準拖到溫度計上對應的刻度',sub:'越上面不良越多（依 NTP 檔案二 p.29 的表格）。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.th[c.bin]=c.txt},bins:[{id:'t0',name:'10,000'},{id:'t1',name:'6,210'},{id:'t2',name:'233'},{id:'t3',name:'3.4'}],cards:[{txt:'6σ',bin:'t3',why:'6σ 約 3.4 DPPM，出貨百萬顆壞約 3 顆。'},{txt:'一般水準',bin:'t0',why:'一般水準約 10,000 DPPM，一百顆壞一顆。'},{txt:'5σ',bin:'t2',why:'5σ 約 233 DPPM。'},{txt:'4σ',bin:'t1',why:'4σ 約 6,210 DPPM。'}],doneTxt:'σ 越高，溫度計越低：不良越少。'},
   ex:'NTP 檔案二 p.29 的品質水準表：一般水準 10,000 DPPM（一百顆壞一顆）、4σ 6,210、5σ 233、<b>6σ 3.4 DPPM</b>（出貨百萬顆壞約 3 顆）。<span class="tag t-real">重要補充</span> 這組數字是六標準差業界的慣例：<b>假設製程平均值長期會偏移 1.5σ</b>。NTP 檔案四 p.8 用的是另一種算法：製程<b>完全置中</b>、雙邊規格時，4σ 約 63 DPPM、5σ 約 0.6、6σ 約 0.002。兩組數字都對，只是前提不同；跟客戶談 DPPM 前，先講清楚用哪一種。'},
- {n:'車規判定',ins:'車用客戶要求 DPPM ≤ 10。判斷這些產品線能不能出貨給車用客戶',
-  a:{t:'drag',mode:'bins',bins:[{id:'ok',name:'符合車規（≤ 10）'},{id:'no',name:'不符合（> 10）'}],
+ {n:'車規判定',pre:st=>{st.dk={ok:[],no:[]}},draw:dockDraw,ins:'把產品箱拖上車用貨車，DPPM 超過 10 的退回倉庫',sub:'車用客戶要求 DPPM ≤ 10。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.dk[c.bin].push(c.txt)},bins:[{id:'ok',name:'符合車規（≤ 10）'},{id:'no',name:'不符合（> 10）'}],
    cards:[{txt:'產品 A：3 DPPM',bin:'ok',why:'3 ≤ 10，符合。'},{txt:'產品 B：6 DPPM',bin:'ok',why:'6 ≤ 10，符合。'},{txt:'產品 C：10 DPPM',bin:'ok',why:'剛好等於 10，「≤ 10」包含 10，符合，但已經沒有任何緩衝。'},{txt:'產品 D：15 DPPM',bin:'no',why:'15 > 10，不符合車規。'},{txt:'產品 E：233 DPPM',bin:'no',why:'233 遠超過 10，不符合車規。'}],doneTxt:'出貨判定完成。'},
   ex:'NTP 檔案二 p.29：車規客戶常要求個位數 DPPM——出貨一百萬顆，只能壞幾顆。剛好踩在 10 的產品雖然「符合」，但沒有任何餘裕，製程一飄就超標，這就是為什麼客戶還會要求 Cpk（第 5 章會學到）：他要的不是當下及格，而是<b>製程飄了還撐得住</b>。'},
- {n:'盯住趨勢',pre:st=>{st.n=0},draw:st=>{const D=[4,5,3,6,5,4,6,7,9,14,18,17],n=st.n||0;let s=`<rect width="360" height="180" fill="#F7F8F5"/><rect x="34" y="22" width="310" height="118" fill="#fff" stroke="#c9cfc6"/>${T(180,15,'每週客退 DPPM（車規上限 10）','fs=10 fill="#5B6770"')}`;const y=v=>136-v*5.5;
+ {n:'盯住趨勢',pre:st=>{st.n=0},draw:st=>{const D=[4,5,3,6,5,4,6,7,9,14,18,17],n=st.n||0;let s=`<rect width="360" height="230" fill="#F7F8F5"/><rect x="34" y="22" width="310" height="118" fill="#fff" stroke="#c9cfc6"/>${T(180,15,'每週客退 DPPM（車規上限 10）','fs=10 fill="#5B6770"')}`;const y=v=>136-v*5.5;
    s+=`<line x1="34" y1="${y(10)}" x2="344" y2="${y(10)}" stroke="#D64545" stroke-width="2" stroke-dasharray="6 4"/>${T(330,y(10)-4,'10','fs=10 fill="#D64545" font-weight="700"')}`;
    const p=D.slice(0,n).map((v,k)=>`${48+k*26},${y(v)}`);if(p.length>1)s+=`<polyline points="${p.join(' ')}" fill="none" stroke="#2F7FD1" stroke-width="2.5"/>`;
    D.slice(0,n).forEach((v,k)=>{s+=`<circle cx="${48+k*26}" cy="${y(v)}" r="${v>10?4.5:3}" fill="${v>10?'#D64545':'#2F7FD1'}"/>`});return s},
@@ -1928,6 +1928,25 @@ function smedDraw(st){const m=st.co,tot=1200,co=m*3,pct=co/tot*100,ok=pct<=5;con
 
 /* 5-5 範本 A：魚骨圖改善會議（每一步一個實體道具） */
 const B6=[['m','人',70,1],['c','機',160,1],['l','料',250,1],['f','法',70,-1],['e','環',160,-1],['s','測',250,-1]];
+function dppmDraw(st){const f=st.f||{},bad=[[1,3],[3,6]];let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'出貨檢驗站：本月出貨 2,000,000 顆，客退 12 顆','fs=11 fill="#5B6770"')}`;
+ for(let r=0;r<5;r++)for(let c=0;c<8;c++){const b=bad.some(q=>q[0]===r&&q[1]===c);s+=`<rect x="${14+c*21}" y="${32+r*21}" width="17" height="17" rx="3" fill="${b?'#D64545':'#1F2A30'}"/>`}
+ s+=T(98,150,'料盤（紅色＝客退不良）','fs=9 fill="#5B6770"');
+ const slot=(id,y,lab)=>{const v=f[id];return `<g data-drop="${id}"><rect x="200" y="${y}" width="146" height="30" rx="6" fill="${v?'#2F7FD1':'#eef4fd'}" stroke="#2F7FD1" stroke-dasharray="${v?0:'4 3'}"/>${T(273,y+20,v?esc(v):lab,v?'fs=11 fill="#fff" font-weight="800"':'fs=10 fill="#7f8c94"')}</g>`};
+ s+=`<rect x="190" y="28" width="166" height="132" rx="10" fill="#fff" stroke="#1F2A30" stroke-width="2"/>${T(273,46,'DPPM 公式','fs=11 font-weight="800"')}`+slot('num',54,'分子：拖到這裡')+`<line x1="200" y1="92" x2="346" y2="92" stroke="#1F2A30" stroke-width="2"/>`+slot('den',98,'分母：拖到這裡')+T(273,150,f.num&&f.den?'× 10⁶ ＝ <tspan fill="#1F9D55" font-size="15">6 DPPM</tspan>':'× 10⁶','fs=12 font-weight="800"');
+ const n=(f.no||[]).length;s+=`<g data-drop="no"><rect x="14" y="168" width="332" height="52" rx="10" fill="${n?'#f1f2ef':'#fafbf9'}" stroke="#9aa39b" stroke-dasharray="5 4"/>${T(180,190,'🗑 用不到的數字丟這裡','fs=11 fill="#5B6770" font-weight="700"')}${T(180,208,n?(f.no||[]).map(esc).join('、'):'','fs=9 fill="#7f8c94"')}</g>`;return s}
+const TH=[['t0','10,000',34],['t1','6,210',80],['t2','233',126],['t3','3.4',172]];
+function thermoDraw(st){const th=st.th||{},k=Object.keys(th).length;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'DPPM 溫度計：越上面，不良越多','fs=11 fill="#5B6770"')}`;
+ const lv=[200,150,104,58,22][k];s+=`<rect x="272" y="26" width="34" height="186" rx="17" fill="#fff" stroke="#1F2A30" stroke-width="2"/><circle cx="289" cy="206" r="18" fill="#D64545"/><rect x="280" y="${26+Math.max(0,180-lv)}" width="18" height="${Math.max(6,lv-10)}" rx="9" fill="#D64545" opacity=".85"/>`;
+ TH.forEach(([id,v,y])=>{const on=th[id];s+=`<line x1="306" y1="${y+16}" x2="318" y2="${y+16}" stroke="#1F2A30" stroke-width="2"/>${T(338,y+20,v,'fs=10 fill="#1F2A30" font-weight="700"')}
+  <g data-drop="${id}"><rect x="14" y="${y}" width="244" height="34" rx="8" fill="${on?'#7A5CC9':'#fff'}" stroke="#7A5CC9" stroke-dasharray="${on?0:'4 3'}"/>${T(136,y+22,on?esc(on)+`　→　${v} DPPM`:`${v} DPPM 是哪一級？`,on?'fs=12 fill="#fff" font-weight="800"':'fs=10 fill="#7f8c94"')}</g>`});return s}
+function dockDraw(st){const d=st.dk||{ok:[],no:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'出貨碼頭：車用貨車只收 DPPM ≤ 10','fs=11 fill="#5B6770"')}`;
+ const full=d.ok.length>=3;s+=`<g data-drop="ok"><rect x="10" y="28" width="340" height="96" rx="10" fill="#eef4fd" stroke="#2F7FD1" stroke-width="2"/>
+  <g transform="translate(${full?18:0},0)"><rect x="22" y="44" width="230" height="62" rx="6" fill="#2F7FD1"/><path d="M252 60h38l20 22v24h-58z" fill="#1d5fa3"/><rect x="262" y="66" width="26" height="14" rx="2" fill="#cfe3f7"/><circle cx="70" cy="110" r="10" fill="#1F2A30"/><circle cx="200" cy="110" r="10" fill="#1F2A30"/><circle cx="286" cy="110" r="10" fill="#1F2A30"/></g>
+  ${T(330,40,'🚚 車用客戶','fs=10 fill="#2F7FD1" font-weight="800"').replace('text-anchor="middle"','text-anchor="end"')}`;
+ d.ok.forEach((t,i)=>{s+=`<rect x="${(full?18:0)+30+i*74}" y="52" width="68" height="46" rx="5" fill="#E08A00"/>${T((full?18:0)+64+i*74,80,esc(t.split('：')[0]),'fs=11 fill="#fff" font-weight="800"')}`});
+ if(full)s+=T(180,140,'✓ 貨車裝滿，出發！','fs=12 fill="#1F9D55" font-weight="800"');s+=`</g>`;
+ s+=`<g data-drop="no"><rect x="10" y="150" width="340" height="70" rx="10" fill="#f1f2ef" stroke="#9aa39b" stroke-width="2"/>${T(60,190,'↩ 退回倉庫','fs=11 fill="#5B6770" font-weight="800"')}`;
+ d.no.forEach((t,i)=>{s+=`<rect x="${120+i*80}" y="162" width="72" height="46" rx="5" fill="#9aa39b"/>${T(156+i*80,184,esc(t.split('：')[0]),'fs=11 fill="#fff" font-weight="800"')}${T(156+i*80,200,'Hold','fs=9 fill="#fff"')}`});return s+`</g>`}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2631,7 +2650,7 @@ const EXPK={
  '3-1':[['CD 用 CD-SEM、膜厚用橢偏儀、疊對用 Overlay 機、缺陷用 AOI。','cdsem'],['CD-SEM 量線條兩個邊緣之間的距離。','S'],['缺口與雷射編號是正常的；微粒、刮傷、殘膠才是缺陷。','aoi'],['Class 數字越小越乾淨；Class 100 約等於 ISO 5。','clean'],['%GR&R 小於 10% 量具才可信。','grr']],
  '3-2':[['外圈一圈不良：先懷疑電漿均勻性、邊緣溫度。','S'],['中央一團不良：先懷疑噴頭、氣流、旋塗。','S'],['排成一條線：先懷疑掃描、載台、光罩。','S'],['不良的「長相」會指向不同的製程原因。','wafermap'],['某個 Bin 突然飆高＝新的失效模式，優先調查。','S']],
  '3-3':[['累積良率是各站相乘：每站都要接近 100%。','yield'],['先攻瀑布圖裡最高的那根柱子。','waterfall'],['依損失大小排序，資源投在最大項。','D'],['良率＝通過數 ÷ 投入數；先問分母和定義。','D']],
- '3-4':[['DPPM＝客退不良 ÷ 出貨數 × 一百萬。','dppm'],['σ 越高、不良越少；但有兩種算法，要先講清楚。','D'],['車規 ≤ 10 DPPM：剛好 10 雖然符合，但沒有緩衝。','D'],['DPPM 一路往上爬時就要追查，越線就 Hold。','a_spc']],
+ '3-4':[['DPPM＝客退不良 ÷ 出貨數 × 一百萬。','S'],['σ 越高、不良越少；但有兩種算法，要先講清楚。','S'],['車規 ≤ 10 DPPM：剛好 10 雖然符合，但沒有緩衝。','S'],['DPPM 一路往上爬時就要追查，越線就 Hold。','a_spc']],
  '3-5':[['出站 − 進站＝這一站加進的顆粒；只看出站數字會抓錯兇手。','aoi'],['用 MES 縮小範圍 → 鎖定機台 → Hold → 驗證後才復機。','S'],['劑量、焦距、光阻 → 微影；速率、選擇比、側蝕 → 蝕刻。','cdsem'],['整批往同一方向偏，調曝光機參數就能修回來。','ovl'],['單片超規重工；整批或有趨勢的偏移校正曝光機。','D']],
  '4-1':[['封裝七字訣：切、挑、貼、接、包、球、成型。','D'],['沿著切割道切；切偏會崩邊。','dicing'],['CP 打墨點的壞晶粒不進封裝，省成本。','diebond'],['固晶要對準，銀膠也負責導熱。','S'],['封膠把晶粒與金線包起來保護。','S'],['看到缺陷，先知道去哪一站找。','D']],
  '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','D']],
