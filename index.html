@@ -370,6 +370,9 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .dfig .dcol span{display:block;font-size:13px;padding:5px 8px;border-top:1px solid #eef0ea}
 .dflow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;text-align:left}.dflow i{font-style:normal;color:#9aa39b;font-weight:900}
 .dflow span{background:#fff;border:1px solid #d5dad2;border-radius:10px;padding:5px 9px;font-size:13px}.dflow em{font-style:normal;font-weight:900;color:#a06000;margin-right:4px}.dflow small{display:block;color:#5B6770;font-size:11px}
+
+svg [data-drop]{cursor:pointer}svg [data-drop].hot>rect:first-child{stroke:#FFB400!important;stroke-width:3!important;stroke-dasharray:none!important}
+svg [data-s]{cursor:pointer}svg [data-s]:hover path{opacity:.85}
 </style>
 </head>
 <body>
@@ -620,7 +623,7 @@ OPS.drag=(a,s)=>{
   const ctl=$('#ctl'),st=G.st;
   const cards=shuffle(a.cards.map((c,k)=>({...c,k})));
   let h='';
-  if(a.mode==='bins')h+=`<div class="bins">${a.bins.map(b=>`<div class="bin" data-drop="${b.id}"><b>${esc(b.name)}</b><div class="in"></div></div>`).join('')}</div>`;
+  if(a.mode==='bins'&&!a.stageBins)h+=`<div class="bins">${a.bins.map(b=>`<div class="bin" data-drop="${b.id}"><b>${esc(b.name)}</b><div class="in"></div></div>`).join('')}</div>`;
   if(a.zone)h+=`<div class="flow" data-drop="${a.target}"><span class="ph">${a.zone}</span></div>`;
   if(a.flow)h+=`<div class="flow" data-drop="flow" id="flow"><span class="ph">${a.flowPh||'把卡片依序拖到這裡'}</span></div>`;
   h+=`<div class="cards">${cards.map(c=>`<button class="dc" data-k="${c.k}">${esc(c.txt)}</button>`).join('')}</div>`;
@@ -630,7 +633,7 @@ OPS.drag=(a,s)=>{
   const done=()=>{placed++;redraw();if(placed>=need)finish(gradeByMiss(G.miss),(a.doneTxt||'全部完成。')+(G.miss?`（這一步失誤 ${G.miss} 次）`:'（零失誤）'))};
   dragBind(ctl,(k,id,el)=>{const c=a.cards[k];
     if(a.mode==='bins'){
-      if(c.bin===id){const b=$(`.bin[data-drop="${id}"] .in`);b.insertAdjacentHTML('beforeend',`<span>${esc(c.txt)}</span>`);if(a.on)a.on(st,c);say('✅ '+(c.say||`「${c.txt}」放對了。`),'ok');snd('drop');done();return 'ok'}
+      if(c.bin===id){const b=$(`.bin[data-drop="${id}"] .in`);if(b)b.insertAdjacentHTML('beforeend',`<span>${esc(c.txt)}</span>`);if(a.on)a.on(st,c);say('✅ '+(c.say||`「${c.txt}」放對了。`),'ok');snd('drop');done();return 'ok'}
       oops(c.why||`「${c.txt}」不屬於這一類，再想想看。`);return false}
     if(id!==tgt){say(`要拖到${a.tname||'指定的位置'}上喔。`);return false}
     if(c.ok===false){oops(c.why);return 'gone'}
@@ -639,6 +642,13 @@ OPS.drag=(a,s)=>{
     {const f=$(`.flow[data-drop="${tgt}"]`);if(f){const ph=$('.ph',f);if(ph)ph.remove();f.insertAdjacentHTML('beforeend',`<span class="it"><em>${seq.length}</em>${esc(c.txt)}${c.note?` <small style="opacity:.75">${esc(c.note)}</small>`:''}</span>`)}}
     if(a.on)a.on(st,c);snd('drop');say('✅ '+(c.say||`「${c.txt}」放好了。`),'ok');done();return 'ok'});
 };
+
+/* seq：依序點舞台上的部位 */
+OPS.seq=(a,s)=>{const st=G.st,sv=$('#sv');st[a.key]=st[a.key]||0;
+  $('#ctl').innerHTML=`<div class="muted" style="text-align:center;font-weight:700">${a.hint||'依序點舞台上的部位'}</div>`;
+  sv.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(!t||G.done)return;const k=t.dataset.s,i=st[a.key];
+    if(k===a.order[i]){st[a.key]++;snd('drop');say('✅ '+(a.say[i]||''),'ok');redraw();if(st[a.key]>=a.order.length)finish(gradeByMiss(G.miss),a.doneTxt||'完成。')}
+    else oops((a.why||{})[k]||'順序不對，想想哪一步要先做。')},{signal:G.ac.signal})};
 
 /* hold：按住改變數值；fill 模式填滿即完成 */
 OPS.hold=(a,s)=>{
@@ -1916,6 +1926,51 @@ function smedDraw(st){const m=st.co,tot=1200,co=m*3,pct=co/tot*100,ok=pct<=5;con
  ${T(180,140,'每次換線 '+m.toFixed(1)+' 分 × 3 次 ＝ '+co.toFixed(0)+' 分','fs=12 font-weight="700"')}
  ${T(180,166,'佔瓶頸站可用時間 '+pct.toFixed(1)+'%','fs=13 font-weight="800" fill="'+(ok?'#1F9D55':'#D64545')+'"')}`}
 
+/* 5-5 範本 A：魚骨圖改善會議（每一步一個實體道具） */
+const B6=[['m','人',70,1],['c','機',160,1],['l','料',250,1],['f','法',70,-1],['e','環',160,-1],['s','測',250,-1]];
+function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
+ <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
+ B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
+  s+=`<g data-drop="${id}"><rect x="${x-36}" y="${d>0?22:124}" width="86" height="92" rx="8" fill="${on?'#eef4fd':'transparent'}"/>
+   <line x1="${x}" y1="${y2}" x2="${x+40}" y2="118" stroke="#5B6770" stroke-width="3"/><circle cx="${x}" cy="${y2}" r="14" fill="${on?'#1F9D55':'#7A5CC9'}"/>${T(x,y2+5,n,'fs=14 fill="#fff" font-weight="800"')}
+   ${on?`<foreignObject x="${x-34}" y="${d>0?y2+18:y2-50}" width="82" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;line-height:1.25;background:#2F7FD1;color:#fff;border-radius:6px;padding:2px 4px;font-weight:700">${esc(on)}</div></foreignObject>`:''}</g>`});
+ return s}
+const PQ=[['p','P','計畫','#2F7FD1',-90],['d','D','執行','#1F9D55',0],['c','C','查核','#E08A00',90],['a','A','處置','#D64545',180]];
+function pdcaDraw(st){const k=st.pd||0,t=.12+k*.17,cx=20+300*t,cy=212-118*t-50,r=46;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'依序點 P → D → C → A，讓改善之輪往上滾','fs=11 fill="#5B6770"')}
+ <path d="M10 222L350 104" stroke="#9aa39b" stroke-width="5"/>${T(320,132,'目標','fs=10 fill="#5B6770"')}`;
+ if(k>=4)s+=`<g transform="translate(${cx-r*.75} ${cy+r*.62}) rotate(-19)"><rect x="-18" y="-6" width="36" height="16" fill="#FFB400"/>${T(0,6,'SOP','fs=9 font-weight="800"')}</g>`;
+ s+=`<g transform="translate(${cx} ${cy}) rotate(${k*90})">`;
+ PQ.forEach(([id,L,n,c,a0],i)=>{const a1=a0*Math.PI/180,a2=(a0+90)*Math.PI/180,done=i<k;
+  s+=`<g data-s="${id}"><path d="M0 0L${(r*Math.cos(a1)).toFixed(1)} ${(r*Math.sin(a1)).toFixed(1)}A${r} ${r} 0 0 1 ${(r*Math.cos(a2)).toFixed(1)} ${(r*Math.sin(a2)).toFixed(1)}Z" fill="${c}" opacity="${done?1:.32}" stroke="#fff" stroke-width="2"/>
+   <g transform="translate(${(r*.55*Math.cos((a0+45)*Math.PI/180)).toFixed(1)} ${(r*.55*Math.sin((a0+45)*Math.PI/180)).toFixed(1)}) rotate(${-k*90})">${T(0,1,L,'fs=16 fill="#fff" font-weight="900"')}${T(0,13,n,'fs=8 fill="#fff" font-weight="700"')}</g></g>`});
+ s+=`</g><circle cx="${cx}" cy="${cy}" r="5" fill="#1F2A30"/>`;
+ return s+(k>=4?T(110,60,'SOP 楔子卡住輪子，不會滑回去','fs=11 fill="#a06000" font-weight="800"'):'')}
+function histDraw(st){const p=st.cp||{c:[],p:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>`;
+ const H=(x0,hs,w,col)=>hs.map((h,i)=>`<rect x="${x0+i*w}" y="${150-h}" width="${w-2}" height="${h}" fill="${col}"/>`).join('');
+ [['c',10,'組內 σ（短期、受控）','Cpk 潛能',H(40,[8,26,62,100,62,26,8],15,'#2F7FD1')],['p',185,'整體 σ（含長期漂移）','Ppk 實績',H(196,[6,14,30,48,62,70,62,48,30,14,6],13,'#E08A00')]].forEach(([id,x,t1,t2,bars])=>{
+  s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="165" height="200" rx="10" fill="${p[id].length?'#eef4fd':'#fff'}" stroke="#cfd6da"/>${T(x+82,40,t1,'fs=10 fill="#5B6770"')}${bars}<line x1="${x+8}" y1="150" x2="${x+157}" y2="150" stroke="#5B6770"/>
+   ${p[id].length?T(x+82,168,t2,'fs=12 font-weight="900" fill="'+(id==='c'?'#2F7FD1':'#a06000')+'"'):''}
+   ${p[id].slice(-2).map((t,i)=>`<foreignObject x="${x+6}" y="${174+i*22}" width="153" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;background:#1F2A30;color:#fff;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t)}</div></foreignObject>`).join('')}</g>`});
+ return s}
+const SMT=[['拆下舊模具',10,'in'],['裝上新模具並鎖固',10,'in'],['把新模具推到機台旁',8,'ex'],['預熱新模具',7,'ex'],['準備工具與治具',5,'ex']];
+function smedDraw2(st){const mv=st.mv||[],ok=st.okin||[];let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'換線甘特圖：紅色＝機台停下來的時間','fs=11 fill="#5B6770"')}`;
+ s+=`<g data-drop="ex"><rect x="10" y="26" width="340" height="62" rx="8" fill="#eaf6ee" stroke="#1F9D55" stroke-dasharray="4 3"/>${T(16,42,'停機前先做好（外部作業）：機台還在生產','fs=10 fill="#1F9D55" font-weight="800" text-anchor="start"')}`;
+ let x=16;SMT.filter(t=>mv.includes(t[0])).forEach(t=>{const w=t[1]*7;s+=`<rect x="${x}" y="50" width="${w-2}" height="30" rx="4" fill="#1F9D55"/>${T(x+w/2,69,t[0].slice(0,5),'fs=8 fill="#fff"')}`;x+=w});
+ s+=`</g><g data-drop="in"><rect x="10" y="98" width="340" height="62" rx="8" fill="#fbeaea" stroke="#D64545" stroke-dasharray="4 3"/>${T(16,114,'停機中才能做（內部作業）','fs=10 fill="#D64545" font-weight="800" text-anchor="start"')}`;
+ x=16;let stop=0;SMT.filter(t=>!mv.includes(t[0])).forEach(t=>{const w=t[1]*7;stop+=t[1];s+=`<rect x="${x}" y="122" width="${w-2}" height="30" rx="4" fill="${ok.includes(t[0])?'#D64545':'#e08f8f'}"/>${T(x+w/2,141,t[0].slice(0,5),'fs=8 fill="#fff"')}`;x+=w});
+ const pct=stop*3/1200*100;
+ s+=`</g>${T(180,186,'每次換線停機 '+stop+' 分鐘 × 每天 3 次','fs=12 font-weight="800"')}${T(180,210,'佔瓶頸站可用時間 '+pct.toFixed(1)+'%'+(pct<=5?'（≤ 5% 達標）':'（超過 5%）'),'fs=13 font-weight="900" fill="'+(pct<=5?'#1F9D55':'#D64545')+'"')}`;
+ return s}
+const GG=[['out','本月產出'],['mtbf','MTBF'],['oee','OEE'],['y','良率'],['dl','交期']];
+function leverDraw(st){const ch=st.ch||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>
+ <rect x="12" y="24" width="52" height="96" rx="8" fill="#5B6770"/><rect x="30" y="40" width="16" height="66" rx="8" fill="#cfd6da"/><circle cx="38" cy="98" r="12" fill="#D64545"/>${T(38,136,'延後保養','fs=10 font-weight="800"')}${T(38,150,'（已拉下）','fs=9 fill="#D64545"')}`;
+ GG.forEach(([k,n],i)=>{const cx=104+i*58,cy=74,v=ch[k],ang=v==='u'?150:v==='d'?28:90,a=(180-ang)*Math.PI/180,col=v==='u'?'#1F9D55':v==='d'?'#D64545':'#9aa39b';
+  s+=`<path d="M${cx-22} ${cy} A22 22 0 0 1 ${cx+22} ${cy}" fill="none" stroke="#e7e9e3" stroke-width="7"/><path d="M${cx-22} ${cy} A22 22 0 0 1 ${cx+22} ${cy}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${(ang/180*69).toFixed(1)} 200"/>
+   <line x1="${cx}" y1="${cy}" x2="${(cx+19*Math.cos(a)).toFixed(1)}" y2="${(cy-19*Math.sin(a)).toFixed(1)}" stroke="#1F2A30" stroke-width="3"/>${T(cx,cy+16,n,'fs=9 font-weight="700"')}${v?T(cx,cy+28,v==='u'?'↑':'↓','fs=12 font-weight="900" fill="'+col+'"'):''}`});
+ s+=`<g data-drop="u"><rect x="80" y="122" width="132" height="100" rx="10" fill="#eaf6ee" stroke="#1F9D55" stroke-dasharray="4 3"/>${T(146,144,'短期看起來變好','fs=12 font-weight="900" fill="#1F9D55"')}${T(146,162,'拖到這裡','fs=9 fill="#5B6770"')}</g>
+  <g data-drop="d"><rect x="220" y="122" width="132" height="100" rx="10" fill="#fbeaea" stroke="#D64545" stroke-dasharray="4 3"/>${T(286,144,'接下來會變差','fs=12 font-weight="900" fill="#D64545"')}${T(286,162,'拖到這裡','fs=9 fill="#5B6770"')}</g>`;
+ return s}
+
 addLevels(5,[
 {id:'5-1',t:'第一關：SPC 即時監控',en:'Statistical Process Control',topics:'規格線、管制線、自然公差、出界、連續同側、連續遞增、共同原因與特殊原因',
  order:'你負責一台機台的 SPC 管制圖。SPC 不是畫圖，是在製程失控「之前」把它攔下來。今天要學會三種異常訊號，一出現就按 Hold。',
@@ -2027,30 +2082,31 @@ addLevels(5,[
 {id:'5-5',t:'第五關：讓改善持續轉動',en:'6M, PDCA & Continuous Improvement',topics:'人機料法環測、PDCA、Cpk 與 Ppk、SMED 快速換線、指標互相牽動',
  order:'最後一關！異常處理完、交期也穩了，但三個月後同樣的問題會不會再回來？今天你要學會讓改善持續轉動：找對原因、跑完 PDCA，並把有效的做法留下來。',
  tip:'NTP 檔案五 p.6：管理循環有沒有在轉，看一件事——上一季改善過的問題，SOP 裡找不找得到痕跡。',
- rules:[['把原因分到人、機、料、法、環、測',1],['PDCA 的卡片沒有編號',1],['換線時間要壓到瓶頸站可用時間的 5% 以內',1]],
+ rules:[['把原因拖到魚骨圖上對應的骨頭',1],['PDCA 輪盤要照順序點，點錯輪子滾不上去',1],['換線時間要壓到瓶頸站可用時間的 5% 以內',1]],
  learn:[['人機料法環測','製程管理的六大對象，每一項都要有 Owner 與指標（NTP 檔案五 p.5）。'],['PDCA 最常漏掉 A','有效的做法要回寫 SOP，不然經驗跟著人走，異常會再回來。'],['看整體、看長期','Cpk 看潛能、Ppk 看實績（NTP 檔案四 p.26）；只衝單一指標，會拖垮其他指標。']],
- lib:['mgmt','ppk','bottleneck'],h:190,ach:G=>{if(G.grades.every(g=>g===3))unlock('pdca')},
- init:()=>({co:30}),draw:smedDraw,
+ lib:['mgmt','ppk','bottleneck'],h:230,ach:G=>{if(G.grades.every(g=>g===3))unlock('pdca')},
+ init:()=>({}),draw:fishDraw,
  steps:[
- {n:'人機料法環測',draw:()=>'',ins:'把異常的原因分到六大管理對象',
-  a:{t:'drag',mode:'bins',bins:[{id:'m',name:'人'},{id:'c',name:'機'},{id:'l',name:'料'},{id:'f',name:'法'},{id:'e',name:'環'},{id:'s',name:'測'}],
+ {n:'人機料法環測',pre:st=>{st.p6={}},draw:fishDraw,ins:'良率掉了！把每個原因拖到魚骨圖上對應的那根骨頭',sub:'六根骨頭：人、機、料、法、環、測。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.p6[c.bin]=c.txt},bins:[{id:'m',name:'人'},{id:'c',name:'機'},{id:'l',name:'料'},{id:'f',name:'法'},{id:'e',name:'環'},{id:'s',name:'測'}],
    cards:[{txt:'新人還沒受訓就上線操作',bin:'m',why:'訓練與紀律屬於「人」。'},{txt:'機台故障間隔（MTBF）越來越短',bin:'c',why:'設備的狀態屬於「機」。'},{txt:'用了過期的來料',bin:'l',why:'來料與效期屬於「料」。'},{txt:'照到舊版的 SOP 與 Recipe',bin:'f',why:'作業方法、SOP、Recipe 屬於「法」。'},{txt:'無塵室溫濕度飄移',bin:'e',why:'潔淨度、溫濕度屬於「環」。'},{txt:'量具 %GR&R 超過 30%',bin:'s',why:'量測系統可不可信屬於「測」。'}],doneTxt:'六大對象分清楚了。'},
   ex:'NTP 檔案五 p.5：製程工程師解決「這站怎麼做」，<b>製程管理</b>回答「每天怎麼讓它穩定重複」。管理的六大對象是<b>人、機、料、法、環、測</b>：人（訓練、紀律）、機（OEE、MTBF）、料（來料、效期）、法（SOP、Recipe）、環（潔淨度、溫濕度）、測（GR&R、漏檢），每一項都要有 Owner 與指標。找異常原因時，把六項各問一遍，就不容易漏掉。'},
- {n:'跑一圈 PDCA',draw:()=>'',ins:'把改善循環 PDCA 的四個步驟依序排好',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',
-   cards:[{txt:'P 計畫：定數字目標、找出差距',i:0,note:'Plan',why:'先知道要改善到多少、現在差多少。'},{txt:'D 執行：照計畫做、留下紀錄',i:1,note:'Do',why:'有計畫才執行，而且要留紀錄才能查核。'},{txt:'C 查核：用數據對照目標',i:2,note:'Check',why:'做完要用數據確認有沒有效。'},{txt:'A 處置：有效就回寫標準，無效再循環',i:3,note:'Act',why:'最後一步把有效的做法寫進 SOP，循環才算轉完。'}],doneTxt:'PDCA 轉完一圈。'},
+ {n:'跑一圈 PDCA',pre:st=>{st.pd=0},draw:pdcaDraw,ins:'依序點輪盤上的 P、D、C、A，讓改善之輪往上滾',sub:'點錯順序，輪子就滾不上去。',
+  a:{t:'seq',key:'pd',order:['p','d','c','a'],hint:'依序點：P 計畫 → D 執行 → C 查核 → A 處置',
+   say:['P 計畫：定數字目標、找出差距。','D 執行：照計畫做、留下紀錄。','C 查核：用數據對照目標。','A 處置：有效就回寫 SOP，楔子卡住輪子不會滑回去。'],
+   why:{p:'P 要最先做：先知道要改善到多少、現在差多少。',d:'D 執行要等計畫訂好才做。',c:'C 查核要等執行完、有紀錄才能做。',a:'A 處置是最後一步：先查核確認有效，才回寫標準。'},doneTxt:'PDCA 轉完一圈，SOP 楔子卡住了。'},
   ex:'<b>PDCA</b>：P 計畫（定數字目標、找差距）→ D 執行（照計畫做、留紀錄）→ C 查核（用數據對照目標）→ A 處置（有效就回寫標準，無效再循環）。最常漏掉的是 <b>A</b>：NTP 檔案五結業測驗卷的情境——改善案結案三個月後同樣的異常又發生，回頭查，SOP 完全沒改。沒回寫標準，經驗就跟著人走，人一換，問題就回來了。'},
- {n:'Cpk 還是 Ppk',draw:()=>'',ins:'客戶問：「報告上的是 Cpk 還是 Ppk？」把描述分到正確的指標',
-  a:{t:'drag',mode:'bins',bins:[{id:'c',name:'Cpk（潛能）'},{id:'p',name:'Ppk（實績）'}],
+ {n:'Cpk 還是 Ppk',pre:st=>{st.cp={c:[],p:[]}},draw:histDraw,ins:'客戶問：「報告上的是 Cpk 還是 Ppk？」把描述拖到對應的分布圖',sub:'窄的分布只看短期，寬的分布含長期漂移。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.cp[c.bin].push(c.txt)},bins:[{id:'c',name:'Cpk（潛能）'},{id:'p',name:'Ppk（實績）'}],
    cards:[{txt:'用組內 σ 計算',bin:'c',why:'Cpk 用組內 σ，看製程受控時的潛能。'},{txt:'量產例行監控，要求 ≥ 1.33',bin:'c',why:'量產監控看 Cpk ≥ 1.33。'},{txt:'用整體 σ 計算，含長期漂移',bin:'p',why:'Ppk 用全部資料算整體 σ，看實際表現。'},{txt:'新產品試產、PPAP，要求 ≥ 1.67',bin:'p',why:'試產與汽車業 PPAP 看 Ppk ≥ 1.67。'},{txt:'數值通常比較小',bin:'p',why:'整體 σ ≥ 組內 σ，所以 Ppk 通常比 Cpk 小。'}],doneTxt:'Cpk 和 Ppk 分清楚了。'},
   ex:'NTP 檔案四 p.26：Cpk 和 Ppk 公式一樣，差在 σ 怎麼估。<b>Cpk</b> 用組內 σ（受控下的潛能），量產例行監控看 ≥ 1.33；<b>Ppk</b> 用整體 σ（含長期漂移的實績），試產、汽車業 PPAP 看 ≥ 1.67。兩者差距大，代表製程有長期漂移。客戶審規格書時第一句會先問：「你要的是 Cpk 還是 Ppk？σ 用哪一種算法？」'},
- {n:'縮短換線',draw:smedDraw,ins:'瓶頸站每天換線 3 次。左右拖動舞台縮短「每次換線時間」，找出讓換線佔比剛好降到 5% 的時間，再按確定',sub:'也可以用 ◀ ▶ 微調。',
-  a:{t:'align',key:'co',mn:0,mx:40,start:30,target:20,tol:[.5,1.5],btn:'確定換線時間',fmt:v=>'每次 '+v.toFixed(1)+' 分',
-   res:(st,v)=>`每次 ${v.toFixed(1)} 分 → 佔 ${(v*3/1200*100).toFixed(1)}%。${v>20.5?'還超過 5%，瓶頸站的寶貴時間仍被換線吃掉。':v<18.5?'達標了，但壓得比需要的更多，改善成本也更高。':'剛好降到 5%：每次換線 20 分鐘。'}`},
-  ex:'瓶頸站停一分鐘，全線就少一分鐘的產出（第三關學過）。NTP 檔案三 p.23：如果<b>換線時間佔瓶頸站可用時間超過 5%</b>，用 <b>SMED 快速換線</b>縮短換線，通常比買新機划算。SMED 的做法是把換線的「內部作業」（一定要停機才能做）盡量改成「外部作業」（機台還在跑時先準備好）。這題：1,200 × 5% ＝ 60 分鐘，分給 3 次換線，每次要壓到 20 分鐘。<span class="tag t-game">遊戲簡化</span> 數字是範例。'},
- {n:'指標互相牽動',draw:()=>'',ins:'為了衝月產能，主管決定延後所有設備的月保養。這些指標會怎麼變？',
-  a:{t:'drag',mode:'bins',bins:[{id:'u',name:'短期看起來變好'},{id:'d',name:'接下來會變差'}],
-   cards:[{txt:'本月的產出（機台不用停下來保養）',bin:'u',why:'少了保養停機，這個月的產出確實會多一點。'},{txt:'MTBF（平均故障間隔）',bin:'d',why:'沒保養，機台更容易故障，故障間隔變短。'},{txt:'OEE（故障停機增加之後）',bin:'d',why:'故障停機變多，稼動率下降，OEE 跟著變差。'},{txt:'良率',bin:'d',why:'帶病運轉的機台更容易做出不良品。'},{txt:'交期穩定度',bin:'d',why:'突然故障會讓產線停擺，交期反而更難掌握。'}],doneTxt:'只看一個指標，會傷到其他指標。'},
+ {n:'縮短換線',pre:st=>{st.mv=[];st.okin=[]},draw:smedDraw2,ins:'瓶頸站每天換線 3 次，現在每次停機 40 分鐘。把「機台還在跑就能先做」的作業拖到上方',sub:'一定要停機才能做的，拖到下方紅色區。',
+  a:{t:'drag',mode:'bins',stageBins:1,bins:[{id:'ex',name:'停機前先做好'},{id:'in',name:'停機中才能做'}],on:(st,c)=>{if(c.bin==='ex')st.mv.push(c.txt);else st.okin.push(c.txt)},
+   cards:SMT.map(([t,m,b])=>({txt:t,bin:b,note:m+' 分',why:b==='ex'?'機台還在生產時就能先做好，屬於外部作業。':'一定要等機台停下來才能做，屬於內部作業。'})),doneTxt:'每次換線從 40 分鐘縮到 20 分鐘，只佔可用時間 5%。'},
+  ex:'瓶頸站停一分鐘，全線就少一分鐘的產出（第三關學過）。NTP 檔案三 p.23：如果<b>換線時間佔瓶頸站可用時間超過 5%</b>，用 <b>SMED 快速換線</b>縮短換線，通常比買新機划算。SMED 的做法是把換線的「內部作業」（一定要停機才能做）盡量改成「外部作業」（機台還在跑時先準備好）。這題：1,200 × 5% ＝ 60 分鐘，分給 3 次換線，每次要壓到 20 分鐘；把推模具、預熱、備工具這 20 分鐘移到停機前，剛好達標。<span class="tag t-real">補充</span> 預熱模具、工具推車就位是 SMED 常見的外部化做法。<span class="tag t-game">遊戲簡化</span> 時間數字是範例。'},
+ {n:'指標互相牽動',pre:st=>{st.ch={}},draw:leverDraw,ins:'主管為了衝月產能，拉下「延後保養」拉桿。把每個指標拖到它會怎麼變，看儀表跟著跳動',sub:'左邊是短期看起來變好，右邊是接下來會變差。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.ch[c.g]=c.bin},bins:[{id:'u',name:'短期看起來變好'},{id:'d',name:'接下來會變差'}],
+   cards:[{txt:'本月的產出（機台不用停下來保養）',g:'out',bin:'u',why:'少了保養停機，這個月的產出確實會多一點。'},{txt:'MTBF（平均故障間隔）',g:'mtbf',bin:'d',why:'沒保養，機台更容易故障，故障間隔變短。'},{txt:'OEE（故障停機增加之後）',g:'oee',bin:'d',why:'故障停機變多，稼動率下降，OEE 跟著變差。'},{txt:'良率',g:'y',bin:'d',why:'帶病運轉的機台更容易做出不良品。'},{txt:'交期穩定度',g:'dl',bin:'d',why:'突然故障會讓產線停擺，交期反而更難掌握。'}],doneTxt:'只看一個指標，會傷到其他指標。'},
   ex:'NTP 檔案五結業測驗卷的情境：延後保養短期衝了產能，卻會拉低 <b>MTBF、OEE、良率</b>——指標彼此牽動，只看一項會傷到其他項。這就是<b>指標樹</b>的用意：把各項指標放在同一張圖上看，一個決策下去，先想它會牽動哪些指標。第三關也學過：瓶頸站要「不讓它帶病運轉」（NTP 檔案五 p.22）。恭喜你走完五座島，矽憶猶新！'}
  ]},
 ]);
@@ -2586,7 +2642,7 @@ const EXPK={
  '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','D'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
  '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
  '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','D'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
- '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','mgmt'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','D'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','ppk'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','bottleneck']],
+ '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','S'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','S'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','S'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','S']],
 };
 function dragFig(a){if(!a||a.t!=='drag')return '';
   if(a.mode==='bins')return `<div class="dfig">${a.bins.map(b=>`<div class="dcol"><b>${esc(b.name)}</b>${a.cards.filter(c=>c.bin===b.id).map(c=>`<span>${esc(c.txt)}</span>`).join('')}</div>`).join('')}</div>`;
