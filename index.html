@@ -538,7 +538,7 @@ function finish(g,txt){
   if(!G||G.done)return;G.done=true;G.tok++;if(G.ac)G.ac.abort();
   const s=cur(),i=G.i;G.grades[i]=g;G.res[i]=txt;
   const name=['','偏差','不錯','完美'][g];
-  const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name;document.body.appendChild(el);setTimeout(()=>el.remove(),950);
+  const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name;if(!G.demo){document.body.appendChild(el);setTimeout(()=>el.remove(),950)}
   snd(g===3?'ok':g===2?'good':'bad');
   if(G.demo)say(g===3?'✅ 完美！前往下一站…':g===2?'👍 不錯！前往下一站…':'❌ 有偏差，示範繼續，前往下一站…',g>1?'ok':'bad');
   else if(g===3)say('✅ '+(s.okSay||'漂亮！看看解說卡，理解為什麼。'),'ok');
