@@ -320,6 +320,7 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .spb{font:inherit;font-size:clamp(20px,2.6vh,26px);font-weight:900;color:#1F2A30;background:#FFB400;border:0;border-radius:40px;padding:.75em 2.3em;box-shadow:0 0 0 0 rgba(255,180,0,.6);animation:sppl 2s 2s infinite;cursor:pointer}@keyframes sppl{70%{box-shadow:0 0 0 16px rgba(255,180,0,0)}100%{box-shadow:0 0 0 0 rgba(255,180,0,0)}}
 @media (min-aspect-ratio:5/4){#splash .pl{left:1vw;top:50%;width:min(55vw,calc(96vh * 520 / 420));transform:translateY(-50%)}#splash .spt{left:auto;right:2vw;width:38vw;bottom:auto;top:50%;transform:translateY(-50%);animation-name:spup2}@keyframes spup2{from{opacity:0;transform:translateY(-40%)}to{transform:translateY(-50%)}}#splash h1{font-size:clamp(44px,6vw,110px)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+.sol{display:flex;flex-direction:column}.sr1{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;text-align:left}.sr1:last-child{border-bottom:0}.sr1:hover{background:#fffbea}.sr1 .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}.sr1 .nm{flex:1;font-weight:800}.sr1 .nm small{display:block;font-weight:400;color:var(--mute);font-size:12px}.sr1 .st3{color:#FFB400;letter-spacing:1px;font-size:14px}.sr1 .st3 i{font-style:normal;color:#d5d8d2}.sr1 .pl{flex:none;background:var(--amb);border-radius:9px;padding:4px 12px;font-weight:900}.sol-h{font-weight:400;font-size:13px;color:#E08A00}
 .enm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:20px;font-weight:800;margin-bottom:4px}
 .ed{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}
 .ed:hover{background:#ffffff26}
@@ -520,10 +521,11 @@ function levelIntro(id,daily){
    <div class="bdg"><span>⏱ 約 ${lvMin(id)} 分鐘</span><span>🧩 ${n} 步</span>${ops.map(o=>`<span>${o[0]} ${o[1]}</span>`).join('')}</div>
    <div class="hero">${lvThumb(id)}</div>
    <div class="card"><h3>🎯 學完你會</h3><ul class="gl3">${goals.map(g=>`<li>${g}</li>`).join('')}</ul></div>
-   <div class="card"><h3>🧭 步驟預覽</h3><div class="sp">${L.steps.map((s,i)=>{const o=OPI[s.a&&s.a.t]||['•',''];return `<div><small>第 ${i+1} 步</small><i>${o[0]}</i><b>${esc(s.n)}</b><small>${o[1]}</small></div>`}).join('')}</div></div>
-   <div class="row" style="justify-content:center;margin-top:18px">${navBtns(id)}<button class="btn amb" id="go">開始上工 →</button></div></div>`);
+   ${SOLO.has(id)?`<div class="card"><h3>📋 ${n} 個步驟　<small class="sol-h">點 ▶ 可以單獨練習那一步</small></h3><div class="sol">${L.steps.map((s,i)=>{const o=OPI[s.a&&s.a.t]||['•',''],g=((SV.ss||{})[id]||[])[i]||0;return `<button class="sr1" data-solo="${i}" aria-label="單獨練習第 ${i+1} 步 ${esc(s.n)}"><b class="no">${i+1}</b><span class="nm">${esc(s.n)}<small>${o[0]} ${o[1]}</small></span><span class="st3">${'★'.repeat(g)}<i>${'★'.repeat(3-g)}</i></span><span class="pl">▶</span></button>`}).join('')}</div></div>`:`<div class="card"><h3>🧭 步驟預覽</h3><div class="sp">${L.steps.map((s,i)=>{const o=OPI[s.a&&s.a.t]||['•',''];return `<div><small>第 ${i+1} 步</small><i>${o[0]}</i><b>${esc(s.n)}</b><small>${o[1]}</small></div>`}).join('')}</div></div>`}
+   <div class="row" style="justify-content:center;margin-top:18px">${navBtns(id)}<button class="btn amb" id="go">${SOLO.has(id)?`開始上工（完整 ${n} 步）→`:'開始上工 →'}</button></div></div>`);
   $('#bk').onclick=()=>chapter(L.ch);bindNav();
   $('#go').onclick=()=>startLevel(id,daily);
+  $$('[data-solo]').forEach(b=>b.onclick=()=>startLevel(id,0,0,+b.dataset.solo));
 }
 
 /* 上一關／下一關（可跨章節） */
@@ -533,20 +535,25 @@ function navBtns(id,noNext){const P=PLAY(),i=P.indexOf(id),pv=P[i-1],nx=P[i+1];
 function bindNav(){$$('[data-nav]').forEach(b=>b.onclick=()=>levelIntro(b.dataset.nav))}
 const SCORE_TABLE=[[90,'★★★','A','觀念和手感都到位，可以獨立作業'],[70,'★★','B','觀念懂了，部分步驟再練一下'],[60,'★★','C','大方向對，建議看完解說再玩一次'],[0,'★','C','建議重看解說卡與知識晶圓廠']];
 function scoreMeaning(sc){return SCORE_TABLE.find(r=>sc>=r[0])}
-function startLevel(id,daily,demo){
+const SOLO=new Set(['2-2']);
+/* 單步練習：把前面各步以「標準做法」快轉，讓這一步從正確的狀態開始 */
+function soloPrep(L,st,k){for(let j=0;j<k;j++){const s=L.steps[j],a=s.a||{};if(s.pre)s.pre(st);
+  if(a.t==='hold'||a.t==='align'){const v=a.fill?a.mx:a.target;st[a.key]=v;if(a.on)a.on(st,v);if(a.after)a.after(st,v)}}}
+function startLevel(id,daily,demo,solo){
   const L=LV[id];
-  G={L,id,st:L.init(),i:0,grades:[],res:[],daily:!!daily,demo:!!demo,fd:0,yd:0,tok:0,ac:null,wrong:[],stepMiss:{}};
+  G={L,id,st:L.init(),i:0,grades:[],res:[],daily:!!daily,demo:!!demo,fd:0,yd:0,tok:0,ac:null,wrong:[],stepMiss:{},solo:solo==null?null:solo};
+  if(G.solo!=null)soloPrep(L,G.st,G.solo);
   page(`<div class="lv">
-   <div class="row"><button class="btn alt" id="bk">← 離開</button><b>${demo?'🎤 示範模式｜':''}${esc(L.t)}</b></div>
+   <div class="row"><button class="btn alt" id="bk">← 離開</button><b>${demo?'🎤 示範模式｜':''}${solo!=null?`🎯 單步練習｜第 ${solo+1} 步・`:''}${esc(L.t)}</b></div>
    ${demo?'<div id="dmh"></div>':''}<div class="prog" id="prog"${demo?' style="display:none"':''}></div>
    <div class="ins" id="ins"></div><div class="insub" id="insub"></div><div class="ba" id="ba" hidden></div>
    <div class="stage" id="stg"><svg id="sv" viewBox="0 0 360 ${L.h||200}" xmlns="http://www.w3.org/2000/svg"></svg></div>
    <div class="ctl" id="ctl"></div>
    <div class="bot">${BOT}<div class="bubble" id="msg"></div></div>
    <div id="exp"></div></div>`);
-  $('#bk').onclick=()=>{G&&G.ac&&G.ac.abort();G=null;demo?home():chapter(L.ch)};
+  $('#bk').onclick=()=>{G&&G.ac&&G.ac.abort();G=null;demo?home():solo!=null?levelIntro(id):chapter(L.ch)};
   if(L.intro)say(L.intro);
-  if(demo){G.t0=performance.now();demoNext(0);const iv=setInterval(()=>{if(!G||!G.demo){clearInterval(iv);return}demoHead()},250)}else runStep(0);
+  if(demo){G.t0=performance.now();demoNext(0);const iv=setInterval(()=>{if(!G||!G.demo){clearInterval(iv);return}demoHead()},250)}else runStep(G.solo!=null?G.solo:0);
 }
 
 function say(t,cls=''){const m=$('#msg');if(!m)return;m.className='bubble '+cls;m.innerHTML=t}
@@ -621,7 +628,7 @@ function gradeByMiss(m){return m===0?3:m<=2?2:1}
 
 function finish(g,txt){
   if(!G||G.done)return;G.done=true;G.tok++;if(G.ac)G.ac.abort();
-  const s=cur(),i=G.i;G.grades[i]=g;G.res[i]=txt;
+  const s=cur(),i=G.i;G.grades[i]=g;G.res[i]=txt;if(SOLO.has(G.id)&&!G.demo){SV.ss=SV.ss||{};const b=SV.ss[G.id]=SV.ss[G.id]||[];if(!(b[i]>=g)){b[i]=g;save()}}
   const name=['','偏差','不錯','完美'][g];
   const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name+' '+'★'.repeat(g);if(!G.demo){const hs=$('#stg');if(hs&&!hs.classList.contains('hide')){el.classList.add('in');hs.appendChild(el)}else document.body.appendChild(el);setTimeout(()=>el.remove(),1100)}
   snd(g===3?'perfect':g===2?'good':'bad');
@@ -653,9 +660,10 @@ function showExp(g,txt){
    ${(EXPK[G.id]||[])[G.i]?`<div class="key">💡 ${EXPK[G.id][G.i][0]}</div>`:''}
    ${(()=>{const f=expFig(G.id,G.i);return f?`<div class="xfig">${f}</div>`:''})()}
    <details class="why"><summary><b>📖 看完整解說</b></summary><div class="leg"><b>名詞</b><span class="k">最重要的一句</span><span class="w">要小心</span></div><div class="ex3">${hl(s.ex,(EXPK[G.id]||[])[G.i]?EXPK[G.id][G.i][0]:s.n)}</div></details>
-   <div class="row">${G.i>0?'<button class="btn alt" id="prevst">← 上一步</button>':''}<button class="btn alt" id="retry">↺ 重玩這一步</button>
-   <button class="btn amb" id="nx">${last?'看結算 →':'下一步 →'}</button></div></div>`;
-  $('#nx').onclick=e=>{e.target.disabled=true;if(last)endLevel();else runStep(G.i+1)};
+   ${G.solo!=null?`<div class="row"><button class="btn alt" id="sl">📋 回步驟清單</button><button class="btn alt" id="retry">↺ 再練一次</button>${last?'':`<button class="btn amb" id="sn">練下一步 →</button>`}</div></div>`:`<div class="row">${G.i>0?'<button class="btn alt" id="prevst">← 上一步</button>':''}<button class="btn alt" id="retry">↺ 重玩這一步</button>
+   <button class="btn amb" id="nx">${last?'看結算 →':'下一步 →'}</button></div></div>`}`;
+  if(G.solo!=null){const id=G.id,k=G.i;$('#sl').onclick=()=>levelIntro(id);const sn=$('#sn');if(sn)sn.onclick=()=>startLevel(id,0,0,k+1)}
+  else $('#nx').onclick=e=>{e.target.disabled=true;if(last)endLevel();else runStep(G.i+1)};
   const r=$('#retry');if(r)r.onclick=e=>{e.target.disabled=true;G.st=JSON.parse(G.snap);runStep(G.i)};
   const pb=$('#prevst');if(pb)pb.onclick=e=>{e.target.disabled=true;const k=G.i-1;G.st=JSON.parse(G.snaps[k]);runStep(k)};
   $('#expc').scrollIntoView({block:'nearest'});
