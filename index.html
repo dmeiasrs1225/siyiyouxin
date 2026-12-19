@@ -1759,7 +1759,7 @@ function wireDraw(st){const w=st.w||[];let s=`<rect width="360" height="230" fil
  pads.forEach(([x,y])=>s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#D9A400"/>`);leads.forEach(([x,y])=>s+=`<rect x="${x-20}" y="${y}" width="40" height="12" fill="#9aa39b"/>`);
  w.forEach((ok,k)=>{const[a,b]=pads[k],[c,d]=leads[k];s+=`<path d="M${a} ${b}Q${(a+c)/2} ${b-60} ${c} ${d}" fill="none" stroke="${ok?'#D9A400':'#D64545'}" stroke-width="2.5" ${ok?'':'stroke-dasharray="5 5"'}/>`;if(!ok)s+=T(c,d-8,'假焊','fs=10 fill="#D64545" font-weight="700"')});
  s+=T(180,24,'打線：用金線／銅線把晶粒焊墊接到導線架','fs=11 fill="#5B6770"')+T(180,182,'導線架','fs=10 fill="#5B6770"');return s}
-function probeDraw(st){const px=st.px??-20;let s=`<rect width="360" height="190" fill="#F7F8F5"/><rect x="40" y="120" width="280" height="50" fill="#c7cdd3"/>${T(180,184,'晶圓上的一顆晶粒','fs=10 fill="#5B6770"')}`;
+function probeDraw(st){const px=st.px??-20;let s=`<rect width="360" height="230" fill="#F7F8F5"/><rect x="40" y="120" width="280" height="50" fill="#c7cdd3"/>${T(180,184,'晶圓上的一顆晶粒','fs=10 fill="#5B6770"')}`;
  [80,130,180,230,280].forEach(x=>s+=`<rect x="${x-9}" y="114" width="18" height="8" fill="#D9A400"/>`);
  s+=`<rect x="${40+px}" y="20" width="280" height="22" rx="4" fill="#1F2A30"/>${T(180+px,35,'探針卡','fs=11 fill="#fff" font-weight="700"')}`;
  [80,130,180,230,280].forEach(x=>s+=`<path d="M${x+px} 42L${x+px} 104" stroke="${Math.abs(px)<=2?'#1F9D55':'#5B6770'}" stroke-width="2.5"/>`);
@@ -1857,25 +1857,25 @@ addLevels(4,[
 {id:'4-3',t:'第三關：CP、FT 與 Bin 判讀',en:'Wafer Sort, Final Test & Bins',topics:'探針卡、CP 與 FT 的差異、Tester 與 Handler、Bin 判讀、覆測',
  order:'同一顆晶片要測兩次：封裝前的 CP、封裝後的 FT。今天你負責測試線：先把探針對準，再學會從 Bin 的變化判斷該查哪裡。',
  tip:'NTP 檔案三 p.29：Bin 分布比總良率更有價值——某一個 Bin 突然飆高，直接指向某一站異常。',
- rules:[['左右拖動，讓探針對準焊墊再下針',1],['判斷流程的卡片沒有編號',1],['看線索判斷先查封裝製程還是測試設備',1]],
+ rules:[['左右拖動，讓探針對準焊墊再下針',1],['看 Bin 直方圖，把調查步驟排好',1],['把線索卡釘到「封裝」或「測試設備」',1]],
  learn:[['CP vs FT','CP 在晶圓上用探針卡測、標出壞晶粒；FT 在封裝後用分類機測成品功能（NTP 檔案三 p.29）。'],['Tester ＋ Handler','測試機判定 pass／fail，分類機把成品送進測試座；兩者合起來才是一條測試線。'],['看 Bin 不看平均','先問 Bin 代表哪種失效，再判斷偏設備接觸還是產品本身，最後決定要不要 Hold。']],
- lib:['probe','ftest'],h:190,
- init:()=>({px:-20}),draw:probeDraw,
+ lib:['probe','ftest'],h:230,
+ init:()=>({px:-20,cf:{cp:[],ft:[]},bo:0,cl:{p:[],e:[]}}),draw:probeDraw,
  steps:[
  {n:'探針對準',draw:probeDraw,ins:'左右拖動舞台，讓探針卡的針對準晶粒上的焊墊，再按「下針」',
   a:{t:'align',key:'px',mn:-50,mx:50,start:-20,target:0,tol:[1.5,4],btn:'⬇ 下針',fmt:v=>'偏移 '+v.toFixed(1),res:(st,v)=>Math.abs(v)>4?'針沒對準焊墊，會刮傷晶片表面，也量不到正確的電性。':'針全部落在焊墊上，可以開始測試。'},
   ex:'<b>探針卡（Probe Card）</b>是 CP 時把測試機訊號接到晶粒焊墊的精密治具，針數可達數千支（NTP 檔案二 p.23）。針測台把晶圓移到位置、對準後下針，測試機量電性、判定良品，並把結果記成晶圓圖。針壓太大會刮傷焊墊，太小又接觸不良。'},
- {n:'CP 還是 FT',draw:()=>'',ins:'把描述分到 CP（晶圓測試）或 FT（最終測試）',
-  a:{t:'drag',mode:'bins',bins:[{id:'cp',name:'CP 晶圓測試'},{id:'ft',name:'FT 最終測試'}],
+ {n:'CP 還是 FT',pre:st=>{st.cf={cp:[],ft:[]}},draw:cpftDraw,ins:'測試廠有兩個站。把描述送到 CP 站（晶圓測試）或 FT 站（最終測試）',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.cf[c.bin].push(c.txt)},bins:[{id:'cp',name:'CP 晶圓測試'},{id:'ft',name:'FT 最終測試'}],
    cards:[{txt:'封裝前，在晶圓上測',bin:'cp',why:'CP 在晶圓階段測。'},{txt:'目的：標記壞晶粒，省下封裝成本',bin:'cp',why:'CP 最重要的用途就是不讓壞晶粒進封裝。'},{txt:'用探針卡＋測試機',bin:'cp',why:'CP 用探針卡接觸晶粒焊墊。'},
     {txt:'封裝後，測成品',bin:'ft',why:'FT 測封裝好的成品。'},{txt:'驗證封裝與元件的完整功能',bin:'ft',why:'FT 確認封裝後整顆 IC 的功能。'},{txt:'用分類機（Handler）＋測試機',bin:'ft',why:'FT 由分類機把成品一顆顆送進測試座。'}],doneTxt:'CP 與 FT 分清楚了。'},
   ex:'NTP 檔案三 p.29 的比較：<b>CP</b> 在封裝前、晶圓階段測，用探針卡＋測試機，目的是標記壞晶粒、省下封裝成本；<b>FT</b> 在封裝後測成品，用分類機（Handler）＋測試機，驗證封裝與元件的完整功能。CP 通常全測；FT 依產品性質，消費性產品常抽測、車用全測。測試程式漏測，客訴會回來；過度測試，成本與交期會被拖累。'},
- {n:'Bin 飆高怎麼查',draw:()=>'',ins:'「這批 FT 良率掉了 2%，Bin 7 暴增。」把判斷順序排好',sub:'改編自 NTP 檔案二 p.24 的現場練習。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',
+ {n:'Bin 飆高怎麼查',pre:st=>{st.bo=0},draw:binInvDraw,ins:'「這批 FT 良率掉了 2%，Bin 7 暴增。」把判斷順序排好',sub:'改編自 NTP 檔案二 p.24 的現場練習。',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',on:(st,c)=>{st.bo=c.i+1},
    cards:[{txt:'查 Bin 7 代表哪一種失效模式',i:0,why:'先搞清楚 Bin 7 是什麼失效，才知道往哪裡查。'},{txt:'判斷偏「設備接觸」還是偏「產品本身」',i:1,why:'知道失效模式後，再判斷是 Handler、治具、針壓的問題，還是測試條件與製程的問題。'},{txt:'決定是否停線 Hold',i:2,why:'有了初步判斷，才能決定要不要停線、Hold 哪些批。'}],doneTxt:'判斷順序排好了。'},
   ex:'NTP 檔案二 p.24 的解析：<b>先查 Bin 7 的定義</b>（什麼失效模式）→ <b>判斷該模式偏設備接觸</b>（看 Handler、治具、針壓）<b>還是偏產品本身</b>（看測試條件與製程）→ <b>再決定是否停線 Hold</b>。不先搞清楚 Bin 的意義就亂查，常常查錯方向、浪費時間。'},
- {n:'先查哪裡',draw:()=>'',ins:'依線索判斷：應該先查「封裝製程」還是「測試設備與治具」？',
-  a:{t:'drag',mode:'bins',bins:[{id:'p',name:'先查封裝製程'},{id:'e',name:'先查測試設備與治具'}],
+ {n:'先查哪裡',pre:st=>{st.cl={p:[],e:[]}},draw:clueDraw,ins:'依線索判斷：應該先查「封裝製程」還是「測試設備與治具」？把線索卡釘到線索板上',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.cl[c.bin].push(c.txt)},bins:[{id:'p',name:'先查封裝製程'},{id:'e',name:'先查測試設備與治具'}],
    cards:[{txt:'CP 良率 96%，FT 只有 88%',bin:'p',why:'CP 已通過的料在封裝後才壞，問題出在封裝段（NTP 檔案三 p.32）。'},{txt:'Bin 5（開路）突然升高',bin:'p',why:'開路常來自打線斷線或假焊，先查打線參數與線材批次。'},
     {txt:'不良品覆測後大多變成良品',bin:'e',why:'NTP 檔案二 p.24：覆測比例高，通常先懷疑 Handler 或治具，產品本身可能沒問題。'},{txt:'不良集中在某一個測試座',bin:'e',why:'問題跟著測試座走，而不是跟著產品走，先查那個測試座的接觸。'}],doneTxt:'判斷完成。'},
   ex:'兩條線索要分清楚：如果<b>問題跟著產品走</b>（CP 好、FT 壞；某個封裝批特別差；開路 Bin 飆高），先查封裝製程；如果<b>問題跟著設備走</b>（覆測就過；集中在某個測試座），先查 Handler、治具、針壓。NTP 檔案二 p.24：「覆測（Re-test）比例高，通常先懷疑 Handler 或治具。」'}
@@ -2097,6 +2097,21 @@ function pkgShelfDraw(st){const n=st.pk||0;let s=`<rect width="360" height="230"
 function prodLineDraw(st){const g=st.pl||{w:[],f:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'訂單分派：每個產品箱送到哪條產線？','fs=10 fill="#5B6770"')}`;
  [['w','打線產線','#D9A400',6,wbXS],['f','覆晶產線','#7A5CC9',184,fcXS]].forEach(([id,n,c,x,fn])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="170" height="204" rx="10" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2"/>`+fn(x+10,30)+T(x+85,104,'🏭 '+n,'fs=12 font-weight="800" fill="'+c+'"')+`<rect x="${x+8}" y="200" width="154" height="8" fill="#5B6770"/>`;
   L.forEach((t,j)=>{s+=`<rect x="${x+8}" y="${112+j*42}" width="154" height="36" rx="5" fill="#c77b30"/><foreignObject x="${x+12}" y="${114+j*42}" width="146" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;line-height:1.25;color:#fff;font-weight:800">📦 ${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
+function cpftDraw(st){const g=st.cf||{cp:[],ft:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'測試廠：把描述送到對的測試站','fs=10 fill="#5B6770"')}`;
+ const cpI=x=>`<circle cx="${x+50}" cy="58" r="26" fill="#c7cdd3" stroke="#5B6770"/>`+[[-10,-8],[4,-12],[12,4],[-6,10],[0,0]].map(([a,b])=>`<rect x="${x+46+a}" y="${54+b}" width="8" height="8" fill="${a===12?'#D64545':'#9aa39b'}"/>`).join('')+`<rect x="${x+96}" y="30" width="54" height="12" rx="3" fill="#1F2A30"/>`+[0,1,2,3].map(i=>`<line x1="${x+102+i*13}" y1="42" x2="${x+102+i*13}" y2="56" stroke="#5B6770" stroke-width="2"/>`).join('')+T(x+123,70,'探針卡','fs=8 fill="#5B6770"');
+ const ftI=x=>`<rect x="${x+20}" y="40" width="46" height="34" rx="4" fill="#1F2A30"/>`+[0,1,2,3].map(i=>`<rect x="${x+24+i*10}" y="74" width="3" height="6" fill="#9aa39b"/>`).join('')+`<rect x="${x+86}" y="30" width="64" height="50" rx="6" fill="#5B6770"/>${T(x+118,52,'分類機','fs=9 fill="#fff" font-weight="700"')}${T(x+118,66,'Handler','fs=8 fill="#cfd6da"')}`;
+ [['cp','CP 晶圓測試','封裝前','#2F7FD1',6,cpI],['ft','FT 最終測試','封裝後','#7A5CC9',184,ftI]].forEach(([id,n,sub,c,x,fn])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="170" height="204" rx="10" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2" stroke-dasharray="${L.length?0:'5 3'}"/>`+fn(x)+T(x+85,100,n,'fs=12 font-weight="800" fill="'+c+'"')+T(x+85,114,sub,'fs=9 fill="#5B6770"');
+  L.forEach((t,j)=>{s+=`<foreignObject x="${x+6}" y="${120+j*35}" width="158" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;line-height:1.2;background:${c};color:#fff;border-radius:6px;padding:3px 6px;font-weight:700;height:26px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
+const BINH=[0,150,8,5,7,10,4,82,3];
+function binInvDraw(st){const n=st.bo||0;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(110,16,'FT 結果：各 Bin 顆數','fs=10 fill="#5B6770"')}`;
+ for(let i=1;i<=8;i++){const h=BINH[i]*.8,x=10+(i-1)*26;s+=`<rect x="${x}" y="${150-h}" width="20" height="${h}" rx="2" fill="${i===7?'#D64545':i===1?'#1F9D55':'#9aa39b'}"/>${T(x+10,164,'B'+i,'fs=8 fill="#5B6770"')}`}
+ s+=T(30,24,'良品','fs=8 fill="#1F9D55"')+`<text x="166" y="76" font-size="18" text-anchor="middle">⚠</text>`+T(110,184,'Bin 7 暴增，FT 良率掉了 2%','fs=11 font-weight="800" fill="#D64545"');
+ const S=[['🔎','Bin 7 是哪種失效？'],['⚖','設備接觸 or 產品本身？'],['🛑','要不要停線 Hold？']];
+ s+=`<rect x="222" y="24" width="132" height="200" rx="10" fill="#fff" stroke="#cfd6da"/>${T(288,42,'調查步驟','fs=11 font-weight="800"')}`;
+ S.forEach(([ic,t],k)=>{const y=52+k*56,on=k<n;s+=`<rect x="230" y="${y}" width="116" height="48" rx="8" fill="${on?'#7A5CC9':'#f1f2ef'}" stroke="#7A5CC9" stroke-dasharray="${on?0:'4 3'}"/>${T(246,y+30,on?ic:k+1,on?'fs=16':'fs=13 fill="#7A5CC9" font-weight="800"')}<foreignObject x="260" y="${y+6}" width="84" height="38"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;line-height:1.25;font-weight:800;color:${on?'#fff':'#9aa39b'}">${on?t:'？'}</div></foreignObject>`});return s}
+function clueDraw(st){const g=st.cl||{p:[],e:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'線索板：每條線索指向哪裡？把它釘上去','fs=10 fill="#5B6770"')}`;
+ [['p','🏭 先查封裝製程','#E08A00',6],['e','🔌 先查測試座／治具','#2F7FD1',184]].forEach(([id,n,c,x])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="170" height="204" rx="10" fill="#fffdf5" stroke="${c}" stroke-width="2.5"/>${T(x+85,44,n,'fs=12 font-weight="800" fill="'+c+'"')}`;
+  L.forEach((t,j)=>{const y=56+j*80;s+=`<g transform="rotate(${j%2?2:-2} ${x+85} ${y+34})"><rect x="${x+10}" y="${y}" width="150" height="68" fill="#FFF3B0" stroke="#d9c88a"/><circle cx="${x+85}" cy="${y+5}" r="4" fill="#D64545"/><foreignObject x="${x+16}" y="${y+12}" width="138" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;line-height:1.3;color:#1F2A30;font-weight:800">${esc(t)}</div></foreignObject></g>`});s+='</g>'});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2804,7 +2819,7 @@ const EXPK={
  '3-5':[['出站 − 進站＝這一站加進的顆粒；只看出站數字會抓錯兇手。','aoi'],['用 MES 縮小範圍 → 鎖定機台 → Hold → 驗證後才復機。','S'],['劑量、焦距、光阻 → 微影；速率、選擇比、側蝕 → 蝕刻。','cdsem'],['整批往同一方向偏，調曝光機參數就能修回來。','ovl'],['單片超規重工；整批或有趨勢的偏移校正曝光機。','D']],
  '4-1':[['封裝七字訣：切、挑、貼、接、包、球、成型。','D'],['沿著切割道切；切偏會崩邊。','dicing'],['CP 打墨點的壞晶粒不進封裝，省成本。','diebond'],['固晶要對準，銀膠也負責導熱。','S'],['封膠把晶粒與金線包起來保護。','S'],['看到缺陷，先知道去哪一站找。','D']],
  '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','S']],
- '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','D'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','D']],
+ '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','S'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','S']],
  '4-4':[['燒機讓產品在出貨前跑完早夭期。','a_bath'],['燒機篩早夭、HAST 篩腐蝕漏電、TCT 篩熱膨脹不匹配。','burnin'],['2.5D：GPU 與 HBM 並排放在矽中介層上。','adv'],['2.5D 並排；3D 垂直堆疊（HBM 就是 3D 的 DRAM）。','a_hbm']],
  '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
  '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','S']],
