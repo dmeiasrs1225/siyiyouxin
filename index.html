@@ -635,10 +635,10 @@ OPS.drag=(a,s)=>{
   dragBind(ctl,(k,id,el)=>{const c=a.cards[k];
     if(a.mode==='bins'){
       if(c.bin===id){const b=$(`.bin[data-drop="${id}"] .in`);if(b)b.insertAdjacentHTML('beforeend',`<span>${esc(c.txt)}</span>`);if(a.on)a.on(st,c);say('✅ '+(c.say||`「${c.txt}」放對了。`),'ok');snd('drop');done();return 'ok'}
-      oops(c.why||`「${c.txt}」不屬於這一類，再想想看。`);return false}
+      oops(c.why||`「${c.txt}」不屬於這一類。${a.binHint||'再看一次每一類的定義。'}`);return false}
     if(id!==tgt){say(`要拖到${a.tname||'指定的位置'}上喔。`);return false}
     if(c.ok===false){oops(c.why);return 'gone'}
-    if(a.mode==='order'&&c.i!==oi){oops(c.why||`現在還不是「${c.txt}」的時候，想想哪一步要先做。`);return false}
+    if(a.mode==='order'&&c.i!==oi){oops(c.why||`現在還不是「${c.txt}」的時候。${a.orderHint||'想想哪一步要先做。'}`);return false}
     oi++;seq.push(c.txt);
     {const f=$(`.flow[data-drop="${tgt}"]`);if(f){const ph=$('.ph',f);if(ph)ph.remove();f.insertAdjacentHTML('beforeend',`<span class="it"><em>${seq.length}</em>${esc(c.txt)}${c.note?` <small style="opacity:.75">${esc(c.note)}</small>`:''}</span>`)}}
     if(a.on)a.on(st,c);snd('drop');say('✅ '+(c.say||`「${c.txt}」放好了。`),'ok');done();return 'ok'});
@@ -699,7 +699,7 @@ OPS.timing=(a,s)=>{
    <div class="muted" style="text-align:center" id="tc">第 1 / ${a.n} 次</div><button class="hb" id="hb">${a.btn||'按！'}</button>`;
   const press=()=>{if(k>=a.n)return;const c=(a.zone[0]+a.zone[1])/2,half=(a.zone[1]-a.zone[0])/2,d=Math.abs(p-c);
     const g=d<=half*.45?3:d<=half?2:1;gs.push(g);if(a.hit)a.hit(st,k,g);k++;sp+=a.up||0;snd(g===3?'perfect':g===2?'good':'bad');
-    say(['','❌ 偏掉了','👍 在綠區內','✅ 正中央！'][g],g>1?'ok':'bad');redraw();
+    say(['',`❌ 偏${p<c?'左':'右'}了，要在綠區中間按`,'👍 在綠區內，再靠近中間更好','✅ 正中央！'][g],g>1?'ok':'bad');redraw();
     $('#tc').textContent=k<a.n?`第 ${k+1} / ${a.n} 次`:'完成';
     if(k>=a.n){const avg=gs.reduce((x,y)=>x+y,0)/gs.length;finish(avg>=2.6?3:avg>=1.8?2:1,(a.doneTxt||'')+`（${gs.map(x=>['','偏','好','準'][x]).join('／')}）`)}};
   $('#hb').addEventListener('pointerdown',e=>{e.preventDefault();press()},{signal:G.ac.signal});
@@ -715,7 +715,7 @@ OPS.spot=(a,s)=>{
     if(left.has(id)){left.delete(id);const b=el.getBBox();st._rings.push({x:b.x-3,y:b.y-3,w:b.width+6,h:b.height+6});st.found=(st.found||[]).concat(id);
       say('✅ '+a.bad[id],'ok');snd('ok');redraw();$('#sc').textContent=left.size?`還有 ${left.size} 個問題沒找到`:'全部找到了';
       if(!left.size)finish(gradeByMiss(G.miss),(a.doneTxt||'全部找到了。')+(G.miss?`（誤判 ${G.miss} 次）`:'（零誤判）'))}
-    else if(a.ok&&a.ok[id])oops('這裡沒問題：'+a.ok[id])},{signal:G.ac.signal});
+    else if(a.ok&&a.ok[id])oops('這裡沒問題：'+a.ok[id]);else if(!(st.found||[]).includes(id))oops('這裡看起來正常，再找找別的地方。')},{signal:G.ac.signal});
 };
 
 /* align：在舞台上拖動對準，再按確定 */
@@ -1112,7 +1112,7 @@ addLevels(1,[
   ex:'記法：<b>源極</b>是載子的源頭，<b>汲極</b>把載子汲走，<b>閘極</b>像水閘控制開關。NTP 檔案二 p.16 提到：先進製程的閘極介電層改用 <b>high-k</b> 材料，讓絕緣層在物理上可以厚一點、減少漏電，又維持控制能力；這層膜通常用<b>原子層沉積（ALD）</b>一層一層長出來。'},
  {n:'線寬演進',draw:()=>'',ins:'把製程線寬從「最粗」排到「最細」',sub:'注意單位：1 µm（微米）＝ 1000 nm（奈米）。',
   a:{t:'drag',mode:'order',flow:1,flowPh:'從最粗開始，依序拖到這裡',
-   cards:[{txt:'10 µm',i:0,note:'1971'},{txt:'1.5 µm',i:1,note:'1982'},{txt:'350 nm',i:2,note:'1995'},{txt:'90 nm',i:3,note:'2004'},{txt:'22 nm',i:4,note:'2012'},{txt:'5 nm',i:5,note:'2020'},{txt:'2 nm',i:6,note:'約 2024'}],
+   orderHint:'製程節點一代比一代小：數字越大、單位越大的越早期（1 µm ＝ 1000 nm）。',cards:[{txt:'10 µm',i:0,note:'1971'},{txt:'1.5 µm',i:1,note:'1982'},{txt:'350 nm',i:2,note:'1995'},{txt:'90 nm',i:3,note:'2004'},{txt:'22 nm',i:4,note:'2012'},{txt:'5 nm',i:5,note:'2020'},{txt:'2 nm',i:6,note:'約 2024'}],
    doneTxt:'50 年間，線寬縮小了 5000 倍。'},
   ex:'NTP 檔案一 p.20 整理了半導體線寬的演進：1971 年 10 µm、1985 年 1 µm、1999 年 180 nm、2008 年 45 nm、2020 年 5 nm、約 2024 年 2 nm。早期的「線寬」指的是<b>閘極金屬的寬度</b>。但要注意 NTP 檔案二 p.16 的提醒：現在說的「5 奈米、3 奈米」是<b>製程世代的名稱</b>，已經不等於實際量得到的線寬，比較不同廠的製程時，要看實際的電晶體密度。<span class="tag t-book">教材年份</span> 2 nm 標示為「約 2024 年」，依教材原文。'},
  {n:'縮小的好處與挑戰',draw:()=>'',ins:'把卡片分到「縮小的好處」或「縮小的挑戰」',
@@ -1407,7 +1407,7 @@ addLevels(2,[
  tip:'黃光區用黃色燈光，是因為光阻對短波長的光很敏感，黃光不會讓它意外曝光。',
  rules:[['拖動濾光片，找出黃光區該擋掉哪些光',1],['按住讓晶圓旋轉，光阻厚度貼齊紅色虛線時放開',1],['在舞台上左右拖動光罩，對準十字記號再按確定',1],['曝光劑量決定線寬：目標 45 nm',1],['硬烤後用 CD-SEM 量自己做出的線寬，超出規格就重工',1]],
  learn:[['為什麼是黃光','光阻對短波長（紫外、藍、紫）敏感，黃光區濾掉這些光；黃光是安全又最看得清楚的選擇。'],['微影五步驟','塗佈光阻 → 軟烤 → 對準曝光 → 顯影 → 硬烤／量測 CD（NTP 檔案三 p.12）。'],['波長越短畫越細','g 線 436 → i 線 365 → KrF 248 → ArF 193 → EUV 13.5 nm。']],
- lib:['yellow','track','scanner','reticle'],h:200,amb:1,ach:G=>{if(G.grades.slice(0,6).every(g=>g===3))unlock('euv')},
+ lib:['yellow','track','scanner','reticle'],h:200,amb:1,ach:G=>{if(G.grades.length>=9&&G.grades.every(g=>g===3))unlock('euv')},
  init:()=>({ox:24,pr:0,prOk:false,spin:0,T:25,m:-24,dev:false,devp:0,dose:0,win:[150,210]}),draw:xs,
  steps:[
  {n:'為什麼是黃光',draw:st=>specDraw(st)+fxRoom(st),ins:'拖動舞台上的白色濾光片，把「會讓光阻感光」的光擋掉，同時留下最多看得見的光，再按確定',sub:'也可以用 ◀ ▶ 微調。',
@@ -1444,7 +1444,7 @@ addLevels(2,[
   ex:'NTP 檔案三 p.12：硬烤後要<b>檢查</b>，用電子顯微鏡（<b>CD-SEM</b>）量 CD，確認沒有跑掉；檔案三 p.18 的量測表也列出微影後要量 CD 與疊對。這一站叫<b>顯影後檢查（ADI）</b>，是微影的最後一道關卡：在規格內就放行到蝕刻；超出規格就把光阻洗掉<b>重工（Rework）</b>。NTP 檔案二 p.7：重工只能在光阻還沒進入蝕刻前做，一旦蝕刻下去就回不去了。所以這一步量得準不準，直接決定要不要多花一次微影的成本。<span class="tag t-game">遊戲簡化</span> 量到的是你在第 5 步曝光做出的線寬；規格 45 ± 3 nm 是遊戲設定。'},
  {n:'光源波長',pre:st=>{st.wl=0;FX.wlFrom=WLW[0]+8},draw:wlDraw,ins:'把曝光機的光源依波長「由長到短」排好',sub:'波長越短，能畫的線越細。',
   a:{t:'drag',mode:'order',flow:1,flowPh:'波長最長的放第一個',
-   on:(st,c)=>{FX.wlFrom=st.wl?WLW[st.wl-1]:WLW[0]+8;st.wl=c.i+1;FX.wlT=performance.now()},cards:[{txt:'g 線 436 nm',i:0},{txt:'i 線 365 nm',i:1},{txt:'KrF 248 nm',i:2},{txt:'ArF 193 nm',i:3},{txt:'EUV 13.5 nm',i:4}],doneTxt:'從 436 nm 一路縮到 13.5 nm。'},
+   on:(st,c)=>{FX.wlFrom=st.wl?WLW[st.wl-1]:WLW[0]+8;st.wl=c.i+1;FX.wlT=performance.now()},orderHint:'比比看 nm 數字：波長越長的光源越早期，數字最大的先放。',cards:[{txt:'g 線 436 nm',i:0},{txt:'i 線 365 nm',i:1},{txt:'KrF 248 nm',i:2},{txt:'ArF 193 nm',i:3},{txt:'EUV 13.5 nm',i:4}],doneTxt:'從 436 nm 一路縮到 13.5 nm。'},
   ex:'NTP 檔案三 p.12：「製程節點的推進，本質就是微影解析度的推進。」光源從 g 線（436 nm）、i 線（365 nm）、KrF（248 nm）、ArF（193 nm，含浸潤式）一路到 <b>EUV（13.5 nm）</b>。如果只有 ArF 機台又要畫更細的線，有兩條路：<b>浸潤式曝光</b>（鏡頭和晶圓之間填水，等效波長變短）、<b>多重曝光</b>（同一層拆成兩次以上微影，但工序變多、產能下降）。EUV 一次曝光就能完成，但機台極貴。'}
  ]},
 
@@ -1616,7 +1616,7 @@ addLevels(3,[
   a:{t:'spot',bad:{pt:'微粒（Particle）：落在晶圓上的灰塵或碎屑。',scr:'刮傷（Scratch）：一條細長的痕跡，常來自搬運或 CMP。',res:'圖形異常：這顆晶粒顏色不一樣，可能是殘膠或圖形缺陷。'},ok:{notch:'這是晶圓的缺口（Notch），用來標示晶圓方向，是正常的。',laser:'這是雷射刻的晶圓編號，用來追溯，是正常的。'},doneTxt:'缺陷都抓到了。'},
   ex:'NTP 檔案二 p.17：<b>Particle</b> 是落在晶圓上的灰塵；<b>Defect</b> 是所有不良特徵的總稱（刮傷、殘膠、圖形異常），要分類計數。檢查工具是 <b>AOI 自動光學檢查</b>與目檢。現場常說「Particle adder 飆高」，意思是製程中新增的顆粒變多了，要回頭找是哪一站、哪一台機台加進來的。'},
  {n:'無塵室等級',draw:()=>'',ins:'把無塵室等級從「最乾淨」排到「最不乾淨」',sub:'Class 後面的數字是每立方英呎空氣中 ≥ 0.5 µm 微粒的上限。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'最乾淨的放第一個',cards:ISO.map(([c,i],k)=>({txt:c,i:k,note:'≈ '+i})),doneTxt:'數字越小越乾淨。'},
+  a:{t:'drag',mode:'order',flow:1,flowPh:'最乾淨的放第一個',orderHint:'Class 後面的數字＝每立方英尺允許的微粒數，數字越小越乾淨。',cards:ISO.map(([c,i],k)=>({txt:c,i:k,note:'≈ '+i})),doneTxt:'數字越小越乾淨。'},
   ex:'NTP 檔案二 p.17：Class 10／100／1000 代表<b>每立方英呎空氣中 ≥ 0.5 µm 微粒的容許上限</b>，數字愈小愈乾淨；先進製程晶圓廠主流為 Class 1～10。<span class="tag t-real">補充</span> 現在國際通用 ISO 14644-1 分級：Class 1 ≈ ISO 3、Class 10 ≈ ISO 4、Class 100 ≈ ISO 5、Class 1000 ≈ ISO 6。<span class="tag t-book">教材原說法</span> 檔案二 p.17 寫「人是最大的 Particle 來源」；現代 12 吋廠的晶圓多半裝在密閉晶圓盒裡由天車自動搬運，人員仍是重要污染源，但直接接觸晶圓的機會已大幅減少。'},
  {n:'量具準不準',draw:()=>'',ins:'依 %GR&R 判斷這些量測系統能不能用',sub:'GR&R＝量具重複量同一件東西的差異，佔規格公差的比例。',
   a:{t:'drag',mode:'bins',bins:[{id:'ok',name:'可接受（< 10%）'},{id:'mid',name:'條件接受（10–30%）'},{id:'no',name:'不可接受（> 30%）'}],
@@ -1670,7 +1670,7 @@ addLevels(3,[
   a:{t:'spot',bad:{cp:'CP 測試損失 11,000 顆，是最大的損失來源，第一優先。',litho:'微影缺陷損失 8,000 顆，是第二大損失。'},ok:{etch:'蝕刻異常損失 4,200 顆，不是前兩大。',imp:'植入異常只損失 1,800 顆，優先度低。',pkg:'封裝損失 4,800 顆，不是前兩大。',ft:'FT 損失 4,000 顆，不是前兩大。',in:'這是投入數量，不是損失。',out:'這是最後的出貨量。'},doneTxt:'找到靶心：CP 測試與微影缺陷。'},
   ex:'NTP 檔案二 p.28：瀑布圖裡每一根下降的柱子是一個損失來源，柱子愈高、損失愈大。<b>先攻 CP 測試（−11,000），再攻微影缺陷（−8,000）</b>——改善最大的兩項，比十項小改善更有效。注意：這是教學用範例數據，各站損失比例因產品與製程而異，實務上要以自己產線的 breakdown 為準。'},
  {n:'排優先順序',draw:()=>'',ins:'把損失來源從「最大」排到「最小」',sub:'這就是柏拉圖（Pareto）的排法。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'損失最大的放第一個',cards:[{txt:'CP 測試 −11,000',i:0},{txt:'微影缺陷 −8,000',i:1},{txt:'封裝損失 −4,800',i:2},{txt:'蝕刻異常 −4,200',i:3},{txt:'FT 測試 −4,000',i:4},{txt:'植入異常 −1,800',i:5}],doneTxt:'優先順序排好了。'},
+  a:{t:'drag',mode:'order',flow:1,flowPh:'損失最大的放第一個',orderHint:'柏拉圖由損失最大排到最小：比較負號後面的顆數。',cards:[{txt:'CP 測試 −11,000',i:0},{txt:'微影缺陷 −8,000',i:1},{txt:'封裝損失 −4,800',i:2},{txt:'蝕刻異常 −4,200',i:3},{txt:'FT 測試 −4,000',i:4},{txt:'植入異常 −1,800',i:5}],doneTxt:'優先順序排好了。'},
   ex:'NTP 檔案二 p.27：「損失分解（Yield Loss Breakdown）：把損失按製程站、缺陷模式拆開，改善永遠從最大的那一項下手。」NTP 檔案五 p.16 再補一刀：每月良率損失按「報廢、重工、特採、測試損失」四類拆開，再按站別切開——兩刀切完，「良率不好」就會變成「B 站報廢率 2.1%，主因是打線斷線」這種可以動手的句子。'},
  {n:'算出今天的良率',draw:()=>'',ins:'一條封測產線今天的數據如下。把數字拖到良率公式的分子、分母，用不到的放旁邊',sub:'範例數據：投入 40 批、產出 38 批、報廢 1 批、收班 WIP 65 批、工作 20 小時。',
   a:{t:'drag',mode:'bins',bins:[{id:'num',name:'分子：通過數'},{id:'den',name:'分母：投入數'},{id:'no',name:'這題用不到'}],
@@ -1846,7 +1846,7 @@ addLevels(4,[
     {txt:'晶粒翻面朝下，錫球直接對接',bin:'f',why:'翻過來用錫球接的是覆晶。'},{txt:'需要凸塊（Bump）與底填（Underfill）',bin:'f',why:'覆晶多了凸塊與底填兩道關鍵製程。'},{txt:'晶粒背面可以直接貼散熱片',bin:'f',why:'覆晶的晶粒背面朝上，散熱較好。'}],doneTxt:'兩種接法分清楚了。'},
   ex:'NTP 檔案三 p.28 的比較：<b>打線</b>訊號路徑長、電感較大，成本低，用在傳統封裝、QFN、低成本產品；<b>覆晶</b>路徑短、適合高頻與多接腳，晶粒背面可直接貼散熱片，用在 BGA、CPU、AI 晶片。覆晶多了<b>凸塊（Bump）</b>與<b>底填（Underfill）</b>兩道關鍵製程，這兩站的品質直接決定可靠度。'},
  {n:'封裝型態演進',pre:st=>{st.pk=0},draw:pkgShelfDraw,ins:'把封裝依演進順序擺進展示櫃',sub:'方向是：愈來愈小、腳數愈來愈多。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'最早期的放第一個',on:(st,c)=>{st.pk=c.i+1},cards:[{txt:'DIP：兩側插腳',i:0},{txt:'QFP：四周引腳',i:1},{txt:'BGA：底部整面錫球',i:2},{txt:'WLP：在晶圓上就完成封裝',i:3}],doneTxt:'封裝演進排好了。'},
+  a:{t:'drag',mode:'order',flow:1,flowPh:'最早期的放第一個',on:(st,c)=>{st.pk=c.i+1},orderHint:'封裝越新越小、腳越多：從插進電路板洞裡的，一路演進到直接在晶圓上完成。',cards:[{txt:'DIP：兩側插腳',i:0},{txt:'QFP：四周引腳',i:1},{txt:'BGA：底部整面錫球',i:2},{txt:'WLP：在晶圓上就完成封裝',i:3}],doneTxt:'封裝演進排好了。'},
   ex:'NTP 檔案二 p.21：腳位從「兩側插腳（DIP）」→「四周引腳（QFP）」→「底部錫球（BGA）」→「幾乎沒有封裝體（WLP）」。其他常見型態：<b>QFN</b>（底部四邊端子，體積小、散熱好）、<b>CSP</b>（封裝後尺寸接近晶粒本身）、<b>SiP</b>（多顆晶粒加被動元件整合在一個封裝，用在手錶、耳機）。'},
  {n:'依產品選方法',pre:st=>{st.pl={w:[],f:[]}},draw:prodLineDraw,ins:'訂單來了！把每個產品箱送到比較適合的產線',
   a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.pl[c.bin].push(c.txt)},bins:[{id:'w',name:'打線'},{id:'f',name:'覆晶'}],
@@ -1993,9 +1993,9 @@ function dockDraw(st){const d=st.dk||{ok:[],no:[]};let s=`<rect width="360" heig
  s+=`<g data-drop="no"><rect x="10" y="150" width="340" height="70" rx="10" fill="#f1f2ef" stroke="#9aa39b" stroke-width="2"/>${T(60,190,'↩ 退回倉庫','fs=11 fill="#5B6770" font-weight="800"')}`;
  d.no.forEach((t,i)=>{s+=`<rect x="${120+i*80}" y="162" width="72" height="46" rx="5" fill="#9aa39b"/>${T(156+i*80,184,esc(t.split('：')[0]),'fs=11 fill="#fff" font-weight="800"')}${T(156+i*80,200,'Hold','fs=9 fill="#fff"')}`});return s+`</g>`}
 function monDraw(D,n,title,st,bad,warn){let s=spcDraw(D,n,title).replace(/<text[^>]*>每一點是[^<]*<\/text>/,'').replace('height="200" fill="#F7F8F5"','height="230" fill="#F7F8F5"');
- const k=n-1,lv=st._lv?2:(warn==='red'&&k>=bad)?2:(warn==='yel'&&k>=bad-3)?1:0;
+ const lv=st._lv?2:0;
  s+=`<rect x="0" y="178" width="360" height="52" fill="#1F2A30"/>`+['#1F9D55','#E08A00','#D64545'].map((c,i)=>`<circle cx="${26+i*24}" cy="204" r="9" fill="${lv===i?c:'#3b4850'}"${lv===i&&i?' stroke="#fff" stroke-width="2"':''}/>`).join('')
- +T(160,200,lv===2&&!st._lv?'⚠ 異常！拉下 Hold 拉桿':lv===1?'注意：盯著看連續幾點':'機台運轉中…',`fs=10 fill="${lv?'#FFB400':'#9aa39b'}" font-weight="700"`)+T(160,216,'拉桿在右邊 →','fs=9 fill="#9aa39b"');
+ +T(160,200,lv?'⛔ 已停機 Hold':'機台運轉中…異常要靠你判斷',`fs=10 fill="${lv?'#FF6B6B':'#9aa39b'}" font-weight="700"`)+T(160,216,'看到異常就拉右邊的拉桿 →','fs=9 fill="#9aa39b"');
  const d=st._lv;s+=`<g data-lever style="cursor:pointer"><rect x="262" y="182" width="92" height="44" rx="8" fill="#2a363d"/><rect x="300" y="188" width="16" height="32" rx="8" fill="#5B6770"/>
   <line x1="308" y1="204" x2="${d?330:292}" y2="${d?220:188}" stroke="#c9cfc6" stroke-width="5" stroke-linecap="round"/><circle cx="${d?330:292}" cy="${d?220:188}" r="9" fill="#D64545" stroke="#fff" stroke-width="1.5"/>${T(284,224,'Hold','fs=9 fill="#fff" font-weight="800"')}</g>`;return s}
 function lineTagDraw(st){const g=st.lt||{s:[],c:[],n:[]},y=v=>120-(v-50)*7;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'監控室：把每張標籤牌掛到管制圖上對應的線','fs=10 fill="#5B6770"')}<rect x="10" y="22" width="190" height="196" fill="#fff" stroke="#c9cfc6"/>`;
