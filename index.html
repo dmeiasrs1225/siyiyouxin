@@ -289,6 +289,7 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .hrow .pc{display:flex;flex-direction:column}.hrow .pc .btn{margin-top:auto}.hrow .pc .sm{font-size:13px;color:#9aa6c9;margin-bottom:8px}
 .hrow .pc>div:not(.sm):not(.enm){margin-bottom:8px}
 .stt{display:flex;gap:10px;margin:6px 0 8px}.stt>div{flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 6px;text-align:center}.stt i{display:block;font-style:normal;font-size:22px}.stt b{display:block;font-size:24px;font-weight:900}.stt small{font-size:14px;color:#9aa6c9;font-weight:700}.stt span{font-size:12px;color:#9aa6c9}
+.ba{margin:8px 0 0;background:#F7F8F5;border:1px solid var(--line);border-radius:14px;overflow:hidden}.ba svg{display:block;width:100%;max-width:520px;margin:0 auto}.ba .bah{max-width:520px;margin:0 auto}.bah{display:flex;font-size:12px;font-weight:800;color:#5B6770;padding:6px 10px 0}.bah span{flex:1;text-align:center}.bah span+span{color:#E08A00}.baw{font-size:14px;line-height:1.55;padding:6px 12px 10px;background:#EEF0FF;color:#1F2A30}
 .enm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:20px;font-weight:800;margin-bottom:4px}
 .ed{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}
 .ed:hover{background:#ffffff26}
@@ -508,7 +509,7 @@ function startLevel(id,daily,demo){
   page(`<div class="lv">
    <div class="row"><button class="btn alt" id="bk">← 離開</button><b>${demo?'🎤 示範模式｜':''}${esc(L.t)}</b></div>
    ${demo?'<div id="dmh"></div>':''}<div class="prog" id="prog"${demo?' style="display:none"':''}></div>
-   <div class="ins" id="ins"></div><div class="insub" id="insub"></div>
+   <div class="ins" id="ins"></div><div class="insub" id="insub"></div><div class="ba" id="ba" hidden></div>
    <div class="stage" id="stg"><svg id="sv" viewBox="0 0 360 ${L.h||200}" xmlns="http://www.w3.org/2000/svg"></svg></div>
    <div class="ctl" id="ctl"></div>
    <div class="bot">${BOT}<div class="bubble" id="msg"></div></div>
@@ -526,6 +527,47 @@ function redraw(){if(!G)return;const s=cur(),sv=$('#sv');if(!sv)return;
   sv.innerHTML=body+rings();}
 function rings(){return (G.st._rings||[]).map(r=>r.w?`<rect class="hs-done" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`:`<circle class="hs-done" cx="${r.x}" cy="${r.y}" r="${r.r}"/>`).join('')}
 
+/* 2-2 前後對照：每一步上方顯示「做之前 ➜ 做之後」兩張小剖面＋一句為什麼 */
+function baX(o,x0){const W=150,c=(o.c||'#E48FB8');let s='';
+ const Y={r:52,o:70,s:82,b:104};
+ if(o.light){s+=`<path d="M${x0+(o.lx||55)} 6 L${x0+(o.lx||55)+(o.lw||40)} 6 L${x0+(o.lx||55)+(o.lw||40)-4} ${Y.r} L${x0+(o.lx||55)+4} ${Y.r}Z" fill="${o.light}" opacity=".55"/>`;if(o.lt)s+=`<text x="${x0+(o.lx||55)+(o.lw||40)/2}" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#1F2A30">${o.lt}</text>`}
+ if(o.mask){const mx=o.mask;s+=`<rect x="${x0}" y="22" width="${W}" height="8" fill="#1F2A30"/><rect x="${x0+mx}" y="22" width="24" height="8" fill="#fff" stroke="#1F2A30"/>`}
+ if(o.mk){s+=`<path d="M${x0+o.mk[0]-6} 26h12M${x0+o.mk[0]} 20v12" stroke="#E08A00" stroke-width="3"/><path d="M${x0+o.mk[1]-6} 44h12M${x0+o.mk[1]} 38v12" stroke="#1F9D55" stroke-width="3"/>`}
+ s+=`<rect x="${x0}" y="${Y.s}" width="${W}" height="${Y.b-Y.s}" fill="#C3C8CF"/><rect x="${x0}" y="${Y.o}" width="${W}" height="${Y.s-Y.o}" fill="#9FD0EA"/>`;
+ if(o.drop)s+=`<ellipse cx="${x0+75}" cy="${Y.o-7}" rx="20" ry="8" fill="${c}"/>`;
+ if(o.thick)s+=`<rect x="${x0}" y="${Y.o-o.thick}" width="${W}" height="${o.thick}" fill="${c}"/>`;
+ if(o.res){const h=Y.o-Y.r;s+=`<rect x="${x0}" y="${Y.r}" width="${W}" height="${h}" fill="${o.hard?'#B5517F':c}"/>`;
+  if(o.sol)s+=`<rect x="${x0+o.sol[0]}" y="${Y.r}" width="${o.sol[1]}" height="${h}" fill="#A77BFF"/>`;
+  if(o.open)s+=`<rect x="${x0+o.open[0]}" y="${Y.r-1}" width="${o.open[1]}" height="${h+1}" fill="#fff"/>`;
+  if(o.dots)for(let k=0;k<7;k++)s+=`<circle cx="${x0+12+k*21}" cy="${Y.r+9}" r="2.6" fill="#fff"/>`;
+  if(o.melt)s+=`<path d="M${x0+o.open[0]-6} ${Y.r} q6 4 6 ${h}" fill="${c}"/>`}
+ if(o.ruler){const [a,w]=o.ruler;s+=`<path d="M${x0+a} ${Y.r-8}h${w}M${x0+a} ${Y.r-12}v8M${x0+a+w} ${Y.r-12}v8" stroke="#1F9D55" stroke-width="2"/><text x="${x0+a+w/2}" y="${Y.r-15}" text-anchor="middle" font-size="11" font-weight="800" fill="#1F9D55">${o.rt}</text>`}
+ if(o.tag)s+=`<text x="${x0+W/2}" y="${Y.b+15}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${o.tc||'#5B6770'}">${o.tag}</text>`;
+ return s}
+function baSVG(b,a){return `<svg viewBox="0 0 360 124" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="124" fill="#F7F8F5"/>
+<text x="80" y="122" text-anchor="middle" font-size="0"></text>${baX(b,5)}<text x="180" y="66" text-anchor="middle" font-size="22" fill="#E08A00">➜</text>${baX(a,205)}</svg>`}
+const BA={'2-2':[
+ {b:{res:1,light:'#9C7BFF',lt:'一般白光',lx:40,lw:70,sol:[48,54],tag:'光阻被曝到了 ✗',tc:'#D64545'},a:{res:1,light:'#FFC53D',lt:'黃光',lx:40,lw:70,tag:'光阻沒反應 ✓',tc:'#1F9D55'},
+  w:'光阻只對短波長（藍紫光、紫外光）敏感；黃光波長較長，照了不會讓光阻反應，所以整區用黃光。'},
+ {b:{drop:1,tag:'滴一團光阻'},a:{thick:18,tag:'甩成薄薄一層'},
+  ns:1,w:'晶圓轉越快，光阻甩得越薄。厚度要剛好：太厚線寬難控制，太薄擋不住後面的蝕刻。'},
+ {b:{res:1,dots:1,tag:'光阻裡還有溶劑'},a:{res:1,tag:'溶劑烤掉、光阻變乾'},
+  w:'軟烤把溶劑趕走，光阻才會變乾、黏牢晶圓；溫度太高會傷到光阻。'},
+ {b:{res:1,mask:60,mk:[60,96],tag:'光罩和晶圓沒對齊 ✗',tc:'#D64545'},a:{res:1,mask:63,mk:[75,75],tag:'十字記號重疊 ✓',tc:'#1F9D55'},
+  w:'每一層都要疊在上一層正確的位置；偏掉的話，上下兩層電路就接不起來。'},
+ {b:{res:1,mask:63,tag:'光阻完整'},a:{res:1,mask:63,light:'#A77BFF',lx:65,lw:20,sol:[63,24],tag:'照到的地方變得可溶',tc:'#7A4DFF'},
+  ns:1,w:'照越久（劑量越大），可溶的範圍越寬 → 線寬越寬。目標是剛好 45 nm。'},
+ {b:{res:1,sol:[63,24],tag:'可溶的光阻還在'},a:{res:1,open:[63,24],tag:'溶掉，開出窗口'},
+  ns:1,w:'顯影液只溶掉可溶的光阻，光罩上的圖形就從光阻上浮現出來。'},
+ {b:{res:1,open:[63,24],tag:'光阻還偏軟'},a:{res:1,open:[63,24],hard:1,tag:'烤硬，撐得住蝕刻'},
+  ns:1,w:'烤硬的光阻才擋得住下一站的蝕刻；太熱的話光阻會軟化流動，開口就變形。'},
+ {b:{res:1,open:[63,24],tag:'線寬還不知道'},a:{res:1,open:[63,24],ruler:[63,24],rt:'45 nm',tag:'量線寬、疊對 → 放行',tc:'#1F9D55'},
+  w:'線寬和疊對都在規格內才放行；不合格就重工：蝕刻前光阻還能洗掉重做。'},
+ {b:{res:1,open:[45,60],light:'#FF8A65',lt:'長波長',lx:45,lw:60,tag:'只畫得出粗線'},a:{res:1,open:[66,18],light:'#8E6CFF',lt:'短波長',lx:66,lw:18,tag:'畫得出細線',tc:'#7A4DFF'},
+  ns:1,w:'波長越短，能畫出的線越細，所以曝光機一代代換成更短波長的光源。'}]};
+function baShow(i){const el=$('#ba');if(!el)return;const d=(BA[G.L.id]||[])[i];if(!d){el.innerHTML='';el.hidden=true;return}
+ el.hidden=false;if(d.ns)$('#insub').innerHTML='';el.innerHTML=`<div class="bah"><span>做之前</span><span>這一步做之後</span></div>${baSVG(d.b,d.a)}<div class="baw">💡 ${d.w}</div>`}
+
 function runStep(i){
   if(G.ac)G.ac.abort();G.ac=new AbortController();G.tok++;
   G.i=i;G.done=false;G.miss=0;const s=cur();if(TEST)window.__si.val=null;
@@ -533,7 +575,7 @@ function runStep(i){
   if(s.pre)s.pre(G.st);
   G.st._rings=[];document.querySelectorAll('.grade.in').forEach(e=>e.remove());
   $('#prog').innerHTML=G.L.steps.map((x,k)=>`<span class="${k<i?'done':k===i?'now':''}">${k+1}. ${esc(x.n)}</span>`).join('');
-  $('#ins').innerHTML=s.ins;$('#insub').innerHTML=s.sub||'';
+  $('#ins').innerHTML=s.ins;$('#insub').innerHTML=s.sub||'';baShow(i);
   $('#ctl').innerHTML='';$('#exp').innerHTML='';
   say(s.say||({drag:'👉 把卡片拖到正確的位置。',align:'👉 拖動或微調，把它對準。',hold:'👉 按住按鈕，到剛好的時候放開。',timing:'👉 看準時機，在綠色區按下去！',spot:'👉 點出畫面裡有問題的地方。',watch:'👉 盯著畫面，看到異常就出手。',keep:'👉 保持在安全範圍內。',toggle:'👉 點一下切換，找出正確組合。',scrub:'👉 拖動滑桿，看看會怎麼變化。',seq:'👉 照正確順序一個一個點。'}[s.a.t]||'👉 照上面的指示動手試試看！'));
   redraw();
