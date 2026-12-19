@@ -536,6 +536,7 @@ function runStep(i){
   if(s.say)say(s.say);
   redraw();
   OPS[s.a.t](s.a,s);
+  if(G.L.amb){FX.t0=FX.last=performance.now();const id=++FX.run,g0=G;let lt=0;const f=now=>{if(FX.run!==id||G!==g0||G.i!==i)return;if(now-lt>=33){lt=now;redraw()}requestAnimationFrame(f)};requestAnimationFrame(f)}
   if(TEST){window.__si.stepStart=Date.now()}
 }
 
@@ -1242,6 +1243,49 @@ function specDraw(st){const c=st.cut??380;const ok=c>=480&&c<=560,low=c<470;
 const prT=sp=>14*Math.sqrt(3000/Math.max(sp,300));
 const cdF=d=>Math.max(5,45+(d-60)*.8);
 /* 2-2 硬烤：熱板、光阻變硬、烤過頭會流動 */
+/* 2-2 動畫層：依時間繪製，每一步啟動 30fps 的背景重繪 */
+const FX={run:0,t0:0,ang:0,last:0,vdT:0,wlT:0,wlFrom:26};
+const fxNow=()=>(performance.now()-FX.t0)/1000;
+function fxPt(st){return TOP-(st.ox||0)-(st.pr||0)}
+function fxRoom(st){const c=st.cut??380,t=fxNow(),room=c<470?'#b9a3ff':c<=560?'#FFD54A':c<=620?'#FF9B3D':'#D9442E';
+ let s=`<rect x="0" y="140" width="130" height="60" fill="${room}" opacity=".18"/><circle cx="60" cy="166" r="${30+3*Math.sin(t*3)}" fill="${room}" opacity=".3"/>`;
+ for(let k=0;k<8;k++){const a=k*Math.PI/4+t*.4;s+=`<line x1="${60+26*Math.cos(a)}" y1="${166+26*Math.sin(a)}" x2="${60+34*Math.cos(a)}" y2="${166+34*Math.sin(a)}" stroke="${room}" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`}
+ return s+`<circle cx="60" cy="166" r="22" fill="${room}"/><text x="60" y="170" font-size="10" text-anchor="middle" fill="#1F2A30" font-weight="800">室內光</text>`}
+function fxCoat(st){const now=performance.now(),dt=Math.min(.05,(now-FX.last)/1000);FX.last=now;const sp=st.spin||0,t=fxNow();FX.ang+=sp/3000*7*dt;
+ const cx=262,cy=52,rx=80,ry=30,cov=Math.min(1,.18+sp/3000*.82);let s=T(cx,12,'俯視：旋轉台','fs=9 fill="#5B6770" font-weight="700"')+`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#c7cdd3" stroke="#5B6770" stroke-width="1.5"/><ellipse cx="${cx}" cy="${cy}" rx="${rx*cov}" ry="${ry*cov}" fill="#e9a0c8" opacity=".75"/>`;
+ for(let k=0;k<3;k++){let d=`M${cx} ${cy}`;for(let j=1;j<=24;j++){const a=FX.ang+k*2.094+j*.26,r=j/24*cov;d+=`L${(cx+rx*r*Math.cos(a)).toFixed(1)} ${(cy+ry*r*Math.sin(a)).toFixed(1)}`}s+=`<path d="${d}" fill="none" stroke="#C04A8A" stroke-width="2" opacity=".8"/>`}
+ s+=`<circle cx="${cx}" cy="${cy}" r="3" fill="#5B6770"/>`;
+ if(sp<300){const y=16+((t*1.6)%1)*(cy-18);s+=`<rect x="${cx-4}" y="2" width="8" height="10" rx="2" fill="#5B6770"/><path d="M${cx} ${y-7}q-4 6 0 8q4-2 0-8z" fill="#C04A8A"/>`}
+ if(sp>2200){const pt=fxPt(st);for(let k=0;k<4;k++){const f=(t*2+k/4)%1;s+=`<circle cx="${8-f*10+(k%2)*352+f*20*(k%2)}" cy="${pt-f*14}" r="2" fill="#C04A8A" opacity="${1-f}"/>`}}
+ return s}
+function fxBake(st){const T0=st.T||25,t=fxNow(),pt=fxPt(st),h=clamp((T0-25)/150,0,1);
+ let s=`<rect x="0" y="196" width="360" height="4" fill="rgb(${Math.round(150+105*h)},${Math.round(150-90*h)},${Math.round(150-110*h)})"/>`;
+ if(T0>45){const n=Math.min(7,1+Math.round((T0-45)/9));for(let k=0;k<n;k++){const f=(t*.7+k*.37)%1,x=50+((k*53)%260)+Math.sin(t*3+k)*4;s+=`<circle cx="${x.toFixed(1)}" cy="${(pt-2-f*70).toFixed(1)}" r="${(2+f*3).toFixed(1)}" fill="#fff" stroke="#2F7FD1" stroke-width="1" opacity="${(1-f).toFixed(2)}"/>`}
+  for(let k=0;k<3;k++){const x=90+k*90;s+=`<path d="M${x} ${pt-6}q6 -8 0 -16q-6 -8 0 -16" fill="none" stroke="#9aa39b" stroke-width="1.5" opacity="${(.3+.3*Math.sin(t*4+k)).toFixed(2)}"/>`}}
+ return s}
+function fxAlign(st){const m=st.m||0,t=fxNow(),y=TOP-24-(st.pr||0)-12;if(Math.abs(m)>1.5)return '';let s='';
+ for(let k=0;k<2;k++){const f=(t*1.2+k*.5)%1;s+=`<circle cx="60" cy="${y}" r="${8+f*24}" fill="none" stroke="#1F9D55" stroke-width="${3-f*2}" opacity="${(1-f).toFixed(2)}"/>`}
+ return s+`<circle cx="60" cy="${y}" r="11" fill="#1F9D55" opacity=".18"/>`+T(60,y+34,'✓ 對準','fs=11 fill="#1F9D55" font-weight="800"')}
+function fxExpose(st){const m=st.m||0,[w0,w1]=st.win||[150,210],cx=(w0+w1)/2,pt=fxPt(st),t=fxNow(),ly=64;
+ let s='';if(st.beam){s+=`<polygon points="${150+m},28 ${210+m},28 ${cx+44},${ly} ${w1},${pt} ${w0},${pt} ${cx-44},${ly}" fill="#7A5CC9" opacity="${(.28+.06*Math.sin(t*12)).toFixed(2)}"/>`;
+  for(let k=0;k<7;k++){const f=(t*1.4+k/7)%1,y=28+f*(pt-28),x=y<ly?cx+(k-3)*7:cx+(k-3)*7*(1-(y-ly)/(pt-ly))+(k-3)*(w1-w0)/7*((y-ly)/(pt-ly));s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="#d9c8ff"/>`}}
+ return s+`<ellipse cx="${cx}" cy="${ly}" rx="52" ry="7" fill="#cfe3f7" stroke="#5B6770" stroke-width="1.2" opacity=".9"/>`+T(cx+70,ly+4,'鏡頭','fs=9 fill="#5B6770" font-weight="700"')}
+function fxDev(st){const t=fxNow(),pt=fxPt(st),p=st.devp||0;let s='';
+ if(p<100){let d=`M0 ${pt-14}`;for(let x=0;x<=360;x+=12)d+=`L${x} ${(pt-14+3*Math.sin(x/18+t*5)).toFixed(1)}`;s+=`<path d="${d}L360 ${pt}L0 ${pt}Z" fill="#2F7FD1" opacity=".22"/><path d="${d}" fill="none" stroke="#2F7FD1" stroke-width="2" opacity=".6"/>`;
+  for(let k=0;k<5;k++){const f=(t*1.3+k/5)%1;s+=`<path d="M${60+k*60} ${(10+f*(pt-30)).toFixed(1)}q-3 5 0 7q3-2 0-7z" fill="#2F7FD1" opacity="${(1-f*.6).toFixed(2)}"/>`}
+  s+=T(300,24,'顯影液','fs=10 fill="#2F7FD1" font-weight="700"')}
+ else{const[w0,w1]=st.win||[150,210],f=(t%1.2)/1.2;s+=`<rect x="${w0}" y="${pt}" width="${w1-w0}" height="${st.pr||0}" fill="#FFD23F" opacity="${(.35*(1-f)).toFixed(2)}"/>`+T((w0+w1)/2,pt-8,'✨ 圖形浮現','fs=11 fill="#1F9D55" font-weight="800"')}
+ return s}
+function fxScan(st){const t=fxNow(),y=30+((t*.55)%1)*126;let s=`<rect x="0" y="${(y-10).toFixed(1)}" width="360" height="10" fill="#9fe7ff" opacity=".12"/><rect x="0" y="${y.toFixed(1)}" width="360" height="3" fill="#9fe7ff" opacity=".7"/>`+T(26,y-3,'e⁻','fs=9 fill="#9fe7ff" font-weight="800"');
+ if(st.vd){const f=Math.min(1,(performance.now()-FX.vdT)/260),k=2-f,ok=st.vd==='ok',c=ok?'#3CD68A':'#FF6B6B';
+  s+=`<g transform="translate(296 128) rotate(-12) scale(${k.toFixed(2)})" opacity="${f.toFixed(2)}"><rect x="-44" y="-17" width="88" height="34" rx="6" fill="rgba(0,0,0,.35)" stroke="${c}" stroke-width="3.5"/>${T(0,8,ok?'放行':'重工','fs=20 fill="'+c+'" font-weight="900"')}</g>`}
+ return s}
+const WLW=[26,22,15,11,3],WLN=[['g 線','436'],['i 線','365'],['KrF','248'],['ArF','193'],['EUV','13.5']];
+function wlDraw(st){const n=st.wl||0,f=Math.min(1,(performance.now()-FX.wlT)/600),e=1-(1-f)**3,w=n?FX.wlFrom+(WLW[n-1]-FX.wlFrom)*e:WLW[0]+8;
+ let s=`<rect width="360" height="200" fill="#F7F8F5"/>${T(180,16,'光源波長越短 → 能畫出的電路線越細','fs=11 fill="#5B6770"')}<rect x="20" y="26" width="320" height="74" rx="8" fill="#c7cdd3"/>`;
+ for(let k=0;k<5;k++){const x=50+k*64;s+=`<rect x="${(x-w/2).toFixed(1)}" y="32" width="${w.toFixed(1)}" height="62" fill="${n?'#C04A8A':'#e9a0c8'}"/>`}
+ s+=T(180,114,n?`目前光源：${WLN[n-1][0]}（${WLN[n-1][1]} nm）→ 線寬示意 ${Math.round(WLW[n-1]/26*100)}%`:'把光源依波長由長到短排好','fs=11 font-weight="800" fill="#1F2A30"');
+ WLN.forEach(([a,b],k)=>{const x=36+k*72,on=k<n;s+=`<rect x="${x-30}" y="128" width="60" height="58" rx="8" fill="${on?'#7A5CC9':'#fff'}" stroke="#7A5CC9" stroke-dasharray="${on?0:'4 3'}"/>${T(x,152,a,'fs=12 font-weight="800" fill="'+(on?'#fff':'#7A5CC9')+'"')}${T(x,172,b+' nm','fs=10 fill="'+(on?'#e8ddff':'#9aa39b')+'"')}`});return s}
 function hbDraw(st){const T0=st.T||25,ox=st.ox||0,fy=TOP-ox,pt=fy-(st.pr||0),[w0,w1]=st.win||[150,210];let s=xs(st);
  if(st.pr>0&&st.hard)s+=`<rect x="0" y="${pt}" width="${w0}" height="${st.pr}" fill="#7d2a58" opacity="${.35*st.hard}"/><rect x="${w1}" y="${pt}" width="${360-w1}" height="${st.pr}" fill="#7d2a58" opacity="${.35*st.hard}"/>`;
  if(st.flow){const f=st.flow*14;s+=`<path d="M${w0} ${pt}Q${w0+f*.4} ${pt+st.pr*.2} ${w0+f} ${fy}L${w0} ${fy}Z" fill="#a8607f"/><path d="M${w1} ${pt}Q${w1-f*.4} ${pt+st.pr*.2} ${w1-f} ${fy}L${w1} ${fy}Z" fill="#a8607f"/>`+T((w0+w1)/2,pt-8,'光阻流動、開口變形','fs=10 fill="#D64545" font-weight="700"')}
@@ -1255,7 +1299,7 @@ function adiDraw(st){const w=(st.cdw||45)*2,L=st.cur??140;return `<rect width="3
  <line x1="${ADI_X0}" y1="40" x2="${ADI_X0}" y2="150" stroke="#00E0E0" stroke-width="2"/>${T(ADI_X0,174,'左游標','fs=10 fill="#00E0E0"')}
  <line x1="${L}" y1="40" x2="${L}" y2="150" stroke="#FFB400" stroke-width="2.5"/>${T(L,190,'右游標','fs=10 fill="#FFB400"')}
  <rect x="236" y="44" width="116" height="26" rx="5" fill="#1F2A30"/>${T(294,62,'CD = '+((L-ADI_X0)*.5).toFixed(1)+' nm','fs=12 fill="#FFB400" font-weight="800"')}`}
-const ADI={t:'align',key:'cur',mn:131,mx:331,start:140,target:221,tol:[2.5,6],btn:'確定量測',fmt:v=>'CD '+((v-ADI_X0)*.5).toFixed(1)+' nm',
+const ADI={t:'align',key:'cur',after:st=>{st.vd=(Math.abs((st.cdw||45)-45)<=3&&Math.abs(st.m||0)<=4)?'ok':'ng';FX.vdT=performance.now()},mn:131,mx:331,start:140,target:221,tol:[2.5,6],btn:'確定量測',fmt:v=>'CD '+((v-ADI_X0)*.5).toFixed(1)+' nm',
  res:(st,v)=>{const m=(v-ADI_X0)*.5,w=st.cdw||45,acc=Math.abs(v-ADI.target)<=6,cdOk=Math.abs(w-45)<=3,ovOk=Math.abs(st.m||0)<=4;
   const why=[];if(!cdOk)why.push(`線寬 ${w.toFixed(1)} nm 超出 45 ± 3 nm`);if(!ovOk)why.push('疊對偏移超出規格');
   return `量到 ${m.toFixed(1)} nm（實際 ${w.toFixed(1)} nm）。${acc?'游標對得準。':'游標沒對準邊緣，量測值偏掉了。'}<br><b>判定：${cdOk&&ovOk?'CD 與疊對都在規格內，放行，送去蝕刻。':why.join('、')+'，洗掉光阻重工。現在還來得及，進了蝕刻就回不去了。'}</b>`}};
@@ -1363,31 +1407,31 @@ addLevels(2,[
  tip:'黃光區用黃色燈光，是因為光阻對短波長的光很敏感，黃光不會讓它意外曝光。',
  rules:[['拖動濾光片，找出黃光區該擋掉哪些光',1],['按住讓晶圓旋轉，光阻厚度貼齊紅色虛線時放開',1],['在舞台上左右拖動光罩，對準十字記號再按確定',1],['曝光劑量決定線寬：目標 45 nm',1],['硬烤後用 CD-SEM 量自己做出的線寬，超出規格就重工',1]],
  learn:[['為什麼是黃光','光阻對短波長（紫外、藍、紫）敏感，黃光區濾掉這些光；黃光是安全又最看得清楚的選擇。'],['微影五步驟','塗佈光阻 → 軟烤 → 對準曝光 → 顯影 → 硬烤／量測 CD（NTP 檔案三 p.12）。'],['波長越短畫越細','g 線 436 → i 線 365 → KrF 248 → ArF 193 → EUV 13.5 nm。']],
- lib:['yellow','track','scanner','reticle'],h:200,ach:G=>{if(G.grades.slice(0,6).every(g=>g===3))unlock('euv')},
+ lib:['yellow','track','scanner','reticle'],h:200,amb:1,ach:G=>{if(G.grades.slice(0,6).every(g=>g===3))unlock('euv')},
  init:()=>({ox:24,pr:0,prOk:false,spin:0,T:25,m:-24,dev:false,devp:0,dose:0,win:[150,210]}),draw:xs,
  steps:[
- {n:'為什麼是黃光',draw:specDraw,ins:'拖動舞台上的白色濾光片，把「會讓光阻感光」的光擋掉，同時留下最多看得見的光，再按確定',sub:'也可以用 ◀ ▶ 微調。',
+ {n:'為什麼是黃光',draw:st=>specDraw(st)+fxRoom(st),ins:'拖動舞台上的白色濾光片，把「會讓光阻感光」的光擋掉，同時留下最多看得見的光，再按確定',sub:'也可以用 ◀ ▶ 微調。',
   a:{t:'align',key:'cut',mn:300,mx:700,start:380,target:500,tol:[12,30],btn:'裝上濾光片',fmt:v=>'截止波長 '+Math.round(v)+' nm',
    res:(st,v)=>{const r=Math.round(v);return v<470?`濾到 ${r} nm 還不夠：藍光、紫光還會漏進來，晶圓上的光阻會被意外曝光。`:v<488?`濾到 ${r} nm，接近了，但還有一點藍光會漏進來。再往長波長移一點（目標約 500 nm）。`:v<=512?`濾掉約 ${r} nm 以下的光：光阻安全，剩下的黃光又亮又看得清楚。`:v<=530?`濾到 ${r} nm，光阻是安全的，但多擋掉了一些看得見的光，室內偏暗。往短波長移一點（目標約 500 nm）。`:`濾到 ${r} nm，光阻是安全了，但連黃綠光都擋掉，室內又暗又紅，人員看不清楚。`}},
   ex:'光阻是「感光材料」，對<b>短波長</b>的光特別敏感：曝光機用的就是紫外光（i 線 365 nm、g 線 436 nm）。一般白色燈光裡也含有藍光、紫光，會讓光阻在曝光前就被意外感光，圖形全毀。所以微影區把燈光的<b>短波長部分濾掉</b>，只留下黃、橙、紅光，看起來就是一片黃色，這就是「<b>黃光區</b>」的由來。<span class="tag t-real">真實參考</span> 常見做法是濾掉約 500 nm 以下的光。<b>為什麼不用紅光？</b>紅光也安全，但人眼對黃綠光（約 555 nm）最敏感，在安全的前提下，黃光最亮、最容易看清楚。<span class="tag t-game">遊戲簡化</span> 光阻感光範圍的邊界畫在約 470 nm，實際依光阻種類而定。'},
- {n:'塗佈光阻',pre:st=>{st.tl=TOP-24-14;st.tlTxt='目標厚度'},ins:'按住讓晶圓旋轉，光阻厚度貼齊紅色虛線時放開',sub:'轉越快，光阻甩得越薄。',
+ {n:'塗佈光阻',pre:st=>{st.tl=TOP-24-14;st.tlTxt='目標厚度'},draw:st=>xs(st)+fxCoat(st),ins:'按住讓晶圓旋轉，光阻厚度貼齊紅色虛線時放開',sub:'轉越快，光阻甩得越薄。',
   a:{t:'hold',key:'spin',mn:0,mx:6000,rate:1500,target:3000,tol:[150,420],btn:'🌀 按住加快轉速',label:'轉速',fmt:v=>Math.round(v)+' rpm',
    on:(st,v)=>{st.pr=prT(v);st.prOk=Math.abs(v-3000)<=420},after:st=>{st.tl=null},res:(st,v)=>`停在 ${Math.round(v)} rpm。${v<2580?'轉太慢，光阻太厚而且不均勻。':v>3420?'轉太快，光阻太薄。':'厚度均勻，剛好。'}`},
   ex:'晶圓放在旋轉台上，先滴上液態光阻，再高速旋轉，靠離心力把光阻甩成一層均勻的薄膜，這叫<b>旋轉塗佈</b>。<span class="tag t-real">真實參考</span> 光阻厚度大約和「轉速的平方根」成反比：轉速變 4 倍，厚度約變一半。厚度不均會讓同一片晶圓上的線寬忽粗忽細。<span class="tag t-game">遊戲簡化</span> 目標轉速 3000 rpm 是遊戲設定，真實值依光阻種類而定。'},
- {n:'軟烤',pre:st=>{st.sol=6},ins:'按住加熱到約 100 °C 放開，把光阻裡的溶劑趕走',sub:'白色小點是溶劑。太熱會傷到光阻。',
+ {n:'軟烤',pre:st=>{st.sol=6},draw:st=>xs(st)+fxBake(st),ins:'按住加熱到約 100 °C 放開，把光阻裡的溶劑趕走',sub:'白色小點是溶劑。太熱會傷到光阻。',
   a:{t:'hold',key:'T',mn:25,mx:200,rate:55,target:100,tol:[6,15],btn:'🔥 按住加熱',label:'溫度',fmt:v=>Math.round(v)+' °C',
    on:(st,v)=>{st.sol=Math.max(0,Math.round(6-(v-25)/12));st.burn=v>130},res:(st,v)=>`停在 ${Math.round(v)} °C。${v<85?'溫度不夠，溶劑還留在光阻裡。':v>130?'烤過頭，光阻的感光成分受損、變色了。':'溶劑趕走了。'}`},
   ex:'NTP 檔案三 p.12：<b>軟烤</b>用低溫烘烤把溶劑趕走，讓光阻定型。溫度太低，溶劑殘留，光阻黏黏軟軟、顯影後圖形會變形；溫度太高，光阻裡的感光成分會被破壞，曝光時反應變差。<span class="tag t-real">真實參考</span> 常見的軟烤溫度約在 90–110 °C、一兩分鐘，依光阻種類而定。'},
- {n:'對準',pre:st=>{st.T=25;st.sol=0;st.mask=1},draw:st=>xs(st)+maskDraw(st),ins:'在舞台上左右拖動光罩，讓兩個十字記號重疊，再按「確定對準」',sub:'也可以用 ◀ ▶ 微調。',
+ {n:'對準',pre:st=>{st.T=25;st.sol=0;st.mask=1},draw:st=>xs(st)+maskDraw(st)+fxAlign(st),ins:'在舞台上左右拖動光罩，讓兩個十字記號重疊，再按「確定對準」',sub:'也可以用 ◀ ▶ 微調。',
   a:{t:'align',key:'m',mn:-40,mx:40,start:-24,target:0,tol:[1.5,4],btn:'確定對準',fmt:v=>'偏移 '+(v>=0?'+':'')+v.toFixed(1),
    after:(st,v)=>{st.win=[150+v,210+v]},res:(st,v)=>`疊對偏移 ${Math.abs(v).toFixed(1)}（遊戲單位）。${Math.abs(v)>4?'偏太多，這一層的圖形會和下一層錯開。':'對準良好。'}`},
   ex:'晶片是一層一層疊上去的，每一層的圖形都要和下面那一層對齊。光罩和晶圓上都有<b>對準記號</b>，曝光機會先量記號、再修正位置。這一層對下一層的偏移量叫<b>疊對（Overlay）</b>，NTP 檔案二 p.11 說它是微影最常見的異常之一；檔案三 p.12 更直接：對錯了整層報廢。'},
- {n:'曝光',pre:st=>{st.mask=1},draw:st=>xs(st)+maskDraw(st),ins:'按住曝光，看右上的線寬，到 45 nm 時放開',sub:'劑量越大，被曝開的區域越寬。',
+ {n:'曝光',pre:st=>{st.mask=1},draw:st=>xs(st)+maskDraw(st)+fxExpose(st),ins:'按住曝光，看右上的線寬，到 45 nm 時放開',sub:'劑量越大，被曝開的區域越寬。',
   a:{t:'hold',key:'dose',mn:0,mx:100,rate:22,target:60,tol:[2.5,6],btn:'💡 按住曝光',label:'劑量',fmt:v=>`劑量 ${Math.round(v)}｜線寬 ${cdF(v).toFixed(1)} nm`,
    on:(st,v)=>{st.exp=Math.min(1,v/60);const c=(st.win[0]+st.win[1])/2,w=60*cdF(v)/45;st.win=[c-w/2,c+w/2];st.beam=1},after:st=>{st.beam=0},
    res:(st,v)=>`線寬 ${cdF(v).toFixed(1)} nm（目標 45 nm）。${cdF(v)>49?'劑量太多，線寬偏大。':cdF(v)<41?'劑量不足，線寬偏小，可能還有光阻沒曝開。':'線寬剛好。'}`},
   ex:'曝光機把光罩上的圖形透過鏡頭<b>縮小投影</b>到光阻上。正型光阻被光照到的地方，之後會被顯影液溶掉。<b>劑量</b>（光照的總能量）會影響開口寬度，也就是最重要的線寬<b>CD（關鍵尺寸）</b>。「CD 偏大／偏小」是製程調整天天講的話（NTP 檔案二 p.11）。<span class="tag t-game">遊戲簡化</span> 目標 45 nm 與劑量對應關係是遊戲設定。'},
- {n:'顯影',pre:st=>{st.mask=0;st.dev=true;st.devp=0},ins:'按住顯影，把曝過光的光阻溶掉',sub:'可以分很多次按。',
+ {n:'顯影',pre:st=>{st.mask=0;st.dev=true;st.devp=0},draw:st=>xs(st)+fxDev(st),ins:'按住顯影，把曝過光的光阻溶掉',sub:'可以分很多次按。',
   a:{t:'hold',fill:1,key:'devp',mn:0,mx:100,rate:45,btn:'🧪 按住顯影',label:'顯影',fmt:v=>Math.round(v)+'%',doneTxt:'圖形浮現了！光阻上開出一個窗口。'},
   ex:'顯影液把曝過光的正型光阻溶掉，圖形就浮現出來。接著是<b>硬烤與檢查</b>：加固光阻，並用電子顯微鏡量 CD 確認沒有跑掉（NTP 檔案三 p.12）。如果這時發現 CD 或疊對超標，還可以把光阻洗掉重來，這叫<b>重工（Rework）</b>，NTP 檔案二 p.7 提到這是前段在光阻未硬化前才能做的事；一旦進入蝕刻，就回不去了。'},
  {n:'硬烤',pre:st=>{st.T=25;st.hard=0;st.flow=0;st.dev=true;st.devp=100},draw:hbDraw,ins:'按住加熱到約 120 °C 放開，把顯影後的光阻烤硬',sub:'光阻要撐過下一站的蝕刻。烤太熱，光阻會軟化流動、開口變形。',
@@ -1395,12 +1439,12 @@ addLevels(2,[
    on:(st,v)=>{st.hard=clamp((v-60)/60,0,1);st.flow=v>140?Math.min(1,(v-140)/40):0},
    res:(st,v)=>`停在 ${Math.round(v)} °C。${v<105?'溫度不夠，光阻還不夠硬，蝕刻時可能撐不住、附著不牢。':v>140?'烤過頭，光阻軟化流動，開口邊緣變圓，線寬跑掉了。':'光阻烤硬了，圖形邊緣維持筆直。'}`},
   ex:'NTP 檔案三 p.12 的微影流程：顯影之後是<b>硬烤與檢查</b>。<b>硬烤</b>和軟烤不一樣：軟烤在曝光前，低溫趕走溶劑；硬烤在顯影後，把光阻烤得更硬、附著更牢，才撐得過下一站的蝕刻或離子植入。<span class="tag t-real">真實參考</span> 硬烤溫度常見約 100–130 °C，依光阻種類而定；溫度太高，光阻會軟化流動（reflow），開口邊緣變圓、線寬跑掉。<span class="tag t-game">遊戲簡化</span> 目標 120 °C 是遊戲設定。'},
- {n:'檢查',pre:st=>{st.cdw=cdF(st.dose||60);st.cur=140;ADI.target=ADI_X0+st.cdw*2},draw:adiDraw,ins:'用 CD-SEM 量你剛做出的線寬：拖動黃色右游標，對準開口的右邊緣，再按「確定量測」',sub:'規格 45 ± 3 nm。量完會依 CD 與疊對判定放行或重工。也可以用 ◀ ▶ 微調。',
+ {n:'檢查',pre:st=>{st.vd=0;st.cdw=cdF(st.dose||60);st.cur=140;ADI.target=ADI_X0+st.cdw*2},draw:st=>adiDraw(st)+fxScan(st),ins:'用 CD-SEM 量你剛做出的線寬：拖動黃色右游標，對準開口的右邊緣，再按「確定量測」',sub:'規格 45 ± 3 nm。量完會依 CD 與疊對判定放行或重工。也可以用 ◀ ▶ 微調。',
   a:ADI,
   ex:'NTP 檔案三 p.12：硬烤後要<b>檢查</b>，用電子顯微鏡（<b>CD-SEM</b>）量 CD，確認沒有跑掉；檔案三 p.18 的量測表也列出微影後要量 CD 與疊對。這一站叫<b>顯影後檢查（ADI）</b>，是微影的最後一道關卡：在規格內就放行到蝕刻；超出規格就把光阻洗掉<b>重工（Rework）</b>。NTP 檔案二 p.7：重工只能在光阻還沒進入蝕刻前做，一旦蝕刻下去就回不去了。所以這一步量得準不準，直接決定要不要多花一次微影的成本。<span class="tag t-game">遊戲簡化</span> 量到的是你在第 5 步曝光做出的線寬；規格 45 ± 3 nm 是遊戲設定。'},
- {n:'光源波長',draw:()=>'',ins:'把曝光機的光源依波長「由長到短」排好',sub:'波長越短，能畫的線越細。',
+ {n:'光源波長',pre:st=>{st.wl=0;FX.wlFrom=WLW[0]+8},draw:wlDraw,ins:'把曝光機的光源依波長「由長到短」排好',sub:'波長越短，能畫的線越細。',
   a:{t:'drag',mode:'order',flow:1,flowPh:'波長最長的放第一個',
-   cards:[{txt:'g 線 436 nm',i:0},{txt:'i 線 365 nm',i:1},{txt:'KrF 248 nm',i:2},{txt:'ArF 193 nm',i:3},{txt:'EUV 13.5 nm',i:4}],doneTxt:'從 436 nm 一路縮到 13.5 nm。'},
+   on:(st,c)=>{FX.wlFrom=st.wl?WLW[st.wl-1]:WLW[0]+8;st.wl=c.i+1;FX.wlT=performance.now()},cards:[{txt:'g 線 436 nm',i:0},{txt:'i 線 365 nm',i:1},{txt:'KrF 248 nm',i:2},{txt:'ArF 193 nm',i:3},{txt:'EUV 13.5 nm',i:4}],doneTxt:'從 436 nm 一路縮到 13.5 nm。'},
   ex:'NTP 檔案三 p.12：「製程節點的推進，本質就是微影解析度的推進。」光源從 g 線（436 nm）、i 線（365 nm）、KrF（248 nm）、ArF（193 nm，含浸潤式）一路到 <b>EUV（13.5 nm）</b>。如果只有 ArF 機台又要畫更細的線，有兩條路：<b>浸潤式曝光</b>（鏡頭和晶圓之間填水，等效波長變短）、<b>多重曝光</b>（同一層拆成兩次以上微影，但工序變多、產能下降）。EUV 一次曝光就能完成，但機台極貴。'}
  ]},
 
