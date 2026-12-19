@@ -2033,6 +2033,34 @@ function coachDraw(st){const c=st.co||{m:[],s:[]};let s=`<rect width="360" heigh
  [['m','🎯 先調準心','移 μ：整群偏一邊','#2F7FD1',8],['s','🫁 先穩住手','降 σ：箭太分散','#7A5CC9',184]].forEach(([id,n,sub,co,x])=>{const L=c[id];
   s+=`<g data-drop="${id}"><rect x="${x}" y="28" width="168" height="194" rx="12" fill="${co}" fill-opacity=".08" stroke="${co}" stroke-width="2"/>${T(x+84,52,n,'fs=13 font-weight="800" fill="'+co+'"')}${T(x+84,68,sub,'fs=9 fill="#5B6770"')}`;
   L.forEach((t,j)=>{s+=`<foreignObject x="${x+6}" y="${76+j*36}" width="156" height="33"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;line-height:1.2;background:${co};color:#fff;border-radius:6px;padding:3px 5px;font-weight:700;height:27px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
+const OEE3=[['a','稼動率',.88,'有沒有在動'],['p','性能稼動率',.80,'跑得夠不夠快'],['q','良品率',.97,'做出來能不能用']];
+function gaugeSVG(cx,cy,v,lab,warn){const a=Math.PI*(1-v),x=cx+38*Math.cos(a),y=cy-38*Math.sin(a);
+ return `<path d="M${cx-38} ${cy}A38 38 0 0 1 ${cx+38} ${cy}" fill="none" stroke="#3b4850" stroke-width="10"/><path d="M${cx-38} ${cy}A38 38 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${warn?'#D64545':'#1F9D55'}" stroke-width="10"/>
+ <line x1="${cx}" y1="${cy}" x2="${(cx+30*Math.cos(a)).toFixed(1)}" y2="${(cy-30*Math.sin(a)).toFixed(1)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>${T(cx,cy+18,Math.round(v*100)+'%','fs=13 fill="#fff" font-weight="800"')}${T(cx,cy+34,lab,'fs=10 fill="#cfd6da" font-weight="700"')}`}
+function ctrlDraw(st){const g=st.og||{a:[],p:[],q:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'控制室：把說明卡插到對的儀表下面','fs=10 fill="#5B6770"')}<rect x="6" y="20" width="348" height="92" rx="10" fill="#1F2A30"/>`;
+ OEE3.forEach(([id,n,v,sub],k)=>{const cx=64+k*116,L=g[id];s+=gaugeSVG(cx,64,v,n,false)+`<g data-drop="${id}"><rect x="${cx-56}" y="118" width="112" height="106" rx="8" fill="${L.length?'#eef4fd':'#fff'}" stroke="#2F7FD1" stroke-dasharray="${L.length?0:'4 3'}"/>${T(cx,132,sub,'fs=9 fill="#2F7FD1" font-weight="700"')}`;
+  L.forEach((t,j)=>{s+=`<foreignObject x="${cx-52}" y="${138+j*28}" width="104" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:8.5px;line-height:1.15;background:#2F7FD1;color:#fff;border-radius:5px;padding:2px 4px;font-weight:700;height:22px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
+function ctrlSpotDraw(){let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'OEE 只有 68%：點出最該先修的那個儀表','fs=11 fill="#5B6770"')}<rect x="6" y="26" width="348" height="130" rx="10" fill="#1F2A30"/>`;
+ OEE3.forEach(([id,n,v],k)=>{const cx=64+k*116;s+=`<g data-h="${id}" style="cursor:pointer"><rect x="${cx-56}" y="30" width="112" height="122" fill="transparent"/>${gaugeSVG(cx,92,v,n,false)}<circle cx="${cx}" cy="44" r="6" fill="#3b4850"/></g>`});
+ return s+T(180,184,'OEE ＝ 0.88 × 0.80 × 0.97 ≈ 68%','fs=14 font-weight="800"')+T(180,206,'三個相乘，誰最低誰就拖垮全部','fs=10 fill="#5B6770"')}
+function repairDraw(st){const r=st.mttr,a=400/(400+r),ok=a>=.9975,X=v=>40+v/4*280;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'維修站：MTBF 400 小時，壞了要多久修好？','fs=11 fill="#5B6770"')}`;
+ s+=`<rect x="20" y="30" width="200" height="90" rx="10" fill="#5B6770"/><rect x="34" y="44" width="70" height="60" rx="6" fill="#3b4850"/>${T(69,80,'機台','fs=11 fill="#fff" font-weight="800"')}${T(160,70,r>1.2?'🔧 修理中…':'✓ 修好了','fs=12 fill="#fff" font-weight="800"')}${T(160,92,'MTTR '+r.toFixed(2)+' h','fs=11 fill="#FFB400" font-weight="800"')}`;
+ s+=`<rect x="232" y="30" width="116" height="104" rx="10" fill="#1F2A30"/>`;s+=gaugeSVG(290,80,Math.max(0,(a-.99)/.01),'可用度',!ok).replace(/>\d+%</,'>'+(a*100).toFixed(2)+'%<');
+ 
+ s+=`<rect x="40" y="160" width="280" height="12" rx="6" fill="#e7e9e3"/><rect x="40" y="160" width="${X(r)-40}" height="12" rx="6" fill="#E08A00"/>${[0,1,2,3,4].map(v=>T(X(v),190,v+' h','fs=9 fill="#5B6770"')).join('')}<line x1="${X(1)}" y1="152" x2="${X(1)}" y2="178" stroke="#1F9D55" stroke-width="2" stroke-dasharray="3 2"/>${T(X(1),148,'目標','fs=9 fill="#1F9D55" font-weight="700"')}
+  <text x="${X(r)}" y="172" font-size="20" text-anchor="middle">🔧</text>${T(180,214,'可用度 ＝ 400 ÷ (400 ＋ MTTR) ＝ '+(a*100).toFixed(2)+'%　目標 99.75%','fs=11 font-weight="800" fill="'+(ok?'#1F9D55':'#D64545')+'"')}`;return s}
+const LN4=[['l','微影',90],['e','蝕刻',120],['d','沉積',60],['i','植入',95]];
+function lineTopDraw(st,spot=true){let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,spot?'產線俯視：晶圓卡在哪一站前面？點那一站':'產線俯視','fs=11 fill="#5B6770"')}<rect x="0" y="92" width="360" height="16" fill="#cfd6da"/>`;
+ LN4.forEach(([id,n,v],k)=>{const x=10+k*88,w=v/120;s+=`<g data-h="${id}" style="cursor:pointer"><rect x="${x}" y="40" width="76" height="118" fill="transparent"/><rect x="${x}" y="62" width="76" height="76" rx="10" fill="#5B6770"/>${T(x+38,92,n,'fs=13 fill="#fff" font-weight="800"')}${T(x+38,112,v+' 片/h','fs=11 fill="#FFB400" font-weight="800"')}
+  <rect x="${x+8}" y="124" width="60" height="6" rx="3" fill="#3b4850"/><rect x="${x+8}" y="124" width="${60*w}" height="6" rx="3" fill="#7CF2A0"/></g>`});
+ [[0,1],[1,1],[2,6],[3,0]].forEach(([k,q])=>{for(let j=0;j<q;j++)s+=`<circle cx="${10+k*88-6-(j%3)*10}" cy="${172+Math.floor(j/3)*12}" r="5" fill="#2F7FD1" stroke="#fff"/>`});
+ s+=T(250,222,'🔵 排隊等加工的晶圓','fs=10 fill="#2F7FD1" font-weight="700"');return s}
+function investDraw(st){const v=st.iv||{y:[],n:[]},out=v.y.length?70:60;let s=lineTopDraw(st,false).replace(/<circle[^>]*fill="#2F7FD1" stroke="#fff"\/>/g,'').replace(/<text[^>]*>🔵[^<]*<\/text>/,'');
+ s=s.replace('<rect width="360" height="230" fill="#F7F8F5"/>','<rect width="360" height="230" fill="#F7F8F5"/>').replace(/y="62"/g,'y="28"').replace(/y="92"( width)/,'y="58"$1').replace(/y="(92|112)" font/g,(m,a)=>`y="${a-34}" font`).replace(/y="124"/g,'y="90"').replace(/y="40" width="76" height="118"/g,'y="22" width="76" height="80"');
+ s=s.replace(/<text[^>]*>產線俯視<\/text>/,'').replace('y="92" width="360" height="16"','y="58" width="360" height="16"');
+ s+=`<rect x="250" y="104" width="104" height="22" rx="6" fill="${out>60?'#1F9D55':'#1F2A30'}"/>${T(302,119,'全線產出 '+out+'/h','fs=11 fill="#fff" font-weight="800"')}`;
+ [['y','📈 全線產出增加','#1F9D55',6],['n','➖ 產出不變','#9aa39b',182]].forEach(([id,n,c,x])=>{const L=v[id];s+=`<g data-drop="${id}"><rect x="${x}" y="130" width="172" height="94" rx="10" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-width="2"/>${T(x+86,148,n,'fs=11 font-weight="800" fill="'+c+'"')}`;
+  L.forEach((t,j)=>{s+=`<circle cx="${x+16}" cy="${164+j*18}" r="7" fill="#FFB400" stroke="#a06000"/>${T(x+16,168+j*18,'$','fs=9 fill="#a06000" font-weight="800"')}<text x="${x+28}" y="${168+j*18}" font-size="10" fill="#1F2A30" font-weight="700">${esc(t)}</text>`});s+='</g>'});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2135,26 +2163,26 @@ addLevels(5,[
 {id:'5-3',t:'第三關：OEE 與瓶頸站',en:'OEE, Reliability & Bottleneck',topics:'OEE 三率、MTBF／MTTR、可用度、瓶頸站、約束理論',
  order:'老闆想再買機台提高產出。先別急！今天你要用 OEE 看設備有沒有在賺錢，再找出真正卡住產線的瓶頸站——錢要花在刀口上。',
  tip:'NTP 檔案三 p.22：投資設備前，先確認買的是不是瓶頸站。',
- rules:[['算式卡片要放到正確的那一個「率」',1],['點出最該先改善的那一項',1],['拖動舞台縮短修復時間',0]],
+ rules:[['把說明卡插到控制室對的儀表下面',1],['點儀表、點產線上的站，找出最該改善的地方',1],['左右拖動舞台移動扳手，縮短修復時間',0]],
  learn:[['OEE ＝ 三率相乘','稼動率 × 性能稼動率 × 良品率；最低的那一率決定天花板，先攻它。世界級水準約 85%。'],['MTBF、MTTR','MTBF 愈長愈好、MTTR 愈短愈好；可用度 ＝ MTBF ÷（MTBF ＋ MTTR）。'],['瓶頸決定產出','全線產出＝瓶頸站產能；改善非瓶頸站，只會讓料堆得更快。']],
- lib:['oee','mtbf','bottleneck'],h:200,
- init:()=>({mttr:4}),draw:oeeDraw,
+ lib:['oee','mtbf','bottleneck'],h:230,
+ init:()=>({mttr:4,og:{a:[],p:[],q:[]},iv:{y:[],n:[]}}),draw:ctrlDraw,
  steps:[
- {n:'OEE 三率',draw:()=>'',ins:'把描述分到 OEE 的三個「率」',
-  a:{t:'drag',mode:'bins',bins:[{id:'a',name:'稼動率'},{id:'p',name:'性能稼動率'},{id:'q',name:'良品率'}],
+ {n:'OEE 三率',pre:st=>{st.og={a:[],p:[],q:[]}},draw:ctrlDraw,ins:'控制室的三個儀表就是 OEE 三率。把說明卡插到對的儀表下面',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.og[c.bin].push(c.txt)},bins:[{id:'a',name:'稼動率'},{id:'p',name:'性能稼動率'},{id:'q',name:'良品率'}],
    cards:[{txt:'實際運轉時間 ÷ 計畫生產時間',bin:'a',why:'「有沒有在動」是稼動率。'},{txt:'吃到故障、換線、待料的虧',bin:'a',why:'停機類的損失降低稼動率。'},{txt:'實際產出速度 ÷ 理論速度',bin:'p',why:'「跑得有沒有全速」是性能稼動率。'},{txt:'吃到短停、減速、空跑的虧',bin:'p',why:'速度類的損失降低性能稼動率。'},{txt:'良品 ÷ 總產出',bin:'q',why:'「做出來能不能用」是良品率。'},{txt:'吃到製程不良、重工的虧',bin:'q',why:'品質類的損失降低良品率。'}],doneTxt:'OEE 三率拆清楚了。'},
   ex:'NTP 檔案二 p.32：<b>OEE ＝ 稼動率 × 性能稼動率 × 良品率</b>。稼動率看「有沒有在動」（吃停機、故障、換線的虧）；性能稼動率看「跑得有沒有全速」（吃短停、減速的虧）；良品率看「做出來能不能用」。單看「稼動率 90%」會以為設備很好，其實性能可能吃掉了一大塊。'},
- {n:'先攻哪一率',ins:'這台機台 OEE 只有約 68%。點出最該先改善的那一率',
+ {n:'先攻哪一率',draw:ctrlSpotDraw,ins:'這台機台 OEE 只有約 68%。點控制室裡最該先修的那個儀表',
   a:{t:'spot',bad:{p:'性能稼動率 80% 是三率中最低的，連乘下它決定天花板：先查短停與減速原因。'},ok:{a:'稼動率 88% 不是最低的那一項。',q:'良品率 97% 已經很高，不是瓶頸。'},doneTxt:'找到了：先攻性能稼動率。'},
   ex:'NTP 檔案三 p.36：OEE ＝ 0.88 × 0.80 × 0.97 ≈ <b>68.3%</b>；世界級水準約 85%。三率中 80% 那項最低——<b>先改善性能稼動率</b>，因為連乘效應下，最低的那項決定天花板。NTP 檔案五 p.21：低於 60% 代表三格全有問題，要回到指標樹從頭盤點。'},
- {n:'修得更快',draw:availDraw,ins:'拖動舞台縮短平均修復時間 MTTR，讓可用度剛好達到 99.75%，再按確定',sub:'MTBF 固定 400 小時。',
+ {n:'修得更快',draw:repairDraw,ins:'左右拖動舞台移動扳手，縮短平均修復時間 MTTR，讓可用度剛好達到 99.75%，再按確定',sub:'MTBF 固定 400 小時。',
   a:{t:'align',key:'mttr',mn:0,mx:4,start:4,target:1,tol:[.04,.12],btn:'確定 MTTR',fmt:v=>'MTTR '+v.toFixed(2)+' h',res:(st,v)=>`MTTR ${v.toFixed(2)} 小時 → 可用度 ${(400/(400+v)*100).toFixed(2)}%。`},
   ex:'NTP 檔案二 p.33：<b>MTBF</b>（平均故障間隔）愈長愈好、<b>MTTR</b>（平均修復時間）愈短愈好，<b>可用度 ＝ MTBF ÷（MTBF ＋ MTTR）</b>。MTBF 400、MTTR 2 小時 → 99.5%；MTTR 降到 1 小時 → 99.75%。維修速度對稼動的貢獻，常常比拚故障率還快。NTP 檔案五 p.23：MTBF 持續拉長，代表從「修理設備」走向「管理設備」。'},
- {n:'找出瓶頸',draw:bnDraw,ins:'四站串成一條產線。點出決定全線產出的「瓶頸站」',
+ {n:'找出瓶頸',draw:lineTopDraw,ins:'從上往下看產線：晶圓在哪一站前面大排長龍？點出決定全線產出的「瓶頸站」',
   a:{t:'spot',bad:{d:'沉積每小時只有 60 片，是產能最小的站：全線最多也只能每小時產出 60 片。'},ok:{l:'微影 90 片，比沉積快，不是瓶頸。',e:'蝕刻 120 片是最快的，絕對不是瓶頸。',i:'植入 95 片，不是瓶頸。'},doneTxt:'瓶頸站是沉積。'},
   ex:'NTP 檔案二 p.39、檔案三 p.22：<b>瓶頸站</b>是產能最小的站，<b>全線產出＝瓶頸站產能</b>。辨認方法：長期高 WIP 堆積、排隊最長、Cycle Time 貢獻最高的站。瓶頸站的管理原則：不讓它等料、不讓它等人、不讓它帶病運轉；保養排在離峰；而且瓶頸會移動，要每月重算（NTP 檔案五 p.22）。'},
- {n:'錢花在哪裡',draw:()=>'',ins:'四站產能 90／120／60／95。這些投資會讓全線產出增加嗎？',
-  a:{t:'drag',mode:'bins',bins:[{id:'y',name:'全線產出增加'},{id:'n',name:'全線產出不變'}],
+ {n:'錢花在哪裡',pre:st=>{st.iv={y:[],n:[]}},draw:investDraw,ins:'手上有四筆投資案。把每一筆錢幣丟到「產出增加」或「產出不變」',sub:'四站產能 90／120／60／95。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.iv[c.bin].push(c.txt)},bins:[{id:'y',name:'全線產出增加'},{id:'n',name:'全線產出不變'}],
    cards:[{txt:'沉積從 60 拉到 70',bin:'y',why:'沉積是瓶頸，拉高 10，全線每小時多產出 10。'},{txt:'蝕刻從 120 拉到 130',bin:'n',why:'蝕刻不是瓶頸，再快也只是讓料堆在沉積站前面。'},{txt:'植入從 95 拉到 105',bin:'n',why:'NTP 檔案三 p.25 的練習：植入不是瓶頸，投資它產出不變，不該投資。'},{txt:'微影從 90 拉到 100',bin:'n',why:'微影不是瓶頸，產出仍被沉積的 60 卡住。'}],doneTxt:'只有投資瓶頸站有用。'},
   ex:'<b>約束理論（TOC）</b>白話版（NTP 檔案二 p.39）：把沉積從 60 拉到 70，全線每小時就多產出 10；把蝕刻從 120 拉到 130，對總產出零貢獻——因為瓶頸沒動。NTP 檔案三 p.23 補充：如果換線時間佔瓶頸站可用時間超過 5%，用 SMED 縮短換線，通常比買新機划算。'}
  ]},
@@ -2745,7 +2773,7 @@ const EXPK={
  '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
  '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','S']],
  '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','S'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
- '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
+ '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','S'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
  '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','D'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
  '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','S'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','S'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','S'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','S']],
 };
