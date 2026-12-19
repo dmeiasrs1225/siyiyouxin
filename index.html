@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>矽憶猶新</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="矽憶猶新">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1236,8 +1238,8 @@ function adiDraw(st){const w=(st.cdw||45)*2,L=st.cur??140;return `<rect width="3
  <line x1="${ADI_X0}" y1="40" x2="${ADI_X0}" y2="150" stroke="#00E0E0" stroke-width="2"/>${T(ADI_X0,174,'左游標','fs=10 fill="#00E0E0"')}
  <line x1="${L}" y1="40" x2="${L}" y2="150" stroke="#FFB400" stroke-width="2.5"/>${T(L,190,'右游標','fs=10 fill="#FFB400"')}
  <rect x="236" y="44" width="116" height="26" rx="5" fill="#1F2A30"/>${T(294,62,'CD = '+((L-ADI_X0)*.5).toFixed(1)+' nm','fs=12 fill="#FFB400" font-weight="800"')}`}
-const ADI={t:'align',key:'cur',mn:0,mx:360,start:140,target:221,tol:[1.2,3],btn:'確定量測',fmt:v=>'CD '+((v-ADI_X0)*.5).toFixed(1)+' nm',
- res:(st,v)=>{const m=(v-ADI_X0)*.5,w=st.cdw||45,acc=Math.abs(v-ADI.target)<=3,cdOk=Math.abs(w-45)<=3,ovOk=Math.abs(st.m||0)<=4;
+const ADI={t:'align',key:'cur',mn:131,mx:331,start:140,target:221,tol:[2.5,6],btn:'確定量測',fmt:v=>'CD '+((v-ADI_X0)*.5).toFixed(1)+' nm',
+ res:(st,v)=>{const m=(v-ADI_X0)*.5,w=st.cdw||45,acc=Math.abs(v-ADI.target)<=6,cdOk=Math.abs(w-45)<=3,ovOk=Math.abs(st.m||0)<=4;
   const why=[];if(!cdOk)why.push(`線寬 ${w.toFixed(1)} nm 超出 45 ± 3 nm`);if(!ovOk)why.push('疊對偏移超出規格');
   return `量到 ${m.toFixed(1)} nm（實際 ${w.toFixed(1)} nm）。${acc?'游標對得準。':'游標沒對準邊緣，量測值偏掉了。'}<br><b>判定：${cdOk&&ovOk?'CD 與疊對都在規格內，放行，送去蝕刻。':why.join('、')+'，洗掉光阻重工。現在還來得及，進了蝕刻就回不去了。'}</b>`}};
 
@@ -1507,9 +1509,9 @@ const ISO=[['Class 1','ISO 3'],['Class 10','ISO 4'],['Class 100','ISO 5'],['Clas
 function aoiDraw(){return `<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'AOI 自動光學檢查：晶圓表面影像','fs=11 fill="#5B6770"')}
  <circle cx="180" cy="122" r="96" fill="#cfd8de" stroke="#5B6770" stroke-width="2"/><path d="M174 218l6-8 6 8z" fill="#F7F8F5"/>
  ${[0,1,2,3,4,5,6].map(r=>[0,1,2,3,4,5,6].map(c=>{const x=104+c*22,y=46+r*22;return Math.hypot(x+10-180,y+10-122)<84?`<rect x="${x}" y="${y}" width="20" height="20" fill="#e7edf1" stroke="#b9c3ca"/>`:''}).join('')).join('')}
- <g data-h="pt"><rect x="200" y="60" width="30" height="30" fill="transparent"/><circle cx="214" cy="75" r="5" fill="#1F2A30"/></g>
- <g data-h="scr"><rect x="98" y="118" width="80" height="44" fill="transparent"/><path d="M104 152L170 126" stroke="#1F2A30" stroke-width="2.5"/></g>
- <g data-h="res"><rect x="196" y="150" width="30" height="30" fill="transparent"/><rect x="200" y="156" width="20" height="20" fill="#E08A00" opacity=".75"/></g>
+ <g data-h="pt"><rect x="192" y="52" width="46" height="46" fill="transparent"/><circle cx="214" cy="75" r="5" fill="#1F2A30"/></g>
+ <g data-h="scr"><rect x="94" y="112" width="88" height="54" fill="transparent"/><path d="M104 152L170 126" stroke="#1F2A30" stroke-width="2.5"/></g>
+ <g data-h="res"><rect x="190" y="146" width="42" height="40" fill="transparent"/><rect x="200" y="156" width="20" height="20" fill="#E08A00" opacity=".75"/></g>
  <g data-h="notch"><rect x="160" y="200" width="40" height="22" fill="transparent"/></g>
  <g data-h="laser"><rect x="138" y="186" width="44" height="14" fill="transparent"/><text x="160" y="196" font-size="8" text-anchor="middle" fill="#5B6770" font-family="monospace">A1B2C3</text></g>`}
 function semCD(st){const L=st.cur??120;return `<rect width="360" height="190" fill="#2b2f33"/>${T(180,16,'CD-SEM 俯視影像：量測線寬','fs=11 fill="#cfd6da"')}
@@ -1541,13 +1543,13 @@ addLevels(3,[
  lib:['cdsem','aoi','clean','grr'],h:230,
  init:()=>({cur:150}),draw:aoiDraw,
  steps:[
- {n:'量什麼、用什麼',draw:()=>'',ins:'把量測項目分到對應的量測設備',
+ {n:'量什麼、用什麼',draw:()=>'',ins:'把量測項目分到對應的量測設備',sub:'提示：線寬看「SEM」、膜厚看「橢偏」、偏移看「疊對」、表面看「AOI」、電性看「參數」。',
   a:{t:'drag',mode:'bins',bins:[{id:'sem',name:'CD-SEM'},{id:'ell',name:'橢偏儀／反射式膜厚計'},{id:'ovl',name:'疊對量測機'},{id:'aoi',name:'AOI 缺陷檢測機'},{id:'ele',name:'參數分析儀'}],
    cards:[{txt:'線寬、孔徑是否符合設計',bin:'sem',why:'線寬（CD）用掃描式電子顯微鏡量。'},{txt:'沉積或 CMP 後的薄膜厚度',bin:'ell',why:'膜厚用橢偏儀或反射式膜厚計量。'},{txt:'這一層對上一層的偏移量',bin:'ovl',why:'疊對偏移用 Overlay 量測機。'},{txt:'晶圓表面的 Particle 與圖形缺陷',bin:'aoi',why:'表面缺陷用 AOI（自動光學檢查）掃描。'},{txt:'元件的 Vt、漏電',bin:'ele',why:'電性參數用參數分析儀量。'}],doneTxt:'量測設備都對上了。'},
   ex:'NTP 檔案三 p.18 的量測表：<b>CD 量測</b>（CD-SEM，微影後、蝕刻後）、<b>膜厚</b>（橢偏儀、反射儀，沉積後、CMP 後）、<b>對準量測</b>（Overlay 量測機，微影後）、<b>缺陷掃描</b>（AOI，各站抽檢）、<b>電性測試</b>（參數分析儀，植入後、製程終點）。每一站都設定抽樣頻率與規格界線，量測值進 SPC 管制圖。'},
  {n:'量線寬',draw:semCD,ins:'在影像上拖動黃色的右游標，對準線條的右邊緣，再按確定',sub:'左游標已經對好了。也可以用 ◀ ▶ 微調。',
-  a:{t:'align',key:'cur',mn:0,mx:360,start:150,target:208.5,tol:[1.2,3],btn:'確定量測',fmt:v=>'CD '+((v-131)*.5).toFixed(1)+' nm',
-   res:(st,v)=>`量到 ${((v-131)*.5).toFixed(1)} nm（實際約 38.8 nm）。${Math.abs(v-208.5)>3?'游標沒對準邊緣，量測值偏掉了。':'對得很準。'}`},
+  a:{t:'align',key:'cur',mn:140,mx:280,start:160,target:208.5,tol:[2.5,6],btn:'確定量測',fmt:v=>'CD '+((v-131)*.5).toFixed(1)+' nm',
+   res:(st,v)=>`量到 ${((v-131)*.5).toFixed(1)} nm（實際約 38.8 nm）。${Math.abs(v-208.5)>6?'游標沒對準邊緣，量測值偏掉了。':'對得很準。'}`},
   ex:'CD-SEM 用電子束掃描晶圓，線條邊緣會特別亮（邊緣效應），量測軟體會在兩個邊緣之間量出寬度。真實產線多半是自動量測，但工程師要看得懂影像：邊緣模糊、量測點落在雜訊上，數字就會失真。「CD 偏大 3 奈米」「CD 均勻度超標」是 NTP 檔案二 p.17 列出的現場說法。<span class="tag t-game">遊戲簡化</span> 影像與數值是遊戲設定。'},
  {n:'AOI 抓缺陷',ins:'點出 AOI 影像裡的缺陷',sub:'晶圓本來就有的特徵不是缺陷。',
   a:{t:'spot',bad:{pt:'微粒（Particle）：落在晶圓上的灰塵或碎屑。',scr:'刮傷（Scratch）：一條細長的痕跡，常來自搬運或 CMP。',res:'圖形異常：這顆晶粒顏色不一樣，可能是殘膠或圖形缺陷。'},ok:{notch:'這是晶圓的缺口（Notch），用來標示晶圓方向，是正常的。',laser:'這是雷射刻的晶圓編號，用來追溯，是正常的。'},doneTxt:'缺陷都抓到了。'},
@@ -2946,6 +2948,7 @@ function about(){
 /* ---------- 測試掛鉤 ---------- */
 if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,chapter,exams,examRun,ach,about,howTo,demoStart};
 if(/(^|[?&])demo/.test(location.search.slice(1)))demoStart();else home();
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!TEST)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 }
 </script>
