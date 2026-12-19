@@ -1,5 +1,5 @@
 /* 矽憶猶新 離線快取：有網路時一律向伺服器確認最新版（不用瀏覽器舊快取），沒網路時用快取 */
-const CACHE = 'siyi-v23';
+const CACHE = 'siyi-v24';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

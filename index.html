@@ -608,10 +608,10 @@ function runStep(i){
   $('#prog').innerHTML=G.L.steps.map((x,k)=>`<span class="${k<i?'done':k===i?'now':''}">${k+1}. ${esc(x.n)}</span>`).join('');
   $('#ins').innerHTML=s.ins;$('#insub').innerHTML=s.sub||'';baShow(i);
   $('#ctl').innerHTML='';$('#exp').innerHTML='';
-  say(s.say||({drag:'👉 把卡片拖到正確的位置。',align:'👉 拖動或微調，把它對準。',hold:'👉 按住按鈕，到剛好的時候放開。',timing:'👉 看準時機，在綠色區按下去！',spot:'👉 點出畫面裡有問題的地方。',watch:'👉 盯著畫面，看到異常就出手。',keep:'👉 保持在安全範圍內。',toggle:'👉 點一下切換，找出正確組合。',scrub:'👉 拖動滑桿，看看會怎麼變化。',seq:'👉 照正確順序一個一個點。'}[s.a.t]||'👉 照上面的指示動手試試看！'));
+  say(s.say||({drag:'👉 把卡片拖到正確的位置。',align:'👉 拖動或微調，把它對準。',hold:'👉 按住按鈕，到剛好的時候放開。',timing:'👉 看準時機，在綠色區按下去！',lsrc:'👉 看訂單要的線寬，點一個光源試試。',spot:'👉 點出畫面裡有問題的地方。',watch:'👉 盯著畫面，看到異常就出手。',keep:'👉 保持在安全範圍內。',toggle:'👉 點一下切換，找出正確組合。',scrub:'👉 拖動滑桿，看看會怎麼變化。',seq:'👉 照正確順序一個一個點。'}[s.a.t]||'👉 照上面的指示動手試試看！'));
   redraw();
   OPS[s.a.t](s.a,s);
-  if(G.L.amb){FX.t0=FX.last=performance.now();const id=++FX.run,g0=G;let lt=0;const f=now=>{if(FX.run!==id||G!==g0||G.i!==i)return;if(now-lt>=33){lt=now;redraw()}requestAnimationFrame(f)};requestAnimationFrame(f)}
+  if(G.L.amb){FX.t0=FX.last=performance.now();const id=++FX.run,g0=G;let lt=0;const f=now=>{if(FX.run!==id||G!==g0||G.i!==i)return;if(now-lt>=33){lt=now;if(!cur().still)redraw()}requestAnimationFrame(f)};requestAnimationFrame(f)}
   if(TEST){window.__si.stepStart=Date.now()}
 }
 
@@ -845,6 +845,33 @@ OPS.toggle=(a,s)=>{
   sv.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-tg]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(t.dataset.tg)}},{signal:G.ac.signal});
 };
 
+
+
+/* 2-2 第 9 步：接訂單選光源（波長越短畫得越細，但機台越貴） */
+const LSN=[['g 線','436'],['i 線','365'],['KrF','248'],['ArF','193'],['EUV','13.5']],LSR=[500,350,130,45,13],LSC=['$','$$','$$$','$$$$','$$$$$'],LSO=[130,13,350,65,500],LSCOL=['#5b6cff','#7a4dff','#9b6cff','#b48cff','#d9ccff'];
+function lsDraw(st){const oi=Math.min(st.oi||0,LSO.length-1),od=LSO[oi],k=st.pick,fin=(st.oi||0)>=LSO.length;
+ let s=`<rect width="360" height="200" fill="#141a2e"/>`;
+ s+=`<rect x="10" y="4" width="340" height="26" rx="8" fill="#22304a"/>`+T(22,22,fin?'🎉 五張訂單全部完成':`📋 訂單 ${oi+1}/5：畫出 ${od} nm 的線`,'fs=13 font-weight="900" fill="#FFC53D" text-anchor="start"')+T(340,22,'✔ '+(st.oi||0)+' / 5','fs=11 fill="#c9d2e8" text-anchor="end"');
+ const res=k==null?null:LSR[k],bad=res!=null&&res>od,cheap=res!=null&&!bad&&LSR.some((r,j)=>j<k&&r<=od);
+ const bl=res==null?0:bad?Math.min(9,2.5*res/od):0;
+ s+=`<defs><filter id="lsb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${bl.toFixed(1)}"/></filter></defs><rect x="40" y="36" width="280" height="78" rx="8" fill="#2b3a55"/>`;
+ if(k!=null)s+=`<path d="M${40+k*70} 190 L120 114 L240 114 Z" fill="${LSCOL[k]}" opacity=".22"/>`;
+ let ln='';for(let i=0;i<7;i++){const x=62+i*36;ln+=k==null?`<rect x="${x}" y="42" width="16" height="64" fill="none" stroke="#c9d2e8" stroke-dasharray="4 3"/>`:`<rect x="${x}" y="42" width="16" height="64" fill="#E48FB8"/>`}
+ s+=k==null?ln+T(180,78,'目標圖形（還沒曝光）','fs=11 fill="#c9d2e8"'):`<g filter="url(#lsb)">${ln}</g>`;
+ if(k!=null)s+=`<rect x="80" y="92" width="200" height="20" rx="10" fill="#141a2e" opacity=".85"/>`+T(180,106,bad?`✗ ${LSN[k][0]} 最細約 ${res} nm，糊成一片`:cheap?'✓ 畫得出來，但機台太貴':'✓ 剛好！又清楚又省錢','fs=11 font-weight="900" fill="'+(bad?'#ff8a8a':cheap?'#FFC53D':'#3CD68A')+'"');
+ LSN.forEach(([a,b],j)=>{const x=40+j*70,on=j===k;s+=`<g data-ls="${j}" tabindex="0" role="button" aria-label="${a} ${b} nm" style="cursor:pointer"><rect x="${x-31}" y="122" width="62" height="72" rx="10" fill="${on?LSCOL[j]:'#fff'}" stroke="${LSCOL[j]}" stroke-width="2.5"/>${T(x,142,a,'fs=12 font-weight="900" fill="'+(on?'#141a2e':'#1F2A30')+'"')}${T(x,159,b+' nm','fs=10 fill="'+(on?'#141a2e':'#5B6770')+'"')}${T(x,183,LSC[j],'fs=11 font-weight="900" fill="'+(on?'#0b3d22':'#1F9D55')+'"')}</g>`});
+ return s}
+OPS.lsrc=(a,s)=>{const st=G.st,sv=$('#sv');st.oi=0;st.pick=null;
+ $('#ctl').innerHTML=`<div class="muted" style="text-align:center">點舞台下方的光源。<b>$ 越多＝機台越貴</b>，選「畫得出來」又「最便宜」的。</div>`;redraw();
+ let lock=0;const pick=j=>{if(lock||G.done)return;j=+j;const od=LSO[st.oi],r=LSR[j];st.pick=j;snd('tap');redraw();
+  if(r>od){oops(`${LSN[j][0]}（${LSN[j][1]} nm）最細只能畫到約 ${r} nm，${od} nm 的線會糊成一片。換波長更短的光源。`);return}
+  const c=LSR.findIndex(x=>x<=od);if(c<j){oops(`${LSN[j][0]} 畫得出來，但太貴了！波長更長、更便宜的 ${LSN[c][0]} 就做得到。`);return}
+  say(`✅ 訂單 ${od} nm 交給 ${LSN[j][0]}：做得到、又最省錢。`,'ok');snd('drop');lock=1;
+  setTimeout(()=>{if(!G||G.done&&st.oi>=LSO.length)return;st.oi++;st.pick=null;lock=0;redraw();
+   if(st.oi>=LSO.length)finish(gradeByMiss(G.miss),'五張訂單都交貨了：粗線用便宜的 i 線、g 線，細線才動用 ArF、EUV。'+(G.miss?`（這一步失誤 ${G.miss} 次）`:'（零失誤）'))},900)};
+ sv.addEventListener('click',e=>{const t=e.target.closest('[data-ls]');if(t)pick(t.dataset.ls)},{signal:G.ac.signal});
+ sv.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-ls]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(t.dataset.ls)}},{signal:G.ac.signal});
+};
 
 /* ---------- 上崗證：每過一關發一張 ---------- */
 const STN={'1-1':'導電實驗室','1-2':'摻雜實驗室','1-3':'二極體實驗室','1-4':'電晶體實驗室','1-5':'邏輯電路實驗室','1-6':'DRAM 實驗室',
@@ -1517,10 +1544,9 @@ addLevels(2,[
  {n:'檢查',pre:st=>{st.vd=0;st.cdw=cdF(st.dose||60);st.cur=140;ADI.target=ADI_X0+st.cdw*2},draw:st=>adiDraw(st)+fxScan(st),ins:'用 CD-SEM 量你剛做出的線寬：拖動黃色右游標，對準開口的右邊緣，再按「確定量測」',sub:'規格 45 ± 3 nm。量完會依 CD 與疊對判定放行或重工。也可以用 ◀ ▶ 微調。',
   a:ADI,
   ex:'NTP 檔案三 p.12：硬烤後要<b>檢查</b>，用電子顯微鏡（<b>CD-SEM</b>）量 CD，確認沒有跑掉；檔案三 p.18 的量測表也列出微影後要量 CD 與疊對。這一站叫<b>顯影後檢查（ADI）</b>，是微影的最後一道關卡：在規格內就放行到蝕刻；超出規格就把光阻洗掉<b>重工（Rework）</b>。NTP 檔案二 p.7：重工只能在光阻還沒進入蝕刻前做，一旦蝕刻下去就回不去了。所以這一步量得準不準，直接決定要不要多花一次微影的成本。<span class="tag t-game">遊戲簡化</span> 量到的是你在第 5 步曝光做出的線寬；規格 45 ± 3 nm 是遊戲設定。'},
- {n:'光源波長',pre:st=>{st.wl=0;FX.wlFrom=WLW[0]+8},draw:wlDraw,ins:'把曝光機的光源依波長「由長到短」排好',sub:'波長越短，能畫的線越細。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'波長最長的放第一個',
-   on:(st,c)=>{FX.wlFrom=st.wl?WLW[st.wl-1]:WLW[0]+8;st.wl=c.i+1;FX.wlT=performance.now()},orderHint:'比比看 nm 數字：波長越長的光源越早期，數字最大的先放。',cards:[{txt:'g 線 436 nm',i:0},{txt:'i 線 365 nm',i:1},{txt:'KrF 248 nm',i:2},{txt:'ArF 193 nm',i:3},{txt:'EUV 13.5 nm',i:4}],doneTxt:'從 436 nm 一路縮到 13.5 nm。'},
-  ex:'NTP 檔案三 p.12：「製程節點的推進，本質就是微影解析度的推進。」光源從 g 線（436 nm）、i 線（365 nm）、KrF（248 nm）、ArF（193 nm，含浸潤式）一路到 <b>EUV（13.5 nm）</b>。如果只有 ArF 機台又要畫更細的線，有兩條路：<b>浸潤式曝光</b>（鏡頭和晶圓之間填水，等效波長變短）、<b>多重曝光</b>（同一層拆成兩次以上微影，但工序變多、產能下降）。EUV 一次曝光就能完成，但機台極貴。'}
+ {n:'光源波長',still:1,pre:st=>{st.oi=0;st.pick=null},draw:lsDraw,ins:'接訂單：替每張訂單挑對的曝光機光源',sub:'波長越短畫得越細，但機台也越貴。',
+  a:{t:'lsrc'},
+  ex:'<b>實際產線</b>：一顆晶片有幾十層，不是每層都用最貴的機台。線很細的關鍵層才用 ArF 浸潤式或 EUV，比較粗的層用 KrF、i 線，「夠用就好」才省成本。（各光源能畫的最細線寬是<span class="tag t-game">遊戲簡化</span>的大約值。）<br>NTP 檔案三 p.12：「製程節點的推進，本質就是微影解析度的推進。」光源從 g 線（436 nm）、i 線（365 nm）、KrF（248 nm）、ArF（193 nm，含浸潤式）一路到 <b>EUV（13.5 nm）</b>。如果只有 ArF 機台又要畫更細的線，有兩條路：<b>浸潤式曝光</b>（鏡頭和晶圓之間填水，等效波長變短）、<b>多重曝光</b>（同一層拆成兩次以上微影，但工序變多、產能下降）。EUV 一次曝光就能完成，但機台極貴。'}
  ]},
 
 {id:'2-3',t:'第三關：蝕刻',en:'Etching',topics:'乾式與濕式蝕刻、等向性與非等向性、終點偵測、殘留與過蝕、去光阻',
