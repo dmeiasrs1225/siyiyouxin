@@ -143,7 +143,7 @@ h2{font-size:24px;margin:24px 0 10px}
 .exp .why summary{cursor:pointer;color:#1d4f8f;min-height:32px}
 .exp .key{font-size:18px;font-weight:800;line-height:1.5;margin:10px 0 6px;padding:10px 12px;background:#FFF7E0;border-left:5px solid var(--amb);border-radius:8px}
 .exp .xfig{background:#F4F5F2;border-radius:12px;padding:8px;margin:6px 0}.exp .xfig svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}
-.grade{position:fixed;left:50%;top:40%;z-index:80;transform:translate(-50%,-50%);font-size:clamp(34px,7vw,60px);font-weight:900;pointer-events:none;animation:gpop .9s forwards;text-shadow:0 3px 0 #fff,0 0 18px #fff}
+.grade{position:fixed;left:50%;top:14%;z-index:80;transform:translate(-50%,-50%);font-size:clamp(24px,5vw,40px);background:rgba(255,255,255,.95);border-radius:40px;padding:4px 22px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-weight:900;pointer-events:none;animation:gpop .9s forwards;text-shadow:0 3px 0 #fff,0 0 18px #fff}
 @keyframes gpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%)}}
 @keyframes pop{from{transform:scale(.97);opacity:.4}}
 .shake{animation:shk .35s}
@@ -347,6 +347,27 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .cl .cls button{border:2px solid var(--c);background:#fff;border-radius:10px;padding:5px 9px;font:inherit;font-size:13px;font-weight:700;color:#1F2A30;cursor:pointer;text-align:left}
 .cl .cls button small{display:block;font-size:11px}.cl .cls button.now{background:var(--c);color:#fff}
 .cl .cls .stars .o{opacity:.35}
+
+/* 示範模式 */
+.dmi{max-width:460px;margin:0 auto;min-height:calc(100vh - 120px);background:radial-gradient(circle at 50% 30%,#1d2a6b,#0b1033 75%);color:#fff;border-radius:18px;padding:30px 22px}
+.dmi .lab2{font-size:13px;color:#9fb3ff;letter-spacing:2px}.dmi h1{font-size:34px;line-height:1.3;margin:20px 0 8px;color:#fff}
+.dmi .s1{color:#cfd6da}.dmi ol{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px 12px 36px;line-height:2.1;margin:18px 0 10px}.dmi .s2{font-size:13px;color:#aab;margin-bottom:14px}
+.dmi .btn{display:block;width:100%}
+.dmt{display:flex;align-items:center;gap:10px;margin:8px 0}
+.dmt .rg{width:58px;height:58px;flex:none;border-radius:50%;background:conic-gradient(#FFB400 0 var(--p),#e7e9e3 0);display:grid;place-items:center}
+.dmt .rg b{width:44px;height:44px;border-radius:50%;background:#F7F8F5;display:grid;place-items:center;font-size:15px}
+.dmt .dmr{flex:1;min-width:0}.dmc{display:flex;gap:3px}.dmc span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:5px 0;border-radius:8px;background:#e7e9e3;white-space:nowrap}
+.dmc span.d{background:#1F9D55;color:#fff}.dmc span.n{background:#FFB400}
+.dmt .muted{font-size:12px;margin-top:4px}
+.dmk{text-align:center;margin:6px 0 10px}.dmk span{display:inline-block;background:#2F7FD1;color:#fff;font-size:24px;font-weight:900;border-radius:14px;padding:6px 20px}
+.dmk div{color:#5B6770;font-size:14px;margin-top:6px}
+.dme .vd{font-size:26px;font-weight:900;margin:6px 0}.dme .vd.ok{color:#1F9D55}.dme .vd.ng{color:#D64545}
+
+.dfig{display:flex;gap:6px;flex-wrap:wrap;text-align:left}.dfig .dcol{flex:1 1 120px;background:#fff;border:1px solid #d5dad2;border-radius:10px;overflow:hidden}
+.dfig .dcol b{display:block;background:#1F2A30;color:#fff;font-size:13px;padding:5px 8px}.dfig .dcol.ng b{background:#D64545}
+.dfig .dcol span{display:block;font-size:13px;padding:5px 8px;border-top:1px solid #eef0ea}
+.dflow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;text-align:left}.dflow i{font-style:normal;color:#9aa39b;font-weight:900}
+.dflow span{background:#fff;border:1px solid #d5dad2;border-radius:10px;padding:5px 9px;font-size:13px}.dflow em{font-style:normal;font-weight:900;color:#a06000;margin-right:4px}.dflow small{display:block;color:#5B6770;font-size:11px}
 </style>
 </head>
 <body>
@@ -469,20 +490,20 @@ function navBtns(id,noNext){const P=PLAY(),i=P.indexOf(id),pv=P[i-1],nx=P[i+1];
 function bindNav(){$$('[data-nav]').forEach(b=>b.onclick=()=>levelIntro(b.dataset.nav))}
 const SCORE_TABLE=[[90,'★★★','A','觀念和手感都到位，可以獨立作業'],[70,'★★','B','觀念懂了，部分步驟再練一下'],[60,'★★','C','大方向對，建議看完解說再玩一次'],[0,'★','C','建議重看解說卡與知識晶圓廠']];
 function scoreMeaning(sc){return SCORE_TABLE.find(r=>sc>=r[0])}
-function startLevel(id,daily){
+function startLevel(id,daily,demo){
   const L=LV[id];
-  G={L,id,st:L.init(),i:0,grades:[],res:[],daily:!!daily,fd:0,yd:0,tok:0,ac:null,wrong:[],stepMiss:{}};
+  G={L,id,st:L.init(),i:0,grades:[],res:[],daily:!!daily,demo:!!demo,fd:0,yd:0,tok:0,ac:null,wrong:[],stepMiss:{}};
   page(`<div class="lv">
-   <div class="row"><button class="btn alt" id="bk">← 離開</button><b>${esc(L.t)}</b></div>
-   <div class="prog" id="prog"></div>
+   <div class="row"><button class="btn alt" id="bk">← 離開</button><b>${demo?'🎤 示範模式｜':''}${esc(L.t)}</b></div>
+   ${demo?'<div id="dmh"></div>':''}<div class="prog" id="prog"${demo?' style="display:none"':''}></div>
    <div class="ins" id="ins"></div><div class="insub" id="insub"></div>
    <div class="stage" id="stg"><svg id="sv" viewBox="0 0 360 ${L.h||200}" xmlns="http://www.w3.org/2000/svg"></svg></div>
    <div class="ctl" id="ctl"></div>
    <div class="bot">${BOT}<div class="bubble" id="msg"></div></div>
    <div id="exp"></div></div>`);
-  $('#bk').onclick=()=>{G&&G.ac&&G.ac.abort();G=null;chapter(L.ch)};
+  $('#bk').onclick=()=>{G&&G.ac&&G.ac.abort();G=null;demo?home():chapter(L.ch)};
   if(L.intro)say(L.intro);
-  runStep(0);
+  if(demo){G.t0=performance.now();demoNext(0);const iv=setInterval(()=>{if(!G||!G.demo){clearInterval(iv);return}demoHead()},250)}else runStep(0);
 }
 
 function say(t,cls=''){const m=$('#msg');if(!m)return;m.className='bubble '+cls;m.innerHTML=t}
@@ -491,7 +512,7 @@ function redraw(){if(!G)return;const s=cur(),sv=$('#sv');if(!sv)return;
   const body=(s&&s.draw)?s.draw(G.st):G.L.draw(G.st);
   $('#stg').classList.toggle('hide',body==='');
   sv.innerHTML=body+rings();}
-function rings(){return (G.st._rings||[]).map(r=>`<circle class="hs-done" cx="${r.x}" cy="${r.y}" r="${r.r}"/>`).join('')}
+function rings(){return (G.st._rings||[]).map(r=>r.w?`<rect class="hs-done" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8"/>`:`<circle class="hs-done" cx="${r.x}" cy="${r.y}" r="${r.r}"/>`).join('')}
 
 function runStep(i){
   if(G.ac)G.ac.abort();G.ac=new AbortController();G.tok++;
@@ -519,8 +540,9 @@ function finish(g,txt){
   const name=['','偏差','不錯','完美'][g];
   const el=document.createElement('div');el.className='grade';el.style.color=g===3?'#1F9D55':g===2?'#00A3A3':'#D64545';el.textContent=name;document.body.appendChild(el);setTimeout(()=>el.remove(),950);
   snd(g===3?'ok':g===2?'good':'bad');
-  if(g===3)say('✅ '+(s.okSay||'漂亮！看看解說卡，理解為什麼。'),'ok');
-  else if(g===2)say('👍 不錯！差一點就完美，解說卡裡有原因。','ok');
+  if(G.demo)say(g===3?'✅ 完美！前往下一站…':g===2?'👍 不錯！前往下一站…':'❌ 有偏差，示範繼續，前往下一站…',g>1?'ok':'bad');
+  else if(g===3)say('✅ '+(s.okSay||'漂亮！看看解說卡，理解為什麼。'),'ok');
+  else if(g===2&&!G.demo)say('👍 不錯！差一點就完美，解說卡裡有原因。','ok');
   setTimeout(()=>showExp(g,txt),TEST?60:700);
 }
 
@@ -540,7 +562,7 @@ function hl(html,key){
   return segs.map((t,i)=>i===best?wrap(t,'k'):i===w?wrap(t,'w'):t).join('');
 }
 function showExp(g,txt){
-  if(!G)return;const s=cur(),last=G.i===G.L.steps.length-1;
+  if(!G)return;if(G.demo){const k=G.dk;setTimeout(()=>{if(G&&G.demo&&G.dk===k)demoNext(k+1)},1300);return}const s=cur(),last=G.i===G.L.steps.length-1;
   $('#exp').innerHTML=`<div class="exp" id="expc"><h3><span class="stars">${starStr(g)}</span> ${esc(s.n)}：${['','偏差','不錯','完美'][g]}</h3>
    <div class="muted">${txt||''}</div>
    ${(EXPK[G.id]||[])[G.i]?`<div class="key">💡 ${EXPK[G.id][G.i][0]}</div>`:''}
@@ -672,7 +694,7 @@ OPS.spot=(a,s)=>{
   const st=G.st;const left=new Set(Object.keys(a.bad));
   $('#ctl').innerHTML=`<div class="muted" style="text-align:center" id="sc">還有 ${left.size} 個問題沒找到</div>`;
   $('#sv').addEventListener('click',e=>{const el=e.target.closest('[data-h]');if(!el)return;const id=el.dataset.h;
-    if(left.has(id)){left.delete(id);const b=el.getBBox();st._rings.push({x:b.x+b.width/2,y:b.y+b.height/2,r:Math.max(b.width,b.height)/2+4});st.found=(st.found||[]).concat(id);
+    if(left.has(id)){left.delete(id);const b=el.getBBox();st._rings.push({x:b.x-3,y:b.y-3,w:b.width+6,h:b.height+6});st.found=(st.found||[]).concat(id);
       say('✅ '+a.bad[id],'ok');snd('ok');redraw();$('#sc').textContent=left.size?`還有 ${left.size} 個問題沒找到`:'全部找到了';
       if(!left.size)finish(gradeByMiss(G.miss),(a.doneTxt||'全部找到了。')+(G.miss?`（誤判 ${G.miss} 次）`:'（零誤判）'))}
     else if(a.ok&&a.ok[id])oops('這裡沒問題：'+a.ok[id])},{signal:G.ac.signal});
@@ -750,6 +772,39 @@ function certCard(id,tag){const L=LV[id],C=CH[L.ch-1],n=starsOf(id),no='SY-'+id.
 function certList(cur){const own=certIds(),all=LVORD.filter(k=>!LV[k].dev).length;
  return `<div class="card cl"><b>🗂️ 目前擁有 ${own.length} / ${all} 張上崗證</b>${own.length?`<div class="cls">${own.map(k=>`<button data-cert="${k}" style="--c:${CH[LV[k].ch-1].c}" class="${k===cur?'now':''}">${k} ${esc(STN[k]||'')}<small class="stars">${starStr(starsOf(k))}</small></button>`).join('')}</div>`:'<div class="muted" style="margin-top:6px">完成任一關就能拿到第一張。</div>'}</div>`}
 function bindCert(){$$('[data-cert]').forEach(b=>b.onclick=()=>modal(certCard(b.dataset.cert)))}
+
+/* ===== 示範模式：2-2 一分鐘（網址加 ?demo） ===== */
+const DEMO=[{i:0,kw:'濾掉短波長',key:'光阻怕紫外光、藍光，黃光區把它濾掉'},{i:1,kw:'轉速 → 厚度',key:'轉越快光阻越薄；均勻才能線寬一致'},
+ {auto:2,txt:'軟烤：低溫烘烤，把光阻裡的溶劑趕走'},{i:3,kw:'疊對 Overlay',key:'每一層都要對準上一層，偏了要重工'},{i:4,kw:'劑量 → 線寬',key:'曝光劑量決定線寬 CD，晶片最重要的尺寸'},
+ {auto:5,txt:'顯影：顯影液溶掉曝過光的光阻，圖形浮現'},{auto:6,txt:'硬烤：再把光阻烤硬，才撐得過下一站的蝕刻'},{i:7,kw:'放行 or 重工',key:'量自己做出的線寬；超規還能重工，蝕刻後就回不去'}];
+const DEMO_ST=DEMO.filter(d=>d.auto==null);
+function demoStart(){const L=LV['2-2'];G=null;
+ page(`<div class="dmi"><div class="lab2">🎤 示範模式</div><h1>1 分鐘<br>看懂黃光區微影</h1><p class="s1">把光罩上的電路圖形「印」到晶圓上</p>
+  <ol>${['黃光：為什麼是黃色','塗佈：轉出均勻光阻','對準：疊對不能偏','曝光：劑量決定線寬','檢查：放行還是重工'].map(x=>`<li>${x}</li>`).join('')}</ol>
+  <p class="s2">軟烤、顯影、硬烤會自動播放</p><button class="btn amb" id="dgo">開始示範 →</button><button class="btn alt" id="dfull" style="margin-top:10px">玩完整 9 步版</button></div>`);
+ $('#dgo').onclick=()=>startLevel('2-2',0,1);$('#dfull').onclick=()=>levelIntro('2-2')}
+function demoHead(){const h=$('#dmh');if(!h||!G)return;const d=DEMO[G.dk]||{},si=DEMO_ST.indexOf(d),done=DEMO.slice(0,G.dk).filter(x=>x.auto==null).length;
+ const el=(performance.now()-G.t0)/1000,left=Math.max(0,60-el),pct=Math.min(100,el/60*100),cur=si>=0?si:done;
+ const kw=d.auto!=null?'⏩ 自動播放':d.kw||'',key=d.auto!=null?d.txt:d.key||'';
+ const html=`<div class="dmt"><div class="rg" style="--p:${pct.toFixed(1)}%"><b>${Math.floor(Math.ceil(left)/60)}:${String(Math.ceil(left)%60).padStart(2,'0')}</b></div>
+  <div class="dmr"><div class="dmc">${DEMO_ST.map((x,k)=>`<span class="${k<cur||(k===cur&&d.auto!=null)?'d':k===cur?'n':''}">${k+1} ${['黃光','塗佈','對準','曝光','檢查'][k]}</span>`).join('')}</div>
+  <div class="muted">${left>0?`剩 ${Math.ceil(left)} 秒`:'已超過 1 分鐘'}・第 ${Math.min(cur+1,5)} / 5 站</div></div></div>
+  <div class="dmk"><span>${kw}</span><div>${key}</div></div>`;
+ const kk=G.dk+'|'+Math.ceil(left);if(h.dataset.k!==kk){h.innerHTML=html;h.dataset.k=kk}}
+function demoNext(k){if(!G)return;if(k>=DEMO.length)return demoEnd();G.dk=k;const d=DEMO[k];
+ if(d.auto!=null){demoAuto(d.auto,d.txt,()=>{if(G&&G.demo&&G.dk===k)demoNext(k+1)});demoHead();return}
+ runStep(d.i);demoHead()}
+function demoAuto(i,txt,done){G.tok++;if(G.ac)G.ac.abort();G.ac=new AbortController();G.i=i;const s=cur(),a=s.a,st=G.st;if(s.pre)s.pre(st);st._rings=[];
+ $('#ins').innerHTML='⏩ 自動播放：'+esc(s.n);$('#insub').innerHTML=txt;$('#ctl').innerHTML='';$('#exp').innerHTML='';say('⏩ '+txt);
+ const v0=st[a.key]??a.start??a.mn,v1=a.fill?a.mx:a.target;let t=0;redraw();
+ loop(dt=>{t+=dt;const v=v0+(v1-v0)*Math.min(1,t/1.3);st[a.key]=v;if(a.on)a.on(st,v);redraw();if(t>=1.3){if(a.after)a.after(st,v,3);G.grades[i]=3;redraw();setTimeout(done,900);return false}})}
+function demoEnd(){const st=G.st,w=st.cdw||45,ok=Math.abs(w-45)<=3&&Math.abs(st.m||0)<=4,sec=Math.round((performance.now()-G.t0)/1000),L=LV['2-2'];G=null;
+ page(`<div class="lv res dme"><div class="card" style="text-align:center"><div class="muted">示範完成・${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</div>
+  <div class="vd ${ok?'ok':'ng'}">${ok?'✅ 放行，送去蝕刻':'🔁 超出規格，重工'}</div><div class="muted">CD ${w.toFixed(1)} nm（規格 45 ± 3）・疊對偏移 ${Math.abs(st.m||0).toFixed(1)}</div></div>
+  <div class="cert" style="--c:${CH[1].c}"><div class="ch"><div><small>矽憶猶新晶圓廠・人員認證｜2-2</small><b>黃光區上崗證</b></div><span class="ci">🪪</span></div>
+   <div class="cb"><div class="lb">我學會了</div><ul class="kp">${L.learn.map(x=>`<li><b>${esc(x[0])}</b>：${x[1]}</li>`).join('')}</ul></div></div>
+  <div class="row" style="justify-content:center;flex-direction:column;gap:10px"><button class="btn amb" id="dfull">玩完整 9 步版 →</button><button class="btn alt" id="dag">↺ 再示範一次</button><button class="btn alt" id="dhm">回到首頁</button></div></div>`);
+ $('#dfull').onclick=()=>levelIntro('2-2');$('#dag').onclick=demoStart;$('#dhm').onclick=home}
 /* ===== 結算 ===== */
 function endLevel(){
   const L=G.L,id=G.id,gs=G.grades;const avg=gs.reduce((a,b)=>a+b,0)/gs.length;
@@ -2498,34 +2553,39 @@ const AN={
 };
 /* 每一步：[一句重點, 圖（FIG 或 AN 的 id；'S'＝這一步的舞台畫面）] */
 const EXPK={
- '1-1':[['導體自由電子多、絕緣體幾乎沒有，半導體介於中間。','a_cond'],['半導體越熱，掙脫束縛的電子越多，越好導電。','a_excite'],['光的能量也能把電子敲出來：光電導效應。','a_excite'],['晶片需要三種材料：導體當導線、半導體做開關、絕緣體隔開。','gen']],
- '1-2':[['磷有 5 個價電子，多出 1 個自由電子 → N 型。','a_ntype'],['加上電壓，自由電子往正極漂移，就是電流。','a_ntype'],['硼只有 3 個價電子，留下電洞 → P 型。','a_ptype'],['第 15 族（磷、砷）做 N 型；第 13 族（硼、鎵、銦）做 P 型。','dope'],['工廠用離子植入加料：能量定深度、劑量定濃度，之後要退火。','a_imp']],
- '1-3':[['P 型和 N 型相接就是 PN 接面；正極接 P 是順向偏壓。','a_pn'],['過了約 0.6–0.7 V，電流突然暴增：二極體導通。','diode'],['反接時空乏區變寬，電流被擋住。','a_pn'],['順向且夠大的電壓才導通；其他情況幾乎沒電流。','pn']],
+ '1-1':[['導體自由電子多、絕緣體幾乎沒有，半導體介於中間。','a_cond'],['半導體越熱，掙脫束縛的電子越多，越好導電。','a_excite'],['光的能量也能把電子敲出來：光電導效應。','S'],['晶片需要三種材料：導體當導線、半導體做開關、絕緣體隔開。','gen']],
+ '1-2':[['磷有 5 個價電子，多出 1 個自由電子 → N 型。','a_ntype'],['加上電壓，自由電子往正極漂移，就是電流。','S'],['硼只有 3 個價電子，留下電洞 → P 型。','a_ptype'],['第 15 族（磷、砷）做 N 型；第 13 族（硼、鎵、銦）做 P 型。','dope'],['工廠用離子植入加料：能量定深度、劑量定濃度，之後要退火。','a_imp']],
+ '1-3':[['P 型和 N 型相接就是 PN 接面；正極接 P 是順向偏壓。','a_pn'],['過了約 0.6–0.7 V，電流突然暴增：二極體導通。','diode'],['反接時空乏區變寬，電流被擋住。','S'],['順向且夠大的電壓才導通；其他情況幾乎沒電流。','pn']],
  '1-4':[['閘極電壓超過臨界電壓，通道打開，電晶體導通。','a_mos'],['電晶體開＝1、關＝0，時脈指揮它們一起切換。','a_bits'],['源極出發、汲極收集、閘極控制開關。','mos'],['50 年間線寬從 10 µm 縮到幾奈米。','node'],['縮小讓電晶體更多、更快、更便宜，但漏電與微影變難。','moore']],
- '1-5':[['一個開關就是一個位元：開＝1、關＝0。','a_bits'],['二進位由右到左是 1、2、4、8：0110＝6。','a_bits'],['1101＝8＋4＋1＝13。','S'],['AND：兩個都是 1，輸出才是 1。','logic'],['OR：任一個是 1，輸出就是 1。','logic'],['NOT：輸出永遠和輸入相反。','logic'],['邏輯閘到處都是：都要、任一個、相反。','logic']],
- '1-6':[['DRAM 一個位元＝1 個電晶體＋1 個電容。','dram'],['電容會漏電，所以要在漏光前定期刷新。','a_leak'],['讀取：開字元線 → 分享電荷 → 感測放大 → 寫回。','dram'],['斷電資料會消失的是揮發性（DRAM、SRAM）。','mem'],['DRAM 是快速的工作記憶體；NAND 是長期儲存。','mem'],['HBM 把多層 DRAM 疊起來、用 TSV 相連，給 AI 晶片超大頻寬。','a_hbm']],
+ '1-5':[['一個開關就是一個位元：開＝1、關＝0。','a_bits'],['二進位由右到左是 1、2、4、8：0110＝6。','S'],['1101＝8＋4＋1＝13。','S'],['AND：兩個都是 1，輸出才是 1。','logic'],['OR：任一個是 1，輸出就是 1。','S'],['NOT：輸出永遠和輸入相反。','S'],['邏輯閘到處都是：都要、任一個、相反。','D']],
+ '1-6':[['DRAM 一個位元＝1 個電晶體＋1 個電容。','dram'],['電容會漏電，所以要在漏光前定期刷新。','a_leak'],['讀取：開字元線 → 分享電荷 → 感測放大 → 寫回。','D'],['斷電資料會消失的是揮發性（DRAM、SRAM）。','mem'],['DRAM 是快速的工作記憶體；NAND 是長期儲存。','D'],['HBM 把多層 DRAM 疊起來、用 TSV 相連，給 AI 晶片超大頻寬。','a_hbm']],
  '2-1':[['設計、製造、封測可以一家包辦（IDM），也可以專業分工。','chain'],['設計 → 前段 → CP → 切割 → 封裝 → FT → 出貨。','a_journey'],['同一個詞，前段和後段意思可能不同，先對齊定義。','journey']],
- '2-2':[['光阻怕短波長的光，黃光區把它濾掉。','yellow'],['旋轉越快，光阻越薄；要均勻才能線寬一致。','a_spin'],['軟烤把溶劑趕走，太熱會傷到光阻。','track'],['每一層都要對準上一層，偏移量叫疊對。','reticle'],['曝光劑量決定線寬（CD）。','a_expo'],['顯影溶掉曝過光的光阻，圖形浮現；這時還能重工。','track'],['硬烤把光阻烤硬才撐得過蝕刻；太熱會流動變形。','track'],['顯影後量 CD 與疊對：超規還能重工，蝕刻後就回不去。','S'],['波長越短，能畫的線越細：一路走到 EUV。','scanner']],
- '2-3':[['乾式直直往下挖；濕式往各方向吃。','a_etch'],['剛好挖穿就停：不夠會殘留、過頭會傷底層。','a_etch'],['機台看電漿發光訊號，一掉就代表挖穿了。','etcher'],['殘留會短路、過蝕會斷線、側蝕讓線變寬。','S'],['蝕刻完用氧電漿把光阻灰化去除。','etcher']],
- '2-4':[['要產能選 CVD／PVD；要原子級精度選 ALD。','depo'],['CVD 連凸起的側壁都能均勻蓋住。','depo'],['ALD 一個循環長一層，循環數決定厚度。','a_ald'],['能量決定深度，光阻擋住的地方打不進去。','a_imp'],['退火修復晶格，但太久會讓摻雜區擴散。','implanter'],['開窗 → 植入 → 去光阻 → 退火。','implanter']],
- '2-5':[['CMP 把多餘的銅磨掉，剛好停在介電層表面。','a_cmp'],['三種 CMP 缺陷：碟陷、侵蝕、刮傷。','S'],['藥液太強會坑洞；拋光太用力會刮傷、碟陷。','cmp'],['晶片上方是十幾層金屬導線疊成的大樓。','interconnect'],['閘極用 high-k 減少漏電；導線之間用 low-k 減少延遲。','interconnect']],
- '3-1':[['CD 用 CD-SEM、膜厚用橢偏儀、疊對用 Overlay 機、缺陷用 AOI。','cdsem'],['CD-SEM 量線條兩個邊緣之間的距離。','cdsem'],['缺口與雷射編號是正常的；微粒、刮傷、殘膠才是缺陷。','aoi'],['Class 數字越小越乾淨；Class 100 約等於 ISO 5。','clean'],['%GR&R 小於 10% 量具才可信。','grr']],
+ '2-2':[['光阻怕短波長的光，黃光區把它濾掉。','yellow'],['旋轉越快，光阻越薄；要均勻才能線寬一致。','a_spin'],['軟烤把溶劑趕走，太熱會傷到光阻。','track'],['每一層都要對準上一層，偏移量叫疊對。','reticle'],['曝光劑量決定線寬（CD）。','a_expo'],['顯影溶掉曝過光的光阻，圖形浮現；這時還能重工。','S'],['硬烤把光阻烤硬才撐得過蝕刻；太熱會流動變形。','S'],['顯影後量 CD 與疊對：超規還能重工，蝕刻後就回不去。','S'],['波長越短，能畫的線越細：一路走到 EUV。','scanner']],
+ '2-3':[['乾式直直往下挖；濕式往各方向吃。','a_etch'],['剛好挖穿就停：不夠會殘留、過頭會傷底層。','S'],['機台看電漿發光訊號，一掉就代表挖穿了。','etcher'],['殘留會短路、過蝕會斷線、側蝕讓線變寬。','S'],['蝕刻完用氧電漿把光阻灰化去除。','S']],
+ '2-4':[['要產能選 CVD／PVD；要原子級精度選 ALD。','depo'],['CVD 連凸起的側壁都能均勻蓋住。','S'],['ALD 一個循環長一層，循環數決定厚度。','a_ald'],['能量決定深度，光阻擋住的地方打不進去。','a_imp'],['退火修復晶格，但太久會讓摻雜區擴散。','implanter'],['開窗 → 植入 → 去光阻 → 退火。','D']],
+ '2-5':[['CMP 把多餘的銅磨掉，剛好停在介電層表面。','a_cmp'],['三種 CMP 缺陷：碟陷、侵蝕、刮傷。','S'],['藥液太強會坑洞；拋光太用力會刮傷、碟陷。','cmp'],['晶片上方是十幾層金屬導線疊成的大樓。','interconnect'],['閘極用 high-k 減少漏電；導線之間用 low-k 減少延遲。','D']],
+ '3-1':[['CD 用 CD-SEM、膜厚用橢偏儀、疊對用 Overlay 機、缺陷用 AOI。','cdsem'],['CD-SEM 量線條兩個邊緣之間的距離。','S'],['缺口與雷射編號是正常的；微粒、刮傷、殘膠才是缺陷。','aoi'],['Class 數字越小越乾淨；Class 100 約等於 ISO 5。','clean'],['%GR&R 小於 10% 量具才可信。','grr']],
  '3-2':[['外圈一圈不良：先懷疑電漿均勻性、邊緣溫度。','S'],['中央一團不良：先懷疑噴頭、氣流、旋塗。','S'],['排成一條線：先懷疑掃描、載台、光罩。','S'],['不良的「長相」會指向不同的製程原因。','wafermap'],['某個 Bin 突然飆高＝新的失效模式，優先調查。','S']],
- '3-3':[['累積良率是各站相乘：每站都要接近 100%。','yield'],['先攻瀑布圖裡最高的那根柱子。','waterfall'],['依損失大小排序，資源投在最大項。','waterfall'],['良率＝通過數 ÷ 投入數；先問分母和定義。','yield']],
- '3-4':[['DPPM＝客退不良 ÷ 出貨數 × 一百萬。','dppm'],['σ 越高、不良越少；但有兩種算法，要先講清楚。','dppm'],['車規 ≤ 10 DPPM：剛好 10 雖然符合，但沒有緩衝。','dppm'],['DPPM 一路往上爬時就要追查，越線就 Hold。','a_spc']],
- '3-5':[['出站 − 進站＝這一站加進的顆粒；只看出站數字會抓錯兇手。','aoi'],['用 MES 縮小範圍 → 鎖定機台 → Hold → 驗證後才復機。','S'],['劑量、焦距、光阻 → 微影；速率、選擇比、側蝕 → 蝕刻。','cdsem'],['整批往同一方向偏，調曝光機參數就能修回來。','ovl'],['單片超規重工；整批或有趨勢的偏移校正曝光機。','ovl']],
- '4-1':[['封裝七字訣：切、挑、貼、接、包、球、成型。','molding'],['沿著切割道切；切偏會崩邊。','dicing'],['CP 打墨點的壞晶粒不進封裝，省成本。','diebond'],['固晶要對準，銀膠也負責導熱。','diebond'],['封膠把晶粒與金線包起來保護。','molding'],['看到缺陷，先知道去哪一站找。','molding']],
- '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','flipchip']],
- '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','ftest'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','ftest']],
+ '3-3':[['累積良率是各站相乘：每站都要接近 100%。','yield'],['先攻瀑布圖裡最高的那根柱子。','waterfall'],['依損失大小排序，資源投在最大項。','D'],['良率＝通過數 ÷ 投入數；先問分母和定義。','D']],
+ '3-4':[['DPPM＝客退不良 ÷ 出貨數 × 一百萬。','dppm'],['σ 越高、不良越少；但有兩種算法，要先講清楚。','D'],['車規 ≤ 10 DPPM：剛好 10 雖然符合，但沒有緩衝。','D'],['DPPM 一路往上爬時就要追查，越線就 Hold。','a_spc']],
+ '3-5':[['出站 − 進站＝這一站加進的顆粒；只看出站數字會抓錯兇手。','aoi'],['用 MES 縮小範圍 → 鎖定機台 → Hold → 驗證後才復機。','S'],['劑量、焦距、光阻 → 微影；速率、選擇比、側蝕 → 蝕刻。','cdsem'],['整批往同一方向偏，調曝光機參數就能修回來。','ovl'],['單片超規重工；整批或有趨勢的偏移校正曝光機。','D']],
+ '4-1':[['封裝七字訣：切、挑、貼、接、包、球、成型。','D'],['沿著切割道切；切偏會崩邊。','dicing'],['CP 打墨點的壞晶粒不進封裝，省成本。','diebond'],['固晶要對準，銀膠也負責導熱。','S'],['封膠把晶粒與金線包起來保護。','S'],['看到缺陷，先知道去哪一站找。','D']],
+ '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','D']],
+ '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','D'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','D']],
  '4-4':[['燒機讓產品在出貨前跑完早夭期。','a_bath'],['燒機篩早夭、HAST 篩腐蝕漏電、TCT 篩熱膨脹不匹配。','burnin'],['2.5D：GPU 與 HBM 並排放在矽中介層上。','adv'],['2.5D 並排；3D 垂直堆疊（HBM 就是 3D 的 DRAM）。','a_hbm']],
  '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
- '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','spc'],['連續 6 點一路上升，代表有趨勢。','spc'],['共同原因改系統；特殊原因要立刻找出來。','spc']],
- '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','cpk'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
- '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','oee'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
- '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','anomaly'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
- '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','mgmt'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','mgmt'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','ppk'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','bottleneck']],
+ '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','D']],
+ '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','D'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
+ '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
+ '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','D'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
+ '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','mgmt'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','D'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','ppk'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','bottleneck']],
 };
+function dragFig(a){if(!a||a.t!=='drag')return '';
+  if(a.mode==='bins')return `<div class="dfig">${a.bins.map(b=>`<div class="dcol"><b>${esc(b.name)}</b>${a.cards.filter(c=>c.bin===b.id).map(c=>`<span>${esc(c.txt)}</span>`).join('')}</div>`).join('')}</div>`;
+  if(a.mode==='order')return `<div class="dflow">${a.cards.slice().sort((x,y)=>x.i-y.i).map((c,k)=>`${k?'<i>→</i>':''}<span><em>${k+1}</em>${esc(c.txt)}${c.note?`<small>${esc(c.note)}</small>`:''}</span>`).join('')}</div>`;
+  return `<div class="dfig"><div class="dcol"><b>✓ 可以</b>${a.cards.filter(c=>c.ok!==false).map(c=>`<span>${esc(c.txt)}</span>`).join('')}</div><div class="dcol ng"><b>✗ 不行</b>${a.cards.filter(c=>c.ok===false).map(c=>`<span>${esc(c.txt)}</span>`).join('')}</div></div>`}
 function expFig(id,i){const e=(EXPK[id]||[])[i];if(!e)return '';const f=e[1];
+  if(f==='D')return dragFig(LV[id].steps[i].a);
   if(f==='S'){const sv=$('#sv');if(!sv||$('#stg').classList.contains('hide'))return '';
     return `<svg viewBox="${sv.getAttribute('viewBox')}">${sv.innerHTML.replace(/\sdata-(drop|h|tg)="[^"]*"/g,'')}</svg>`}
   if(AN[f])return AN[f]();if(FIG[f])return FIG[f]();return ''}
@@ -2884,8 +2944,8 @@ function about(){
    <h2>📖 主要參考資料</h2><ul class="src">${Object.values(SRC).sort((a,b)=>{const k=x=>{const m=x[0].match(/^NTP 檔案([一二三四五])/);return m?'一二三四五'.indexOf(m[1]):9};return k(a)-k(b)}).map(s=>`<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join('')}</ul></div>`)}
 
 /* ---------- 測試掛鉤 ---------- */
-if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,chapter,exams,examRun,ach,about,howTo};
-home();
+if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,chapter,exams,examRun,ach,about,howTo,demoStart};
+if(/(^|[?&])demo/.test(location.search.slice(1)))demoStart();else home();
 
 }
 </script>
