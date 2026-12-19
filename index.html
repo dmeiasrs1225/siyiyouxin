@@ -1306,7 +1306,7 @@ const ADI={t:'align',key:'cur',after:st=>{st.vd=(Math.abs((st.cdw||45)-45)<=3&&M
 
 /* ---------- 2-1 產業與晶圓旅程 ---------- */
 const JR=['設計驗證','前段製造','CP 晶圓測試','切割挑揀','封裝','FT 最終測試','出貨'];
-function l21draw(st){const n=st.seq||0;let s=`<rect width="360" height="150" fill="#F7F8F5"/>`;
+function l21draw(st){const n=st.seq||0;let s=`<rect width="360" height="230" fill="#F7F8F5"/>`;
  s+=`<rect x="6" y="8" width="198" height="18" rx="4" fill="#2F7FD1" opacity=".15"/>${T(105,21,'前段：晶圓廠（Fab）','fs=10 fill="#2F7FD1" font-weight="700"')}<rect x="206" y="8" width="148" height="18" rx="4" fill="#E08A00" opacity=".15"/>${T(280,21,'後段：封測廠（OSAT）','fs=10 fill="#E08A00" font-weight="700"')}`;
  JR.forEach((t,k)=>{const x=24+k*52,on=k<n;s+=`${k<6?LN(x+18,70,x+34,70,on&&k+1<n?'#00A3A3':'#c9cfc6',3):''}<circle cx="${x}" cy="70" r="18" fill="${on?'#00A3A3':'#e7e9e3'}" stroke="${on?'#007c7c':'#c9cfc6'}" stroke-width="2"/>${T(x,75,on?'✓':'?','fill="'+(on?'#fff':'#9aa39b')+'" font-weight="900"')}${on?T(x,104,t.replace(' ',' '),'fs=9 font-weight="700"'):''}`});
  if(n>0){const k=Math.min(n,7)-1,x=24+k*52;s+=`<g transform="translate(${x} 130)">${k<4?`<circle r="12" fill="#c7cdd3" stroke="#5B6770"/><path d="M-8 -3h16M-8 3h16M-3 -8v16M3 -8v16" stroke="#5B6770"/>`:`<rect x="-11" y="-9" width="22" height="18" rx="2" fill="#1F2A30"/>${[-7,-2,3,8].map(q=>`<rect x="${q-1}" y="9" width="2" height="4" fill="#9aa39b"/>`).join('')}`}</g>`}
@@ -1377,13 +1377,13 @@ addLevels(2,[
 {id:'2-1',t:'第一關：一顆 IC 的旅程',en:'Industry Map & Wafer Journey',topics:'IDM／Fabless／Foundry／OSAT、晶圓七階段、前段與後段的語言',
  order:'歡迎來到晶圓廠！開工前先搞懂一顆 IC 從設計到出貨會經過哪些公司、哪些站。看懂分工，開會才聽得懂大家在講什麼。',
  tip:'台灣半導體的特色是「專業分工」：設計、製造、封測各有專門的公司。',
- rules:[['把公司分到它負責的那一段',1],['晶圓旅程的站別卡片沒有編號',1],['同一句話，要判斷是前段、後段還是設計端在說',1]],
+ rules:[['把公司旗子插到地圖上對的島',1],['晶圓旅程的站別卡片沒有編號',1],['晨會上，把每句話拖給說這句話的工程師',1]],
  learn:[['四種公司','IDM 一手包辦（英特爾、美光）；Fabless 只設計；Foundry 晶圓代工；OSAT 封裝測試代工（NTP 檔案三 p.5）。'],['晶圓七階段','設計驗證 → 前段製造 → CP → 切割挑揀 → 封裝 → FT → 出貨；CP 先把壞晶粒標出來，省下封裝成本。'],['語言分界','同樣講「良率」，前段指晶圓上可用的晶粒，後段指通過 FT 的成品；開會先對齊定義。']],
- lib:['chain','journey'],h:150,
- init:()=>({seq:0}),draw:l21draw,
+ lib:['chain','journey'],h:230,
+ init:()=>({seq:0,im:{idm:[],fab:[],fd:[],os:[]},mt:{fe:[],be:[],de:[]}}),draw:l21draw,
  steps:[
- {n:'產業分工',draw:()=>'',ins:'把公司分到它主要負責的角色',sub:'依 NTP 教材的分類。',
-  a:{t:'drag',mode:'bins',bins:[{id:'idm',name:'IDM（一手包辦）'},{id:'fab',name:'Fabless（只設計）'},{id:'fd',name:'Foundry（晶圓代工）'},{id:'os',name:'OSAT（封裝測試）'}],
+ {n:'產業分工',pre:st=>{st.im={idm:[],fab:[],fd:[],os:[]}},draw:islMapDraw,ins:'半導體島地圖有四座島。把每家公司的旗子插到它主要負責的那座島',sub:'依 NTP 教材的分類。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.im[c.bin].push(c.txt)},bins:[{id:'idm',name:'IDM（一手包辦）'},{id:'fab',name:'Fabless（只設計）'},{id:'fd',name:'Foundry（晶圓代工）'},{id:'os',name:'OSAT（封裝測試）'}],
    cards:[{txt:'英特爾',bin:'idm',why:'英特爾自己設計、自己製造，是典型的 IDM。'},{txt:'三星（記憶體）',bin:'idm',why:'三星的記憶體從設計到製造都自己來，教材把它列為 IDM。'},{txt:'美光',bin:'idm',why:'美光自己設計、自己製造 DRAM 與 NAND 記憶體，在台灣台中、桃園都有晶圓廠，是記憶體 IDM。'},
     {txt:'聯發科',bin:'fab',why:'聯發科只設計晶片，製造委外，是 Fabless。'},{txt:'輝達',bin:'fab',why:'輝達設計 GPU，製造交給晶圓代工廠，是 Fabless。'},
     {txt:'台積電',bin:'fd',why:'台積電專做晶圓代工，不設計自有品牌晶片。'},{txt:'聯電',bin:'fd',why:'聯電也是晶圓代工廠。'},
@@ -1394,8 +1394,8 @@ addLevels(2,[
    cards:JR.map((t,i)=>({txt:t,i,why:{0:'一切從設計開始：Fabless 完成設計並驗證，Tape-out 後才交給晶圓廠。',1:'設計定案後，晶圓廠才在晶圓上做出電晶體與線路。',2:'CP 是在「晶圓階段」測試，要在切割、封裝之前。',3:'CP 測完、標出壞晶粒後，才切割並挑出良品。',4:'挑出良品晶粒後才進封裝。',5:'FT 測的是封裝好的成品，所以在封裝之後。',6:'出貨是最後一站。'}[i]})),
    on:st=>{st.seq++},doneTxt:'一片晶圓走完七個階段。'},
   ex:'NTP 檔案三 p.6 的晶圓旅程：<b>設計驗證</b>（Fabless 用 MPW 或試產驗證，Tape-out 後交給晶圓廠）→ <b>前段製造</b>（動輒數百道步驟、兩三個月）→ <b>CP 晶圓測試</b>（用探針卡逐顆測，把壞晶粒標記起來，<b>避免浪費封裝成本</b>）→ <b>切割挑揀</b> → <b>封裝</b> → <b>FT 最終測試</b>（含燒機抽驗）→ <b>出貨</b>。前段單價高、週期長；後段講求產出與交期。'},
- {n:'聽懂現場語言',draw:()=>'',ins:'這些話是誰在說？分到前段、後段或設計端',sub:'改編自 NTP 檔案二 p.8 的隨堂練習。',
-  a:{t:'drag',mode:'bins',bins:[{id:'fe',name:'前段（晶圓廠）'},{id:'be',name:'後段（封測廠）'},{id:'de',name:'設計端'}],
+ {n:'聽懂現場語言',pre:st=>{st.mt={fe:[],be:[],de:[]}},draw:meetDraw,ins:'晨會上大家都在講話。每句話是誰說的？把對話泡泡拖給前段、後段或設計端的人',sub:'改編自 NTP 檔案二 p.8 的隨堂練習。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.mt[c.bin].push(c.txt)},bins:[{id:'fe',name:'前段（晶圓廠）'},{id:'be',name:'後段（封測廠）'},{id:'de',name:'設計端'}],
    cards:[{txt:'「微影區 Particle 爆表，工程師在抓 Defect 來源。」',bin:'fe',why:'微影、Particle、Defect 都是晶圓廠前段的語言。'},{txt:'「蝕刻後 CD 偏細 3 奈米。」',bin:'fe',why:'CD（關鍵尺寸）與蝕刻是前段製程的語言。'},
     {txt:'「這批貨在挑揀站卡住，Bin 3 異常偏高。」',bin:'be',why:'挑揀與 Bin 是後段測試現場的語言。'},{txt:'「客戶要 FT 良率報告和 Burn-in 數據。」',bin:'be',why:'FT 最終測試與燒機都在封測廠。'},
     {txt:'「下個月 Tape-out，先預約 MPW。」',bin:'de',why:'Tape-out（設計定案投片）與 MPW（多家共乘光罩試產）屬於設計端。'}],doneTxt:'現場語言分清楚了。'},
@@ -2112,6 +2112,15 @@ function binInvDraw(st){const n=st.bo||0;let s=`<rect width="360" height="230" f
 function clueDraw(st){const g=st.cl||{p:[],e:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'線索板：每條線索指向哪裡？把它釘上去','fs=10 fill="#5B6770"')}`;
  [['p','🏭 先查封裝製程','#E08A00',6],['e','🔌 先查測試座／治具','#2F7FD1',184]].forEach(([id,n,c,x])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="170" height="204" rx="10" fill="#fffdf5" stroke="${c}" stroke-width="2.5"/>${T(x+85,44,n,'fs=12 font-weight="800" fill="'+c+'"')}`;
   L.forEach((t,j)=>{const y=56+j*80;s+=`<g transform="rotate(${j%2?2:-2} ${x+85} ${y+34})"><rect x="${x+10}" y="${y}" width="150" height="68" fill="#FFF3B0" stroke="#d9c88a"/><circle cx="${x+85}" cy="${y+5}" r="4" fill="#D64545"/><foreignObject x="${x+16}" y="${y+12}" width="138" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;line-height:1.3;color:#1F2A30;font-weight:800">${esc(t)}</div></foreignObject></g>`});s+='</g>'});return s}
+const ISL4=[['idm','IDM 一手包辦','🏰','設計＋製造＋封測','#1F2A30'],['fab','Fabless 只設計','✏️','只畫電路圖','#7A5CC9'],['fd','Foundry 晶圓代工','🏭','幫別人做晶圓','#2F7FD1'],['os','OSAT 封裝測試','📦','封裝＋測試','#E08A00']];
+function islMapDraw(st){const g=st.im||{idm:[],fab:[],fd:[],os:[]};let s=`<rect width="360" height="230" fill="#cfe8f5"/>${T(180,14,'半導體島地圖：把公司旗子插到對的島上','fs=10 fill="#1d5f7a" font-weight="700"')}`;
+ ISL4.forEach(([id,n,ic,sub,c],k)=>{const x=8+(k%2)*176,y=22+Math.floor(k/2)*104,L=g[id];
+  s+=`<g data-drop="${id}"><path d="M${x+14} ${y+10}Q${x+84} ${y-4} ${x+154} ${y+10}Q${x+172} ${y+50} ${x+154} ${y+92}Q${x+84} ${y+106} ${x+14} ${y+92}Q${x-4} ${y+50} ${x+14} ${y+10}Z" fill="#f4ecd2" stroke="${c}" stroke-width="2.5"/>${T(x+26,y+40,ic,'fs=22')}${T(x+98,y+28,n,'fs=11 font-weight="800" fill="'+c+'"')}${T(x+98,y+42,sub,'fs=9 fill="#5B6770"')}`;
+  L.forEach((t,j)=>{const fx=x+40+(j%2)*58,fy=y+50+Math.floor(j/2)*22;s+=`<line x1="${fx}" y1="${fy}" x2="${fx}" y2="${fy+20}" stroke="#5B6770" stroke-width="1.5"/><path d="M${fx} ${fy}h${Math.max(30,t.length*9+6)}l-5 5l5 5h-${Math.max(30,t.length*9+6)}z" fill="${c}"/><text x="${fx+3}" y="${fy+8}" font-size="8" fill="#fff" font-weight="800">${esc(t.replace(/（.*）/,''))}</text>`});s+='</g>'});return s}
+const SPK=[['fe','前段工程師','👷','晶圓廠','#2F7FD1'],['be','後段工程師','🧑‍🔧','封測廠','#E08A00'],['de','IC 設計師','🧑‍💻','設計公司','#7A5CC9']];
+function meetDraw(st){const g=st.mt||{fe:[],be:[],de:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'晨會：這句話是誰說的？把對話泡泡拖給他','fs=10 fill="#5B6770"')}`;
+ SPK.forEach(([id,n,ic,sub,c],k)=>{const x=6+k*118,L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="112" height="204" rx="10" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-width="2" stroke-dasharray="${L.length?0:'5 3'}"/>${T(x+56,58,ic,'fs=28')}${T(x+56,80,n,'fs=11 font-weight="800" fill="'+c+'"')}${T(x+56,94,sub,'fs=9 fill="#5B6770"')}`;
+  L.forEach((t,j)=>{s+=`<foreignObject x="${x+5}" y="${102+j*58}" width="102" height="56"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:8.5px;line-height:1.25;background:#fff;border:2px solid ${c};color:#1F2A30;border-radius:10px 10px 10px 2px;padding:3px 5px;font-weight:700;height:46px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2807,7 +2816,7 @@ const EXPK={
  '1-4':[['閘極電壓超過臨界電壓，通道打開，電晶體導通。','a_mos'],['電晶體開＝1、關＝0，時脈指揮它們一起切換。','a_bits'],['源極出發、汲極收集、閘極控制開關。','mos'],['50 年間線寬從 10 µm 縮到幾奈米。','node'],['縮小讓電晶體更多、更快、更便宜，但漏電與微影變難。','moore']],
  '1-5':[['一個開關就是一個位元：開＝1、關＝0。','a_bits'],['二進位由右到左是 1、2、4、8：0110＝6。','S'],['1101＝8＋4＋1＝13。','S'],['AND：兩個都是 1，輸出才是 1。','logic'],['OR：任一個是 1，輸出就是 1。','S'],['NOT：輸出永遠和輸入相反。','S'],['邏輯閘到處都是：都要、任一個、相反。','D']],
  '1-6':[['DRAM 一個位元＝1 個電晶體＋1 個電容。','dram'],['電容會漏電，所以要在漏光前定期刷新。','a_leak'],['讀取：開字元線 → 分享電荷 → 感測放大 → 寫回。','D'],['斷電資料會消失的是揮發性（DRAM、SRAM）。','mem'],['DRAM 是快速的工作記憶體；NAND 是長期儲存。','D'],['HBM 把多層 DRAM 疊起來、用 TSV 相連，給 AI 晶片超大頻寬。','a_hbm']],
- '2-1':[['設計、製造、封測可以一家包辦（IDM），也可以專業分工。','chain'],['設計 → 前段 → CP → 切割 → 封裝 → FT → 出貨。','a_journey'],['同一個詞，前段和後段意思可能不同，先對齊定義。','journey']],
+ '2-1':[['設計、製造、封測可以一家包辦（IDM），也可以專業分工。','S'],['設計 → 前段 → CP → 切割 → 封裝 → FT → 出貨。','a_journey'],['同一個詞，前段和後段意思可能不同，先對齊定義。','S']],
  '2-2':[['光阻怕短波長的光，黃光區把它濾掉。','yellow'],['旋轉越快，光阻越薄；要均勻才能線寬一致。','a_spin'],['軟烤把溶劑趕走，太熱會傷到光阻。','track'],['每一層都要對準上一層，偏移量叫疊對。','reticle'],['曝光劑量決定線寬（CD）。','a_expo'],['顯影溶掉曝過光的光阻，圖形浮現；這時還能重工。','S'],['硬烤把光阻烤硬才撐得過蝕刻；太熱會流動變形。','S'],['顯影後量 CD 與疊對：超規還能重工，蝕刻後就回不去。','S'],['波長越短，能畫的線越細：一路走到 EUV。','scanner']],
  '2-3':[['乾式直直往下挖；濕式往各方向吃。','a_etch'],['剛好挖穿就停：不夠會殘留、過頭會傷底層。','S'],['機台看電漿發光訊號，一掉就代表挖穿了。','etcher'],['殘留會短路、過蝕會斷線、側蝕讓線變寬。','S'],['蝕刻完用氧電漿把光阻灰化去除。','S']],
  '2-4':[['要產能選 CVD／PVD；要原子級精度選 ALD。','depo'],['CVD 連凸起的側壁都能均勻蓋住。','S'],['ALD 一個循環長一層，循環數決定厚度。','a_ald'],['能量決定深度，光阻擋住的地方打不進去。','a_imp'],['退火修復晶格，但太久會讓摻雜區擴散。','implanter'],['開窗 → 植入 → 去光阻 → 退火。','D']],
