@@ -1367,7 +1367,7 @@ function cmpSpot(){return `<rect width="360" height="170" fill="#F7F8F5"/>${T(18
  <g data-h="scr"><rect x="184" y="30" width="80" height="110" fill="transparent"/><rect x="184" y="60" width="80" height="80" fill="#bfe0c4"/><rect x="204" y="60" width="16" height="60" fill="#E08A00"/><path d="M188 61L260 67" stroke="#1F2A30" stroke-width="2.5"/><path d="M188 61l72 6" stroke="#D64545" stroke-width="1"/></g>
  <g data-h="norm"><rect x="272" y="30" width="80" height="110" fill="transparent"/><rect x="272" y="60" width="80" height="80" fill="#bfe0c4"/><rect x="296" y="60" width="16" height="60" fill="#E08A00"/><rect x="320" y="60" width="16" height="60" fill="#E08A00"/></g>
  ${T(180,160,'點出研磨後有缺陷的區域','fs=10 fill="#5B6770"')}`}
-const STACK=['矽基板（P 型）與井區','電晶體層（源極／閘極／汲極）','第一層金屬 M1','介電層＋接觸孔（Via）','中層金屬 M2～M8','介電層（low-k）','最上層金屬（厚銅）'];
+const STACK=['矽基板（P 型）與井區','電晶體層（源極／閘極／汲極）','第一層金屬 M1','介電層＋介層孔（Via）','中層金屬 M2～M8','介電層（low-k）','最上層金屬（厚銅）'];
 function stackDraw(st){const n=st.stk||0;let s=`<rect width="360" height="190" fill="#F7F8F5"/>`;
  const col=['#c7cdd3','#FBE6E6','#E08A00','#bfe0c4','#E08A00','#bfe0c4','#C2571B'],h=[26,24,14,22,30,22,22];let y=184;
  for(let k=0;k<n;k++){y-=h[k];s+=`<rect x="${70-(k>3?0:0)}" y="${y}" width="220" height="${h[k]}" fill="${col[k]}" stroke="#fff"/>${T(180,y+h[k]/2+4,STACK[k],'fs=10 font-weight="700"')}`}
@@ -1425,7 +1425,7 @@ addLevels(2,[
  {n:'對準',pre:st=>{st.T=25;st.sol=0;st.mask=1},draw:st=>xs(st)+maskDraw(st)+fxAlign(st),ins:'在舞台上左右拖動光罩，讓兩個十字記號重疊，再按「確定對準」',sub:'也可以用 ◀ ▶ 微調。',
   a:{t:'align',key:'m',mn:-40,mx:40,start:-24,target:0,tol:[1.5,4],btn:'確定對準',fmt:v=>'偏移 '+(v>=0?'+':'')+v.toFixed(1),
    after:(st,v)=>{st.win=[150+v,210+v]},res:(st,v)=>`疊對偏移 ${Math.abs(v).toFixed(1)}（遊戲單位）。${Math.abs(v)>4?'偏太多，這一層的圖形會和下一層錯開。':'對準良好。'}`},
-  ex:'晶片是一層一層疊上去的，每一層的圖形都要和下面那一層對齊。光罩和晶圓上都有<b>對準記號</b>，曝光機會先量記號、再修正位置。這一層對下一層的偏移量叫<b>疊對（Overlay）</b>，NTP 檔案二 p.11 說它是微影最常見的異常之一；檔案三 p.12 更直接：對錯了整層報廢。'},
+  ex:'晶片是一層一層疊上去的，每一層的圖形都要和下面那一層對齊。光罩和晶圓上都有<b>對準記號</b>，曝光機會先量記號、再修正位置。這一層對上一層（下面那層）的偏移量叫<b>疊對（Overlay）</b>，NTP 檔案二 p.11 說它是微影最常見的異常之一；檔案三 p.12 更直接：對錯了整層報廢。'},
  {n:'曝光',pre:st=>{st.mask=1},draw:st=>xs(st)+maskDraw(st)+fxExpose(st),ins:'按住曝光，看右上的線寬，到 45 nm 時放開',sub:'劑量越大，被曝開的區域越寬。',
   a:{t:'hold',key:'dose',mn:0,mx:100,rate:22,target:60,tol:[2.5,6],btn:'💡 按住曝光',label:'劑量',fmt:v=>`劑量 ${Math.round(v)}｜線寬 ${cdF(v).toFixed(1)} nm`,
    on:(st,v)=>{st.exp=Math.min(1,v/60);const c=(st.win[0]+st.win[1])/2,w=60*cdF(v)/45;st.win=[c-w/2,c+w/2];st.beam=1},after:st=>{st.beam=0},
@@ -1433,7 +1433,7 @@ addLevels(2,[
   ex:'曝光機把光罩上的圖形透過鏡頭<b>縮小投影</b>到光阻上。正型光阻被光照到的地方，之後會被顯影液溶掉。<b>劑量</b>（光照的總能量）會影響開口寬度，也就是最重要的線寬<b>CD（關鍵尺寸）</b>。「CD 偏大／偏小」是製程調整天天講的話（NTP 檔案二 p.11）。<span class="tag t-game">遊戲簡化</span> 目標 45 nm 與劑量對應關係是遊戲設定。'},
  {n:'顯影',pre:st=>{st.mask=0;st.dev=true;st.devp=0},draw:st=>xs(st)+fxDev(st),ins:'按住顯影，把曝過光的光阻溶掉',sub:'可以分很多次按。',
   a:{t:'hold',fill:1,key:'devp',mn:0,mx:100,rate:45,btn:'🧪 按住顯影',label:'顯影',fmt:v=>Math.round(v)+'%',doneTxt:'圖形浮現了！光阻上開出一個窗口。'},
-  ex:'顯影液把曝過光的正型光阻溶掉，圖形就浮現出來。接著是<b>硬烤與檢查</b>：加固光阻，並用電子顯微鏡量 CD 確認沒有跑掉（NTP 檔案三 p.12）。如果這時發現 CD 或疊對超標，還可以把光阻洗掉重來，這叫<b>重工（Rework）</b>，NTP 檔案二 p.7 提到這是前段在光阻未硬化前才能做的事；一旦進入蝕刻，就回不去了。'},
+  ex:'顯影液把曝過光的正型光阻溶掉，圖形就浮現出來。接著是<b>硬烤與檢查</b>：加固光阻，並用電子顯微鏡量 CD 確認沒有跑掉（NTP 檔案三 p.12）。如果這時發現 CD 或疊對超標，還可以把光阻洗掉重來，這叫<b>重工（Rework）</b>，NTP 檔案二 p.7 提到重工只能在蝕刻之前做（光阻還只是遮罩時）；一旦進入蝕刻，就回不去了。'},
  {n:'硬烤',pre:st=>{st.T=25;st.hard=0;st.flow=0;st.dev=true;st.devp=100},draw:hbDraw,ins:'按住加熱到約 120 °C 放開，把顯影後的光阻烤硬',sub:'光阻要撐過下一站的蝕刻。烤太熱，光阻會軟化流動、開口變形。',
   a:{t:'hold',key:'T',mn:25,mx:200,rate:55,target:120,tol:[6,15],btn:'🔥 按住加熱',label:'溫度',fmt:v=>Math.round(v)+' °C',
    on:(st,v)=>{st.hard=clamp((v-60)/60,0,1);st.flow=v>140?Math.min(1,(v-140)/40):0},
@@ -1534,7 +1534,7 @@ addLevels(2,[
  {n:'蓋一棟金屬大樓',pre:st=>{st.stk=0},draw:stackDraw,ins:'把晶片的各層結構「由下往上」依序蓋起來',sub:'卡片沒有編號。',
   a:{t:'drag',mode:'order',flow:1,flowPh:'最底層放這裡',
    cards:STACK.map((t,i)=>({txt:t,i,why:'由下往上想：先有矽基板與電晶體，再一層金屬、一層介電層地往上疊，最上面是最粗的供電金屬。'})),on:st=>{st.stk++},doneTxt:'金屬大樓蓋好了。'},
-  ex:'NTP 檔案二 p.16 的結構圖：最底下是<b>矽基板與電晶體層</b>，往上是第一層金屬 M1、介電層與接觸孔（Via）、中層金屬 M2～M8、low-k 介電層，最上面是<b>厚銅</b>。愈上層的線愈粗（供電），愈下層愈細（訊號）；先進製程的決勝點，就在最下面那兩層做得多細。每蓋一層，都要先 CMP 磨平。'},
+  ex:'NTP 檔案二 p.16 的結構圖：最底下是<b>矽基板與電晶體層</b>，往上是第一層金屬 M1、介電層與介層孔（Via）、中層金屬 M2～M8、low-k 介電層，最上面是<b>厚銅</b>。愈上層的線愈粗（供電），愈下層愈細（訊號）；先進製程的決勝點，就在最下面那兩層做得多細。每蓋一層，都要先 CMP 磨平。'},
  {n:'high-k 還是 low-k',draw:()=>'',ins:'把描述分到 high-k 或 low-k',
   a:{t:'drag',mode:'bins',bins:[{id:'h',name:'high-k（高介電常數）'},{id:'l',name:'low-k（低介電常數）'}],
    cards:[{txt:'用在電晶體的閘極介電層',bin:'h',why:'high-k 用在閘極介電層。'},{txt:'在不增加漏電的情況下，讓閘極控制力夠強',bin:'h',why:'high-k 讓絕緣層可以做厚一點、減少漏電，又維持控制力。'},
@@ -1663,8 +1663,8 @@ addLevels(3,[
    for(let k=0;k<=10;k++){const v=Math.pow(y,k);s+=`<rect x="${18+k*30}" y="${160-v*120}" width="22" height="${v*120}" fill="${k===10?(c>=.9?'#1F9D55':'#D64545'):'#2F7FD1'}" rx="2"/>`}
    s+=`<line x1="10" y1="${160-.9*120}" x2="350" y2="${160-.9*120}" stroke="#1F9D55" stroke-dasharray="6 4" stroke-width="2"/>${T(330,160-.9*120-5,'目標 90%','fs=10 fill="#1F9D55" font-weight="700"')}${T(180,186,'累積良率 '+(c*100).toFixed(1)+'%','fs=13 font-weight="800" fill="'+(c>=.9?'#1F9D55':'#D64545')+'"')}`;return s},
   ins:'左右拖動舞台調整「單站良率」，找出讓 10 站累積良率剛好達到 90% 的最低單站良率',sub:'也可以用 ◀ ▶ 微調。',
-  a:{t:'align',key:'y',mn:96,mx:100,start:96,target:98.95,tol:[.06,.15],btn:'就是這個',fmt:v=>'單站 '+v.toFixed(2)+'%',
-   res:(st,v)=>`單站 ${v.toFixed(2)}% → 累積 ${(Math.pow(v/100,10)*100).toFixed(1)}%。${Math.pow(v/100,10)<.9?'還不到 90%。':v>99.1?'超過 90% 了，但要求比最低標準更嚴，可以再往下找。':'剛好：每一站都要約 99%。'}`},
+  a:{t:'align',key:'y',mn:96,mx:100,start:96,target:98.97,tol:[.015,.12],btn:'就是這個',fmt:v=>'單站 '+v.toFixed(2)+'%',
+   res:(st,v)=>`單站 ${v.toFixed(2)}% → 累積 ${(Math.pow(v/100,10)*100).toFixed(2)}%。${Math.pow(v/100,10)<.9?'還不到 90%。':v>99.1?'超過 90% 了，但要求比最低標準更嚴，可以再往下找。':'剛好：每一站都要約 99%。'}`},
   ex:'<b>累積良率＝各站良率相乘</b>（NTP 檔案二 p.27）。一站 98% 看起來很漂亮，連乘十站就只剩約 82%（0.98¹⁰ ≈ 0.817）。想要十站累積 90%，每一站都要約 <b>99%</b>（0.99¹⁰ ≈ 0.904）。真實晶圓廠有數百道步驟，所以每一站的良率都必須非常接近 100%，任何一站鬆懈都會被連乘放大。'},
  {n:'找靶心',ins:'點出瀑布圖裡「最該優先改善」的兩根柱子',sub:'紅色是損失，柱子越高損失越大。',
   a:{t:'spot',bad:{cp:'CP 測試損失 11,000 顆，是最大的損失來源，第一優先。',litho:'微影缺陷損失 8,000 顆，是第二大損失。'},ok:{etch:'蝕刻異常損失 4,200 顆，不是前兩大。',imp:'植入異常只損失 1,800 顆，優先度低。',pkg:'封裝損失 4,800 顆，不是前兩大。',ft:'FT 損失 4,000 顆，不是前兩大。',in:'這是投入數量，不是損失。',out:'這是最後的出貨量。'},doneTxt:'找到靶心：CP 測試與微影缺陷。'},
@@ -1869,7 +1869,7 @@ addLevels(4,[
   a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.cf[c.bin].push(c.txt)},bins:[{id:'cp',name:'CP 晶圓測試'},{id:'ft',name:'FT 最終測試'}],
    cards:[{txt:'封裝前，在晶圓上測',bin:'cp',why:'CP 在晶圓階段測。'},{txt:'目的：標記壞晶粒，省下封裝成本',bin:'cp',why:'CP 最重要的用途就是不讓壞晶粒進封裝。'},{txt:'用探針卡＋測試機',bin:'cp',why:'CP 用探針卡接觸晶粒焊墊。'},
     {txt:'封裝後，測成品',bin:'ft',why:'FT 測封裝好的成品。'},{txt:'驗證封裝與元件的完整功能',bin:'ft',why:'FT 確認封裝後整顆 IC 的功能。'},{txt:'用分類機（Handler）＋測試機',bin:'ft',why:'FT 由分類機把成品一顆顆送進測試座。'}],doneTxt:'CP 與 FT 分清楚了。'},
-  ex:'NTP 檔案三 p.29 的比較：<b>CP</b> 在封裝前、晶圓階段測，用探針卡＋測試機，目的是標記壞晶粒、省下封裝成本；<b>FT</b> 在封裝後測成品，用分類機（Handler）＋測試機，驗證封裝與元件的完整功能。CP 通常全測；FT 依產品性質，消費性產品常抽測、車用全測。測試程式漏測，客訴會回來；過度測試，成本與交期會被拖累。'},
+  ex:'NTP 檔案三 p.29 的比較：<b>CP</b> 在封裝前、晶圓階段測，用探針卡＋測試機，目的是標記壞晶粒、省下封裝成本；<b>FT</b> 在封裝後測成品，用分類機（Handler）＋測試機，驗證封裝與元件的完整功能。CP 與 FT 通常都是每一顆都測；出貨前另有品保（QA）抽驗，車用產品還會加測更嚴格的溫度條件。測試程式漏測，客訴會回來；過度測試，成本與交期會被拖累。'},
  {n:'Bin 飆高怎麼查',pre:st=>{st.bo=0},draw:binInvDraw,ins:'「這批 FT 良率掉了 2%，Bin 7 暴增。」把判斷順序排好',sub:'改編自 NTP 檔案二 p.24 的現場練習。',
   a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',on:(st,c)=>{st.bo=c.i+1},
    cards:[{txt:'查 Bin 7 代表哪一種失效模式',i:0,why:'先搞清楚 Bin 7 是什麼失效，才知道往哪裡查。'},{txt:'判斷偏「設備接觸」還是偏「產品本身」',i:1,why:'知道失效模式後，再判斷是 Handler、治具、針壓的問題，還是測試條件與製程的問題。'},{txt:'決定是否停線 Hold',i:2,why:'有了初步判斷，才能決定要不要停線、Hold 哪些批。'}],doneTxt:'判斷順序排好了。'},
@@ -1894,9 +1894,9 @@ addLevels(4,[
    res:(st,v)=>v<.23?'燒機時間不夠，還有早夭品沒被篩出來，可能流到客戶端。':v>.3?'燒太久了：早夭品早就篩完，多燒只是增加成本、消耗產品壽命。':'剛好跑完早夭期。'},
   ex:'NTP 檔案三 p.30 的<b>浴盆曲線</b>：產品失效率隨時間呈浴盆形——<b>早夭期</b>（製造缺陷）、<b>隨機期</b>、<b>耗損期</b>。<b>燒機（Burn-in）</b>在高溫加偏壓下運作，加速跑完早夭期，讓出貨的產品落在失效率最低的隨機期。燒機佔設備與時間成本，車用產品燒機費可觀，所以多久、抽多少要由品質協議決定。<span class="tag t-game">遊戲簡化</span> 橘線位置是示意。'},
  {n:'可靠度測試',draw:()=>'',ins:'把可靠度測試分到它要篩的問題',
-  a:{t:'drag',mode:'bins',bins:[{id:'b',name:'早夭缺陷'},{id:'h',name:'腐蝕、漏電'},{id:'t',name:'熱膨脹不匹配'}],
-   cards:[{txt:'Burn-in 燒機：高溫＋偏壓',bin:'b',why:'燒機篩的是早夭缺陷。'},{txt:'HTOL 高溫工作壽命試驗',bin:'b',why:'高溫長時間工作，加速暴露製造缺陷與壽命問題。'},{txt:'HAST：高溫高濕加偏壓',bin:'h',why:'濕氣加偏壓會加速腐蝕與漏電。'},{txt:'TCT 溫度循環 −55 ～ +125 °C',bin:'t',why:'反覆冷熱，考驗不同材料熱膨脹係數的匹配，會讓封裝結構龜裂或剝離。'}],doneTxt:'可靠度測試分好了。'},
-  ex:'NTP 檔案三 p.30：<b>Burn-in</b>（高溫＋偏壓，篩早夭，用在車用、工控）、<b>HAST／THB</b>（高溫高濕加偏壓，篩腐蝕、漏電，用在封膠與材料驗證）、<b>TCT</b>（−55 ～ +125 °C 反覆，篩熱膨脹匹配，用在封裝結構驗證）。條件依產品等級（消費、工業、車用）加嚴。'},
+  a:{t:'drag',mode:'bins',bins:[{id:'b',name:'早夭缺陷'},{id:'l',name:'長期壽命'},{id:'h',name:'腐蝕、漏電'},{id:'t',name:'熱膨脹不匹配'}],
+   cards:[{txt:'Burn-in 燒機：高溫＋偏壓',bin:'b',why:'燒機篩的是早夭缺陷。'},{txt:'HTOL 高溫工作壽命試驗',bin:'l',why:'HTOL 讓產品在高溫下長時間通電運作，用來推估能用多久，驗證的是長期壽命；篩早夭的是燒機。'},{txt:'HAST：高溫高濕加偏壓',bin:'h',why:'濕氣加偏壓會加速腐蝕與漏電。'},{txt:'TCT 溫度循環 −55 ～ +125 °C',bin:'t',why:'反覆冷熱，考驗不同材料熱膨脹係數的匹配，會讓封裝結構龜裂或剝離。'}],doneTxt:'可靠度測試分好了。'},
+  ex:'NTP 檔案三 p.30：<b>Burn-in</b>（高溫＋偏壓，篩早夭，用在車用、工控）、<span class="tag t-real">補充</span> <b>HTOL</b>（高溫工作壽命，長時間通電推估產品壽命，屬於產品驗證，不是出貨篩選）、<b>HAST／THB</b>（高溫高濕加偏壓，篩腐蝕、漏電，用在封膠與材料驗證）、<b>TCT</b>（−55 ～ +125 °C 反覆，篩熱膨脹匹配，用在封裝結構驗證）。條件依產品等級（消費、工業、車用）加嚴。'},
  {n:'組一顆 AI 晶片',pre:st=>{st.cw=0},draw:cowosDraw,ins:'把 2.5D 封裝由下往上組起來',
   a:{t:'drag',mode:'order',flow:1,flowPh:'最下面的放第一個',cards:CW.map((t,i)=>({txt:t,i,why:'由下往上：先有封裝基板，再放矽中介層，最後把 GPU 和 HBM 並排放在中介層上。'})),on:st=>{st.cw++},doneTxt:'2.5D 封裝組好了。'},
   ex:'NTP 檔案二 p.22、檔案三 p.31：<b>2.5D 封裝</b>把多顆晶片水平並排放在<b>矽中介層（Interposer）</b>上，透過中介層的細線路互連，再放到封裝基板上。<b>CoWoS</b> 是台積電的 2.5D 方案，是 AI GPU 搭配 HBM 的主力。為什麼突然紅？AI 晶片需要超大算力加上爆炸性的記憶體頻寬，單靠縮小電晶體已經不夠，封裝變成主戰場。'},
@@ -2481,7 +2481,7 @@ Object.assign(FIG,{
  depo:()=>`<svg viewBox="0 0 520 180">${[['CVD','氣體表面反應','#1F9D55'],['PVD','濺鍍：轟擊靶材','#E08A00'],['ALD','一次一層原子','#7A5CC9']].map(([a,b,c],i)=>`<rect x="${14+i*170}" y="24" width="150" height="130" rx="12" fill="#fff" stroke="${c}" stroke-width="2.5"/>${FT(89+i*170,52,a,'font-weight="900" font-size="18" fill="'+c+'"')}${FT(89+i*170,76,b,'font-size="12"')}<rect x="${34+i*170}" y="118" width="110" height="20" fill="#c7cdd3"/>${i===2?[0,1,2,3].map(r=>`<rect x="${34+i*170}" y="${110-r*6}" width="110" height="5" fill="${c}" opacity="${.5+r*.12}"/>`).join(''):`<rect x="${34+i*170}" y="104" width="110" height="14" fill="${c}" opacity=".6"/>`}`).join('')}${FT(260,174,'要產能選 CVD／PVD；要原子級精度選 ALD','font-size="12" fill="#5B6770"')}</svg>`,
  implanter:()=>`<svg viewBox="0 0 520 180"><rect x="20" y="40" width="60" height="40" rx="6" fill="#1F2A30"/>${FT(50,65,'離子源','fill="#fff" font-size="12"')}<path d="M80 60h70" stroke="#D64545" stroke-width="3"/><rect x="150" y="38" width="80" height="44" rx="6" fill="#fff" stroke="#1F2A30" stroke-width="2"/>${FT(190,64,'質量分析','font-size="12"')}<path d="M230 60h60" stroke="#D64545" stroke-width="3"/><rect x="290" y="38" width="80" height="44" rx="6" fill="#fff" stroke="#1F2A30" stroke-width="2"/>${FT(330,64,'加速','font-size="12"')}<path d="M370 60h70" stroke="#D64545" stroke-width="3" stroke-dasharray="6 4"/><rect x="440" y="20" width="16" height="80" fill="#c7cdd3"/>${FT(448,118,'晶圓','font-size="12"')}${FT(260,150,'能量決定深度、劑量決定濃度；之後要退火修復晶格','font-size="12" fill="#5B6770"')}</svg>`,
  cmp:()=>`<svg viewBox="0 0 520 190"><ellipse cx="200" cy="130" rx="170" ry="34" fill="#5B6770"/>${FT(200,170,'研磨墊（旋轉）','font-size="12"')}<ellipse cx="270" cy="108" rx="56" ry="14" fill="#1F2A30"/><rect x="262" y="40" width="16" height="66" fill="#1F2A30"/>${FT(330,56,'研磨頭＋晶圓（朝下）','font-size="12"')}<path d="M110 40v50" stroke="#00A3A3" stroke-width="4"/>${FT(110,30,'研磨液 Slurry','font-size="12" fill="#00A3A3"')}${FT(430,120,'化學＋機械','font-weight="800"')}${FT(430,140,'把表面磨平','font-size="12"')}</svg>`,
- interconnect:()=>{const L=[['最上層金屬（厚銅）','#C2571B',22],['介電層 low-k','#bfe0c4',16],['中層金屬 M2～M8','#E08A00',26],['介電層＋接觸孔 Via','#bfe0c4',18],['第一層金屬 M1','#E08A00',12],['電晶體層','#FBE6E6',22],['矽基板＋井區','#c7cdd3',24]];let y=10;
+ interconnect:()=>{const L=[['最上層金屬（厚銅）','#C2571B',22],['介電層 low-k','#bfe0c4',16],['中層金屬 M2～M8','#E08A00',26],['介電層＋介層孔 Via','#bfe0c4',18],['第一層金屬 M1','#E08A00',12],['電晶體層','#FBE6E6',22],['矽基板＋井區','#c7cdd3',24]];let y=10;
   return `<svg viewBox="0 0 520 190">${L.map(([t,c,h])=>{const r=`<rect x="130" y="${y}" width="260" height="${h}" fill="${c}" stroke="#fff"/>${FT(260,y+h/2+4,t,'font-size="11" font-weight="700"')}`;y+=h+2;return r}).join('')}${FT(64,40,'愈上層愈粗','font-size="11" fill="#5B6770"')}${FT(64,56,'（供電）','font-size="11" fill="#5B6770"')}${FT(456,150,'愈下層愈細','font-size="11" fill="#5B6770"')}${FT(456,166,'（訊號）','font-size="11" fill="#5B6770"')}</svg>`},
 });
 const L2=[
@@ -2556,10 +2556,10 @@ const L2=[
   nums:[['三個調和變數','研磨液、研磨墊、下壓力','book']],
   pe:'CMP 是「看不見良率」的站：磨過頭與磨不夠的損失常延到後段才爆，需要最嚴密的 SPC 與首件檢查（NTP 檔案三 p.17）。',src:['f2','f3'],cap:'CMP 機台的構造。'},
  {id:'interconnect',slot:[5,'t'],zh:'多層金屬內連線',en:'Multilevel Interconnect',ab:'BEOL / ILD',
-  d:'電晶體之間的「馬路」：用銅走線、一層層堆疊，層數可達十幾層，層與層之間用介電層隔開、用接觸孔連通。',
+  d:'電晶體之間的「馬路」：用銅走線、一層層堆疊，層數可達十幾層，層與層之間用介電層隔開、用介層孔（Via）連通。',
   use:'把數十億顆電晶體連成電路，並把電源送到每一處。',
   err:'空洞（Void）、接觸孔對不準、短路；平坦度不夠會讓金屬填不滿（NTP 檔案三 p.17）。',rel:['cmp','depo'],
-  how:['在介電層挖出溝槽與接觸孔。','鋪阻障層，再填滿銅。','CMP 磨掉多餘的銅。','重複往上蓋下一層。'],
+  how:['在介電層挖出溝槽與介層孔。','鋪阻障層，再填滿銅。','CMP 磨掉多餘的銅。','重複往上蓋下一層。'],
   nums:[['金屬層數','可達十幾層','book'],['層間介電層','low-k（減少延遲）','book'],['閘極介電層','high-k（減少漏電）','book']],
   pe:'愈上層線愈粗（供電）、愈下層愈細（訊號）；先進製程的決勝點，就在最下面那兩層做得多細（NTP 檔案二 p.16）。',src:['f2'],cap:'元件層與多層金屬的垂直堆疊。'},
 ];
@@ -2567,7 +2567,7 @@ for(const x of L2){x.fl=2;const[i,r]=x.slot;x.box=r==='t'?[+((i*114+6)/8).toFixe
 for(const[id,zh,en,d,rel]of[
  ['cd','關鍵尺寸 CD','Critical Dimension','圖形最重要的線寬；「CD 偏大／偏小」是製程調整的日常用語（NTP 檔案二 p.11）。',['scanner','etcher']],
  ['overlay','疊對','Overlay','這一層圖形對上一層的偏移量，是微影最常見的異常之一。',['scanner','reticle']],
- ['rework','重工','Rework','光阻未硬化前發現問題，把光阻洗掉重做；進入蝕刻後就無法重工。',['track']],
+ ['rework','重工','Rework','蝕刻之前發現問題，把光阻洗掉重做；進入蝕刻後就無法重工。',['track']],
  ['selectivity','選擇比','Selectivity','要蝕掉的材料對不要蝕掉的材料的蝕刻速率比，越高越不容易傷到底層。',['etcher']],
  ['endpoint','終點偵測','Endpoint Detection','監看電漿發光訊號，被挖的材料一挖穿訊號就變，機台據此停止蝕刻。',['etcher']],
  ['plasma','電漿','Plasma','氣體被電離後的第四態，是蝕刻與 CVD 的能量來源；台灣說「電漿」，不說「等離子體」。',['etcher','depo']],
