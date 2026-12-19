@@ -3248,7 +3248,7 @@ function about(){
 /* ---------- 測試掛鉤 ---------- */
 if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,chapter,exams,examRun,ach,about,howTo,demoStart};
 if(/(^|[?&])demo/.test(location.search.slice(1)))demoStart();else home();
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!TEST)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!TEST)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}catch(e){}
 
 }
 </script>
