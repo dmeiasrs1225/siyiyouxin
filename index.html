@@ -1358,7 +1358,7 @@ function maskDraw(st){const m=st.m||0;return `<rect x="0" y="6" width="360" heig
  <g transform="translate(${60+m} 17)"><path d="M-8 0h16M0 -8v16" stroke="#FFB400" stroke-width="3"/></g>${T(300+m,21,'光罩','fs=10 fill="#fff" font-weight="700"')}
  <g transform="translate(60 ${TOP-24-st.pr-12})"><path d="M-8 0h16M0 -8v16" stroke="${Math.abs(m)<=1.5?'#1F9D55':'#D64545'}" stroke-width="3"/></g>${T(60,TOP-24-st.pr-26,'晶圓對準記號','fs=9 fill="#5B6770"')}
  ${st.beam?`<rect x="${st.win[0]}" y="28" width="${st.win[1]-st.win[0]}" height="${TOP-24-st.pr-28}" fill="#7A5CC9" opacity=".2"/>`:''}`}
-/* ===== ch3.js：第 3 章 量測、缺陷與良率（4 關） ===== */
+/* ===== ch3.js：第 3 章 量測、缺陷與良率（5 關） ===== */
 /* 晶圓圖：11×11 晶粒，依圖形決定哪些是壞晶粒 */
 function dies(){const a=[];for(let r=0;r<11;r++)for(let c=0;c<11;c++){const d=Math.hypot(r-5,c-5);if(d<=5.3)a.push({r,c,d})}return a}
 const PAT={ring:x=>x.d>=4.2,center:x=>x.d<=1.6,stripe:x=>x.r===x.c,random:x=>((x.r*7+x.c*13)%11===3)};
@@ -1392,6 +1392,20 @@ function semCD(st){const L=st.cur??120;return `<rect width="360" height="190" fi
  <line x1="131" y1="40" x2="131" y2="150" stroke="#00E0E0" stroke-width="2"/>${T(131,174,'左游標','fs=10 fill="#00E0E0"')}
  <line x1="${L}" y1="40" x2="${L}" y2="150" stroke="#FFB400" stroke-width="2.5"/>${T(L,174,'右游標','fs=10 fill="#FFB400"')}
  <rect x="232" y="44" width="116" height="26" rx="5" fill="#1F2A30"/>${T(290,62,'CD = '+((L-131)*.5).toFixed(1)+' nm','fs=12 fill="#FFB400" font-weight="800"')}`}
+
+/* 3-5：進出站顆粒比對、疊對記號 */
+const ADD=[['cln','清洗',12,8],['dep','沉積',8,11],['lit','微影',11,12],['etc','蝕刻',12,46],['cmp','CMP',46,49]];
+function adderDraw(){let s=`<rect width="360" height="220" fill="#F7F8F5"/>${T(180,16,'各站 AOI 顆粒數：進站前 vs 出站後（範例數據）','fs=10 fill="#5B6770"')}`;const y=v=>178-v*2.6;
+ s+=`<line x1="20" y1="178" x2="346" y2="178" stroke="#5B6770"/>`;
+ ADD.forEach(([id,n,a,b],k)=>{const x=26+k*64;
+  s+=`<g data-h="${id}"><rect x="${x-4}" y="24" width="60" height="190" fill="transparent"/><rect x="${x}" y="${y(a)}" width="24" height="${178-y(a)}" rx="2" fill="#9aa39b"/><rect x="${x+28}" y="${y(b)}" width="24" height="${178-y(b)}" rx="2" fill="#2F7FD1"/>${T(x+12,y(a)-4,a,'fs=10 fill="#5B6770"')}${T(x+40,y(b)-4,b,'fs=10 font-weight="800"')}${T(x+26,196,n,'fs=12 font-weight="700"')}</g>`});
+ return s+`<rect x="96" y="204" width="10" height="10" fill="#9aa39b"/>${T(130,213,'進站前','fs=10 fill="#5B6770"')}<rect x="176" y="204" width="10" height="10" fill="#2F7FD1"/>${T(210,213,'出站後','fs=10 fill="#5B6770"')}`}
+const OV0=12;
+function ovlDraw(st){const d=OV0-(st.ov||0),px=d*3;const ok=Math.abs(d)<=1.5;return `<rect width="360" height="220" fill="#F7F8F5"/>${T(180,16,'疊對量測記號（俯視，Box-in-Box）','fs=11 fill="#5B6770"')}
+ <rect x="110" y="40" width="140" height="140" fill="none" stroke="#2F7FD1" stroke-width="10"/>${T(180,198,'外框：上一層的記號','fs=10 fill="#2F7FD1"')}
+ <rect x="${150+px}" y="80" width="60" height="60" fill="none" stroke="#E08A00" stroke-width="8"/>${T(180+px,162,'內框：這一層','fs=10 fill="#a06000"')}
+ <line x1="180" y1="44" x2="180" y2="176" stroke="#1F2A30" stroke-dasharray="3 3"/>
+ ${T(180,214,'X 方向疊對偏移 '+(d>0?'+':'')+d.toFixed(1)+' nm','fs=12 font-weight="800" fill="'+(ok?'#1F9D55':'#D64545')+'"')}`}
 
 addLevels(3,[
 {id:'3-1',t:'第一關：量測站巡禮',en:'Metrology & Inspection',topics:'CD-SEM、膜厚、疊對、AOI、電性量測、無塵室等級、GR&R',
@@ -1503,8 +1517,37 @@ addLevels(3,[
   a:{t:'watch',key:'n',pts:new Array(12).fill(0),badAt:9,every:650,late:2,btn:'⛔ Hold 出貨',early:'目前 DPPM 還在 10 以下，可以正常出貨。'},
   ex:'NTP 檔案二 p.34、檔案三 p.37：任何懷疑異常的第一步是 <b>Hold</b>——凍結在製品與庫存，別讓它繼續流出去。接著照 <b>OCAP</b> 程序處理，重大客訴啟動 <b>8D</b>。注意趨勢：DPPM 在越線前幾週已經一路往上爬，好的品質工程師在「連續上升」時就會開始追查，不會等到越線才動作（第 5 章的 SPC 會教這個判讀）。'}
  ]},
+
+{id:'3-5',t:'第五關：異常追兇',en:'Excursion Tracing',topics:'Particle adder、進出站比對、MES 追溯、CD 偏移判讀、疊對修正',
+ order:'AOI 發現缺陷突然變多，疊對量測也亮紅燈。今天你是品質工程師：比對每一站進出的數據，揪出是哪一站加進來的，再把疊對修正回來。',
+ tip:'NTP 檔案二 p.17：「Particle adder 飆高」代表製程中新增的顆粒變多，要回頭找是哪一站、哪一台機台加進來的。',
+ rules:[['比對進站和出站的數字，點出加進最多顆粒的那一站',1],['追溯的步驟卡片沒有編號',1],['疊對整批往同一方向偏時，可以用曝光機參數修回來',1]],
+ learn:[['Particle adder','出站顆粒數 − 進站顆粒數；逐站比對差值，就知道是哪一站加進來的。'],['CD 偏移先分站','劑量、焦距、光阻厚度 → 微影；蝕刻速率、選擇比 → 蝕刻（NTP 檔案二 p.17）。'],['疊對的兩種處置','單片超規 → 重工；整批往同一方向偏 → 校正曝光機參數（NTP 檔案二 p.11）。']],
+ lib:['aoi','ovl','cdsem'],h:220,
+ init:()=>({ov:0}),draw:adderDraw,
+ steps:[
+ {n:'誰加了顆粒',draw:adderDraw,ins:'比對每一站「進站前」和「出站後」的顆粒數，點出加進最多顆粒的那一站',sub:'灰色是進站前、藍色是出站後。只看出站後的數字會被誤導。',
+  a:{t:'spot',bad:{etc:'蝕刻站：進站 12 顆、出站 46 顆，一站就加了 34 顆，是 Particle adder 的來源。'},ok:{cln:'清洗站出站比進站少，顆粒被洗掉了，是正常的。',dep:'沉積站只加了 3 顆，在正常範圍內。',lit:'微影站只加了 1 顆，不是兇手。',cmp:'CMP 出站數字雖然最高（49），但進站就已經有 46 顆，這站只加了 3 顆。'},doneTxt:'找到了：蝕刻站。'},
+  ex:'NTP 檔案二 p.17：現場常說「<b>Particle adder</b> 飆高」，意思是製程中新增的顆粒變多了，要回頭找是哪一站、哪一台機台加進來的。做法是比對<b>進站前</b>與<b>出站後</b>的 AOI 掃描結果：出站 − 進站＝這一站加進來的顆粒。最容易犯的錯是只看「出站後」的絕對數字——CMP 出站最高，但顆粒是前面帶過來的，真正的兇手在蝕刻。<span class="tag t-game">遊戲簡化</span> 數字是教學用範例。'},
+ {n:'追到機台',draw:()=>'',ins:'找到是蝕刻站加的顆粒。把接下來的追溯步驟依序排好',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',
+   cards:[{txt:'用 MES 查這段時間跑過蝕刻站的機台與批號',i:0,why:'先把範圍縮小：MES 記錄了每一批在哪一站、用哪台機台。'},{txt:'比對各台機台的顆粒增加數，找出異常的那一台',i:1,why:'同一站有好幾台機台，要先找出是哪一台出問題。'},{txt:'Hold 那台機台，以及它跑過的批',i:2,why:'找到異常機台就先止血，別讓它繼續加顆粒、異常品繼續往下流。'},{txt:'清機保養後，確認數據回到正常才復機',i:3,why:'對策要用數據驗證有效，才能讓機台重新上線。'}],doneTxt:'追溯步驟排好了。'},
+  ex:'追溯靠的是 <b>MES（製造執行系統）</b>：每一批貨在哪一站、用哪台機台、哪個 Recipe、結果如何都記錄在裡面（NTP 檔案五結業測驗卷）。流程是<b>縮小範圍 → 鎖定機台 → Hold 止血 → 處置 → 驗證後復機</b>，和第 5 章的異常時鐘一樣：先別讓問題繼續流出去，再找真因。'},
+ {n:'CD 偏移是誰',draw:()=>'',ins:'CD-SEM 量到線寬偏大。把可能的原因分到「微影」或「蝕刻」',sub:'先分清楚是哪一站，才知道去找誰。',
+  a:{t:'drag',mode:'bins',bins:[{id:'l',name:'微影造成'},{id:'e',name:'蝕刻造成'}],
+   cards:[{txt:'曝光劑量跑掉',bin:'l',why:'曝光劑量決定線寬，是微影的參數。'},{txt:'焦距沒對好',bin:'l',why:'焦距是曝光機的參數，屬於微影。'},{txt:'光阻塗得不均勻',bin:'l',why:'光阻厚度不均會讓線寬不一致，發生在微影的塗佈步驟。'},{txt:'蝕刻速率變了',bin:'e',why:'蝕刻速率是蝕刻機的參數。'},{txt:'選擇比下降',bin:'e',why:'選擇比是蝕刻對不同材料的「吃速差」，屬於蝕刻。'},{txt:'側蝕讓線條變形',bin:'e',why:'側蝕是蝕刻往旁邊吃，屬於蝕刻。'}],doneTxt:'微影和蝕刻分清楚了。'},
+  ex:'NTP 檔案二 p.17 的現場說法：「<b>CD 偏大 3 奈米</b>」「<b>CD 均勻度超標</b>」。看到 CD 偏移，先分清楚是<b>微影</b>（劑量、焦距、光阻厚度）還是<b>蝕刻</b>（速率、選擇比、側蝕）造成的。實務上會比對「顯影後」和「蝕刻後」兩個量測點：顯影後就已經偏了，問題在微影；顯影後正常、蝕刻後才偏，問題在蝕刻。'},
+ {n:'修正疊對',draw:ovlDraw,ins:'這批晶圓的疊對記號整批往右偏。左右拖動舞台調整曝光機的位移補償，讓內框回到外框正中央，再按確定',sub:'也可以用 ◀ ▶ 微調。',
+  a:{t:'align',key:'ov',mn:0,mx:24,start:0,target:OV0,tol:[.5,1.5],btn:'套用補償',fmt:v=>'補償 −'+v.toFixed(1)+' nm',
+   res:(st,v)=>{const d=OV0-v;return `剩下的偏移 ${d>0?'+':''}${d.toFixed(1)} nm。${Math.abs(d)<=.5?'內框回到正中央，下一批照新參數曝光。':Math.abs(d)<=1.5?'差一點點，還在可接受的範圍。':d>0?'補償不夠，還是偏右。':'補償過頭，變成偏左了。'}`}},
+  ex:'<b>疊對（Overlay）</b>是這一層圖形對上一層的偏移量。量測機台量上下兩層記號的中心位置，算出 X、Y 方向的偏移；NTP 檔案二 p.11：疊對超標是微影最常見的異常。偏移有規律（例如<b>整批都往同一方向偏</b>）時，通常可以用曝光機的參數修正回來，下一批就恢復正常。<span class="tag t-game">遊戲簡化</span> 真實疊對要同時看 X、Y、旋轉與放大倍率，遊戲只看 X 方向。'},
+ {n:'疊對怎麼處置',draw:()=>'',ins:'依情況判斷：該重工、校正曝光機，還是正常放行？',
+  a:{t:'drag',mode:'bins',bins:[{id:'r',name:'重工這片'},{id:'c',name:'校正曝光機參數'},{id:'p',name:'正常放行'}],
+   cards:[{txt:'只有一片疊對超規，同批其他片都正常',bin:'r',why:'單片超規：把光阻洗掉重做微影（重工），不用動機台參數。'},{txt:'顯影後量到疊對超規，還沒蝕刻',bin:'r',why:'顯影後還沒蝕刻，圖形只在光阻上，可以重工。'},{txt:'整批晶圓都往同一個方向偏',bin:'c',why:'有規律的整批偏移，代表機台參數跑掉，要校正曝光機。'},{txt:'連續幾批的偏移量一路變大',bin:'c',why:'有趨勢就是系統性的偏移，校正參數比一片片重工有效。'},{txt:'疊對在規格內，也看不出趨勢',bin:'p',why:'在規格內又沒有趨勢，是正常波動，放行。'}],doneTxt:'處置判斷完成。'},
+  ex:'疊對量測做在<b>微影後、蝕刻前</b>（NTP 檔案三 p.18），就是為了趁圖形還在光阻上時發現問題：超規就<b>重工</b>（去光阻、重新塗佈曝光），一旦蝕刻下去就回不去了。判斷原則：<b>個別超規 → 重工；整批或有趨勢的偏移 → 校正曝光機</b>，否則每一批都會再偏一次。'}
+ ]},
 ]);
-/* ===== ch4.js：第 4 章 後段封裝測試（4 關） ===== */
+/* ===== ch4.js：第 4 章 後段封裝測試（5 關） ===== */
 const PKG=['切割','挑揀','貼裝（固晶）','打線／覆晶','封膠','植球','切筋成型'];
 function pkgDraw(st){const n=st.stk||0;let s=`<rect width="360" height="190" fill="#F7F8F5"/>${T(180,16,'封裝進度：'+(n?PKG[n-1]:'晶圓'),'fs=12 font-weight="800"')}`;
  const sub=`<rect x="110" y="126" width="140" height="14" rx="2" fill="#1F9D55" opacity=".8"/>`,die=`<rect x="150" y="104" width="60" height="22" fill="#5B6770"/>`;
@@ -1543,6 +1586,28 @@ function cowosDraw(st){const n=st.cw||0;let s=`<rect width="360" height="190" fi
  if(n>=1)s+=`<rect x="40" y="150" width="280" height="26" rx="3" fill="#1F9D55"/>${T(180,168,'封裝基板','fs=11 fill="#fff" font-weight="700"')}`;
  if(n>=2)s+=`<rect x="60" y="130" width="240" height="20" fill="#9fd3e6"/>${T(180,144,'矽中介層','fs=10 font-weight="700"')}`;
  if(n>=3){s+=`<rect x="140" y="80" width="80" height="50" fill="#2F7FD1"/>${T(180,110,'GPU','fs=12 fill="#fff" font-weight="800"')}`;[[76,'HBM'],[230,'HBM']].forEach(([x,t])=>{for(let k=0;k<4;k++)s+=`<rect x="${x}" y="${118-k*11}" width="54" height="10" fill="#E08A00" stroke="#fff"/>`;s+=T(x+27,70,t,'fs=11 font-weight="800"')})}
+ return s}
+
+/* 4-5：X 光影像、切筋成型 */
+function xrayDraw(){const g='#2a2f33';let s=`<rect width="360" height="230" fill="#14181b"/>${T(180,16,'X 光檢查：看穿封膠的內部影像（示意圖）','fs=10 fill="#cfd6da"')}`;
+ const leads=[[40,60],[40,100],[40,140],[320,60],[320,100],[320,140]];
+ s+=`<g data-h="lead"><rect x="14" y="40" width="44" height="130" fill="transparent"/>${leads.slice(0,3).map(([x,y])=>`<rect x="${x-22}" y="${y-8}" width="40" height="16" fill="#cfd6da" opacity=".85"/>`).join('')}</g>`;
+ s+=leads.slice(3).map(([x,y])=>`<rect x="${x-18}" y="${y-8}" width="40" height="16" fill="#cfd6da" opacity=".85"/>`).join('');
+ s+=`<rect x="120" y="54" width="120" height="100" fill="#6f7a82"/><rect x="132" y="64" width="96" height="80" fill="#9aa5ad"/>`;
+ s+=`<g data-h="void"><rect x="150" y="84" width="46" height="44" fill="transparent"/><circle cx="162" cy="96" r="6" fill="#eef3f6"/><circle cx="180" cy="112" r="9" fill="#eef3f6"/><circle cx="170" cy="120" r="4" fill="#eef3f6"/></g>`;
+ const pads=[[138,70],[138,104],[138,138],[222,70],[222,104],[222,138]];
+ pads.forEach(([x,y],k)=>{const[lx,ly]=leads[k];const tx=k<3?lx+18:lx-18;
+  if(k===4)s+=`<g data-h="wire"><rect x="${Math.min(x,tx)-4}" y="${y-14}" width="${Math.abs(tx-x)+8}" height="26" fill="transparent"/><path d="M${x} ${y}L${x+(tx-x)*.42} ${y+(ly-y)*.42}" stroke="#f2f5f7" stroke-width="2"/><path d="M${x+(tx-x)*.62} ${y+(ly-y)*.62}L${tx} ${ly}" stroke="#f2f5f7" stroke-width="2"/></g>`;
+  else s+=`<path d="M${x} ${y}L${tx} ${ly}" stroke="#f2f5f7" stroke-width="2"/>`;
+  s+=`<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="#f2f5f7"/>`});
+ s+=`<g data-h="pad"><rect x="214" y="58" width="18" height="18" fill="transparent"/></g>`;
+ return s+T(180,190,'晶粒（灰）＋ 金線（白線）＋ 導線架（左右）','fs=10 fill="#cfd6da"')+T(180,210,'點出異常；焊墊、導線架是正常結構','fs=10 fill="#9aa5ad"')}
+function trimDraw(st){const c=st.trim||[];let s=`<rect width="360" height="200" fill="#F7F8F5"/>${T(180,16,'切筋成型：切斷連接引腳的連筋（Dam Bar）','fs=11 fill="#5B6770"')}<rect x="130" y="30" width="100" height="64" rx="4" fill="#1F2A30"/>${T(180,67,'封膠本體','fs=11 fill="#cfd6da"')}`;
+ for(let k=0;k<4;k++){const x=142+k*25;s+=`<rect x="${x}" y="94" width="8" height="62" fill="#9aa39b"/>`;
+  if(k<3){const g=c[k],bx=x+8;s+=g?`<rect x="${bx}" y="122" width="17" height="7" fill="${g>1?'#F7F8F5':'#9aa39b'}"/>`+(g===1?`<path d="M${bx+3} 129l5 8l5-8" fill="#D64545"/>`+T(bx+8,150,'毛邊','fs=9 fill="#D64545" font-weight="700"'):''):`<rect x="${bx}" y="122" width="17" height="7" fill="#9aa39b"/>`}}
+ s+=`<rect x="132" y="122" width="10" height="7" fill="#9aa39b"/><rect x="217" y="122" width="12" height="7" fill="#9aa39b"/>${T(274,129,'← 連筋','fs=10 fill="#5B6770"')}`;
+ const n=c.length;if(n<3)s+=`<path d="M${158+n*25} 100l0 14" stroke="#E08A00" stroke-width="3"/><path d="M${152+n*25} 112l6 8 6-8z" fill="#E08A00"/>${T(158+n*25,172,'↑ 切這裡','fs=10 fill="#a06000" font-weight="700"')}`;
+ else s+=T(180,180,c.every(g=>g>1)?'切得乾淨，引腳整齊':'有毛邊：焊上電路板時可能接不好或短路','fs=11 font-weight="700" fill="'+(c.every(g=>g>1)?'#1F9D55':'#D64545')+'"');
  return s}
 
 addLevels(4,[
@@ -1653,8 +1718,32 @@ addLevels(4,[
     {txt:'晶片直接垂直堆疊',bin:'3',why:'垂直堆疊是 3D。'},{txt:'銅對銅混合鍵合，省掉中介層',bin:'3',why:'Hybrid Bonding 讓晶片直接垂直接合，是 3D。'},{txt:'HBM 內部多層 DRAM 用 TSV 垂直互連',bin:'3',why:'HBM 本身是多層 DRAM 的 3D 堆疊，用矽穿孔（TSV）互連。'}],doneTxt:'2.5D 與 3D 分清楚了。'},
   ex:'NTP 檔案二 p.22、檔案三 p.31：<b>2.5D</b> 晶片水平並排在矽中介層上；<b>3D</b> 晶片直接垂直堆疊，用<b>矽穿孔（TSV）</b>或銅對銅<b>混合鍵合（Hybrid Bonding）</b>互連，更薄、更快，但對準與熱管理難度倍增。<b>HBM</b> 把多層 DRAM 垂直堆疊、用 TSV 互連——也就是第 1 章那顆 1T1C 的 DRAM，一層層疊起來。先進封裝的本質，是把前段等級的精度搬到後段，這也是封測廠與晶圓廠界線正在模糊的原因。'}
  ]},
+
+{id:'4-5',t:'第五關：看不見的缺陷',en:'Hidden Defects & Final Checks',topics:'X 光檢查、開路／短路測試、HAST 與 TCT、切筋成型、各站缺陷',
+ order:'封裝好的晶片外表看起來都一樣，缺陷卻可能藏在封膠裡面。今天你要用 X 光、電性測試和可靠度試驗，把看不見的缺陷找出來，再親手完成最後一站。',
+ tip:'NTP 檔案三 p.27：每一站都有自己的典型缺陷；看不見的，就要靠檢測與試驗讓它現形。',
+ rules:[['在 X 光影像上點出缺陷，正常結構不要誤判',1],['把缺陷分給最能抓到它的檢測方法',1],['切筋要抓準時機，切偏會留下毛邊',1]],
+ learn:[['X 光看內部','黏著空洞、斷線藏在封膠裡，外觀看不到，要靠 X 光檢查。'],['開路／短路測試','FT 的第一道關卡，先把斷線、假焊、短路抓出來（NTP 檔案二 p.24）。'],['用試驗逼缺陷現形','氣泡讓濕氣進入 → HAST；材料熱膨脹不匹配 → TCT（NTP 檔案三 p.30）。']],
+ lib:['diebond','ftest','burnin'],h:230,
+ init:()=>({trim:[]}),draw:xrayDraw,
+ steps:[
+ {n:'X 光檢查',draw:xrayDraw,ins:'在 X 光影像上點出兩個缺陷',sub:'X 光能穿透封膠，看到裡面的晶粒、金線和銀膠。',
+  a:{t:'spot',bad:{void:'黏著空洞：晶粒下方銀膠裡的氣泡，在 X 光影像上是一團一團的圓點。空洞會讓導熱變差，晶片局部過熱。',wire:'斷線：這條金線中間斷開了，電性測試會變成開路。'},ok:{lead:'這是導線架的引腳，正常結構。',pad:'這是晶粒上的焊墊，金線就打在這裡，是正常的。'},doneTxt:'兩個藏在封膠裡的缺陷都找到了。'},
+  ex:'<b>固晶</b>時銀膠裡如果包進氣泡，會形成<b>黏著空洞</b>，讓晶片局部過熱；<b>打線</b>站的斷線、假焊則會變成開路（NTP 檔案三 p.27）。這些缺陷都被封膠包住，外觀檢查看不到，可以用 <b>X 光</b>檢查。<span class="tag t-game">遊戲簡化</span> 影像是示意圖。'},
+ {n:'用什麼抓',draw:()=>'',ins:'把缺陷分給最能抓到它的檢測方法',
+  a:{t:'drag',mode:'bins',bins:[{id:'x',name:'X 光檢查'},{id:'o',name:'開路／短路測試'},{id:'h',name:'HAST 高溫高濕'},{id:'t',name:'TCT 溫度循環'}],
+   cards:[{txt:'銀膠裡的黏著空洞',bin:'x',why:'空洞藏在晶粒下方，電性不一定馬上異常，要用 X 光看。'},{txt:'金線斷線、假焊',bin:'o',why:'斷線、假焊會讓訊號接不通，開路測試會抓到。'},{txt:'相鄰兩條金線碰在一起',bin:'o',why:'兩條線碰在一起就是短路，短路測試會抓到。'},{txt:'封膠氣泡讓濕氣滲進去',bin:'h',why:'濕氣加偏壓會加速腐蝕與漏電，HAST 會讓它現形。'},{txt:'材料熱膨脹不匹配，冷熱後剝離',bin:'t',why:'反覆冷熱（−55～+125 °C）會讓熱膨脹不同的材料剝離、龜裂。'}],doneTxt:'每種缺陷都有對應的抓法。'},
+  ex:'<b>開路／短路測試</b>是 FT 的第一道關卡（NTP 檔案二 p.24），斷線、假焊、短路先在這裡被抓出來。有些缺陷當下電性正常，要靠可靠度試驗逼它現形：<b>HAST</b>（高溫高濕加偏壓）抓腐蝕與漏電，封膠氣泡常在這裡現形；<b>TCT</b>（−55～+125 °C 反覆）抓熱膨脹不匹配造成的剝離與龜裂（NTP 檔案三 p.30）。'},
+ {n:'切筋成型',pre:st=>{st.trim=[]},draw:trimDraw,ins:'指針進綠區時按下，切斷引腳之間的連筋。共 3 刀',sub:'切偏了會留下毛邊。',
+  a:{t:'timing',n:3,zone:[.42,.58],speed:.9,up:.12,btn:'按下切筋',hit:(st,k,g)=>{st.trim.push(g)},doneTxt:'連筋切完了'},
+  ex:'<span class="tag t-real">補充</span> 封膠時，導線架的引腳之間有一條<b>連筋（Dam Bar）</b>把它們連在一起，擋住封膠往外流。<b>切筋成型</b>是封裝的最後一站：切掉連筋、把引腳彎成需要的形狀，接著印字、檢查、出貨。NTP 檔案三 p.27 列出這站的常見缺陷：<b>腳距偏移、毛邊</b>，會讓晶片焊不上電路板或短路。'},
+ {n:'缺陷對站別',draw:()=>'',ins:'把缺陷分到最可能發生的站別',sub:'4-1 練過切割、固晶、打線、封膠，這次補上另外三站。',
+  a:{t:'drag',mode:'bins',bins:[{id:'p',name:'挑揀'},{id:'w',name:'打線／覆晶'},{id:'t',name:'切筋成型'}],
+   cards:[{txt:'晶粒放偏',bin:'p',why:'挑揀機吸起晶粒放進流程時放偏了。'},{txt:'漏放晶粒',bin:'p',why:'挑揀站該放的晶粒沒放到。'},{txt:'短路',bin:'w',why:'打線時兩條線碰在一起，或覆晶凸塊連在一起，都會短路。'},{txt:'假焊',bin:'w',why:'接合時沒焊牢，看起來接上了、其實接觸不良。'},{txt:'腳距偏移',bin:'t',why:'引腳彎折成型時位置跑掉。'},{txt:'毛邊',bin:'t',why:'切筋時沒切乾淨留下的殘邊。'}],doneTxt:'封裝七站的缺陷都認得了。'},
+  ex:'NTP 檔案三 p.27 的封裝缺陷表：切割（崩邊、裂片）、<b>挑揀（放偏、漏放）</b>、固晶（黏著空洞、偏移）、<b>打線／覆晶（斷線、短路、假焊）</b>、封膠（氣泡、裂膠）、<b>切筋成型（腳距偏移、毛邊）</b>。封裝廠的競爭力＝各站良率連乘，看到缺陷先知道去哪一站找，就能少走很多冤枉路。'}
+ ]},
 ]);
-/* ===== ch5.js：第 5 章 品質與生產管理（4 關） ===== */
+/* ===== ch5.js：第 5 章 品質與生產管理（5 關） ===== */
 const SPC1=[50,51,49,52,48,50,53,49,51,58,50,49],SPC2=[50,47,52,49,51,48,51,52,51,53,52,51,52,51,53],SPC3=[50,49,51,48,50,47,48,49,50,52,53,55,51,50];
 function spcDraw(D,n,title){const y=v=>150-(v-40)*6.2;let s=`<rect width="360" height="200" fill="#F7F8F5"/><rect x="34" y="20" width="316" height="150" fill="#fff" stroke="#c9cfc6"/>${T(190,14,title,'fs=10 fill="#5B6770"')}`;
  [[56,'UCL','#D64545'],[50,'CL','#1F9D55'],[44,'LCL','#D64545']].forEach(([v,t,c])=>{s+=`<line x1="34" y1="${y(v)}" x2="350" y2="${y(v)}" stroke="${c}" stroke-width="${t==='CL'?1.5:2}" ${t==='CL'?'':'stroke-dasharray="6 4"'}/>`+T(18,y(v)+4,t,'fs=9 fill="'+c+'" font-weight="700"')});
@@ -1684,6 +1773,15 @@ function littleDraw(st){const w=Math.round(st.wip),ct=w/5;let s=`<rect width="36
  for(let k=0;k<Math.min(w,120);k++)s+=`<rect x="${20+(k%30)*10.6}" y="${34+Math.floor(k/30)*14}" width="8" height="10" rx="1.5" fill="${k<60?'#2F7FD1':'#D64545'}"/>`;
  s+=`<rect x="20" y="104" width="320" height="16" rx="8" fill="#e7e9e3"/><rect x="20" y="104" width="${Math.min(320,ct/24*320)}" height="16" rx="8" fill="${ct<=12?'#1F9D55':'#D64545'}"/><line x1="${20+12/24*320}" y1="98" x2="${20+12/24*320}" y2="126" stroke="#1F2A30" stroke-width="2"/>${T(20+12/24*320,140,'客戶要求 12 小時','fs=10 font-weight="700"')}`;
  return s+T(180,172,`WIP ${w} 批 ÷ 5 批/小時 ＝ Cycle Time ${ct.toFixed(1)} 小時`,'fs=13 font-weight="800" fill="'+(ct<=12?'#1F9D55':'#D64545')+'"')+T(180,192,'每個方塊是一批在製品','fs=10 fill="#5B6770"')}
+
+/* 5-5：換線時間佔比 */
+function smedDraw(st){const m=st.co,tot=1200,co=m*3,pct=co/tot*100,ok=pct<=5;const W=320,cw=Math.max(2,co/tot*W);
+ return `<rect width="360" height="190" fill="#F7F8F5"/>${T(180,18,'瓶頸站每天可用 1,200 分鐘，要換線 3 次（範例數據）','fs=10 fill="#5B6770"')}
+ <rect x="20" y="50" width="${W-cw}" height="40" fill="#1F9D55"/>${T(20+(W-cw)/2,75,'生產','fs=12 fill="#fff" font-weight="700"')}
+ <rect x="${20+W-cw}" y="50" width="${cw}" height="40" fill="#D64545"/>${T(Math.min(318,20+W-cw/2),108,'換線 '+co.toFixed(0)+' 分','fs=10 fill="#D64545" font-weight="700"')}
+ <line x1="${20+W*.95}" y1="42" x2="${20+W*.95}" y2="98" stroke="#1F2A30" stroke-width="2" stroke-dasharray="4 3"/>${T(20+W*.95,38,'5%','fs=10 font-weight="800"')}
+ ${T(180,140,'每次換線 '+m.toFixed(1)+' 分 × 3 次 ＝ '+co.toFixed(0)+' 分','fs=12 font-weight="700"')}
+ ${T(180,166,'佔瓶頸站可用時間 '+pct.toFixed(1)+'%','fs=13 font-weight="800" fill="'+(ok?'#1F9D55':'#D64545')+'"')}`}
 
 addLevels(5,[
 {id:'5-1',t:'第一關：SPC 即時監控',en:'Statistical Process Control',topics:'規格線、管制線、自然公差、出界、連續同側、連續遞增、共同原因與特殊原因',
@@ -1769,7 +1867,7 @@ addLevels(5,[
  ]},
 
 {id:'5-4',t:'第四關：利特爾法則與異常時鐘',en:"Little's Law & Abnormality Handling",topics:'WIP、Cycle Time、利特爾法則、Hold／OCAP／8D、特採',
- order:'最後一關！業務問「這批多久能出貨」，主管說「料多才安心」，客訴又剛好打進來。今天你要用利特爾法則回答交期，再照異常時鐘把客訴處理好。',
+ order:'業務問「這批多久能出貨」，主管說「料多才安心」，客訴又剛好打進來。今天你要用利特爾法則回答交期，再照異常時鐘把客訴處理好。',
  tip:'NTP 檔案二 p.37：產出率不變時，WIP 堆愈高、Cycle Time 就愈長——「堆料趕工」通常是反效果。',
  rules:[['拖動舞台調整在製品數量',1],['異常處理的步驟卡片沒有編號',1],['特採是例外，不是常態',1]],
  learn:[['利特爾法則','WIP ＝ 產出率 × Cycle Time；產出率不變時，少堆料就是在縮短交期。'],['異常時鐘','發現 → Hold 止血 → OCAP 處置 → 8D 找真因 → 驗證 → 結案回寫標準（NTP 檔案五 p.15）。'],['特採的界線','規格外但客戶書面同意的放行；要有期限、有數量；安全、法規、可靠度項目不可特採。']],
@@ -1791,6 +1889,36 @@ addLevels(5,[
   a:{t:'drag',mode:'bins',bins:[{id:'y',name:'可以評估特採'},{id:'n',name:'不該特採'}],
    cards:[{txt:'外觀輕微瑕疵，不影響功能，客戶書面同意',bin:'y',why:'外觀與次要參數才可能談，而且要客戶書面同意。'},{txt:'次要量測項目，單一客戶、限量批',bin:'y',why:'影響範圍小、有期限有數量，可以評估。'},{txt:'車用產品的安全關鍵特性超規',bin:'n',why:'安全、法規項目不可特採。'},{txt:'可靠度關鍵特性不合格',bin:'n',why:'可靠度關鍵特性不可特採。'},{txt:'沒有期限、沒有數量上限的特採',bin:'n',why:'NTP 檔案三 p.38：特採開了沒有期限與數量上限，就是品質管理的破口。'}],doneTxt:'特採的界線清楚了。'},
   ex:'NTP 檔案三 p.38、檔案四 p.31：<b>特採（Deviation）</b>是產品某項參數在規格外，但經評估不影響功能或可靠度，<b>經客戶書面同意</b>後放行，本質是用文件化的風險承擔換取交期與成本。<b>安全與法規項目不可特採</b>；外觀與次要參數才可能談；而且要有期限、有數量。每一筆特採都要能回答：「若客訴發生，我們拿得出什麼證據證明當時的評估是對的？」順序也不能錯：還沒止血就在想特採，等於把風險留給客戶去踩。'}
+ ]},
+
+{id:'5-5',t:'第五關：讓改善持續轉動',en:'6M, PDCA & Continuous Improvement',topics:'人機料法環測、PDCA、Cpk 與 Ppk、SMED 快速換線、指標互相牽動',
+ order:'最後一關！異常處理完、交期也穩了，但三個月後同樣的問題會不會再回來？今天你要學會讓改善持續轉動：找對原因、跑完 PDCA，並把有效的做法留下來。',
+ tip:'NTP 檔案五 p.6：管理循環有沒有在轉，看一件事——上一季改善過的問題，SOP 裡找不找得到痕跡。',
+ rules:[['把原因分到人、機、料、法、環、測',1],['PDCA 的卡片沒有編號',1],['換線時間要壓到瓶頸站可用時間的 5% 以內',1]],
+ learn:[['人機料法環測','製程管理的六大對象，每一項都要有 Owner 與指標（NTP 檔案五 p.5）。'],['PDCA 最常漏掉 A','有效的做法要回寫 SOP，不然經驗跟著人走，異常會再回來。'],['看整體、看長期','Cpk 看潛能、Ppk 看實績（NTP 檔案四 p.26）；只衝單一指標，會拖垮其他指標。']],
+ lib:['mgmt','ppk','bottleneck'],h:190,
+ init:()=>({co:30}),draw:smedDraw,
+ steps:[
+ {n:'人機料法環測',draw:()=>'',ins:'把異常的原因分到六大管理對象',
+  a:{t:'drag',mode:'bins',bins:[{id:'m',name:'人'},{id:'c',name:'機'},{id:'l',name:'料'},{id:'f',name:'法'},{id:'e',name:'環'},{id:'s',name:'測'}],
+   cards:[{txt:'新人還沒受訓就上線操作',bin:'m',why:'訓練與紀律屬於「人」。'},{txt:'機台故障間隔（MTBF）越來越短',bin:'c',why:'設備的狀態屬於「機」。'},{txt:'用了過期的來料',bin:'l',why:'來料與效期屬於「料」。'},{txt:'照到舊版的 SOP 與 Recipe',bin:'f',why:'作業方法、SOP、Recipe 屬於「法」。'},{txt:'無塵室溫濕度飄移',bin:'e',why:'潔淨度、溫濕度屬於「環」。'},{txt:'量具 %GR&R 超過 30%',bin:'s',why:'量測系統可不可信屬於「測」。'}],doneTxt:'六大對象分清楚了。'},
+  ex:'NTP 檔案五 p.5：製程工程師解決「這站怎麼做」，<b>製程管理</b>回答「每天怎麼讓它穩定重複」。管理的六大對象是<b>人、機、料、法、環、測</b>：人（訓練、紀律）、機（OEE、MTBF）、料（來料、效期）、法（SOP、Recipe）、環（潔淨度、溫濕度）、測（GR&R、漏檢），每一項都要有 Owner 與指標。找異常原因時，把六項各問一遍，就不容易漏掉。'},
+ {n:'跑一圈 PDCA',draw:()=>'',ins:'把改善循環 PDCA 的四個步驟依序排好',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',
+   cards:[{txt:'P 計畫：定數字目標、找出差距',i:0,note:'Plan',why:'先知道要改善到多少、現在差多少。'},{txt:'D 執行：照計畫做、留下紀錄',i:1,note:'Do',why:'有計畫才執行，而且要留紀錄才能查核。'},{txt:'C 查核：用數據對照目標',i:2,note:'Check',why:'做完要用數據確認有沒有效。'},{txt:'A 處置：有效就回寫標準，無效再循環',i:3,note:'Act',why:'最後一步把有效的做法寫進 SOP，循環才算轉完。'}],doneTxt:'PDCA 轉完一圈。'},
+  ex:'<b>PDCA</b>：P 計畫（定數字目標、找差距）→ D 執行（照計畫做、留紀錄）→ C 查核（用數據對照目標）→ A 處置（有效就回寫標準，無效再循環）。最常漏掉的是 <b>A</b>：NTP 檔案五結業測驗卷的情境——改善案結案三個月後同樣的異常又發生，回頭查，SOP 完全沒改。沒回寫標準，經驗就跟著人走，人一換，問題就回來了。'},
+ {n:'Cpk 還是 Ppk',draw:()=>'',ins:'客戶問：「報告上的是 Cpk 還是 Ppk？」把描述分到正確的指標',
+  a:{t:'drag',mode:'bins',bins:[{id:'c',name:'Cpk（潛能）'},{id:'p',name:'Ppk（實績）'}],
+   cards:[{txt:'用組內 σ 計算',bin:'c',why:'Cpk 用組內 σ，看製程受控時的潛能。'},{txt:'量產例行監控，要求 ≥ 1.33',bin:'c',why:'量產監控看 Cpk ≥ 1.33。'},{txt:'用整體 σ 計算，含長期漂移',bin:'p',why:'Ppk 用全部資料算整體 σ，看實際表現。'},{txt:'新產品試產、PPAP，要求 ≥ 1.67',bin:'p',why:'試產與汽車業 PPAP 看 Ppk ≥ 1.67。'},{txt:'數值通常比較小',bin:'p',why:'整體 σ ≥ 組內 σ，所以 Ppk 通常比 Cpk 小。'}],doneTxt:'Cpk 和 Ppk 分清楚了。'},
+  ex:'NTP 檔案四 p.26：Cpk 和 Ppk 公式一樣，差在 σ 怎麼估。<b>Cpk</b> 用組內 σ（受控下的潛能），量產例行監控看 ≥ 1.33；<b>Ppk</b> 用整體 σ（含長期漂移的實績），試產、汽車業 PPAP 看 ≥ 1.67。兩者差距大，代表製程有長期漂移。客戶審規格書時第一句會先問：「你要的是 Cpk 還是 Ppk？σ 用哪一種算法？」'},
+ {n:'縮短換線',draw:smedDraw,ins:'瓶頸站每天換線 3 次。左右拖動舞台縮短「每次換線時間」，找出讓換線佔比剛好降到 5% 的時間，再按確定',sub:'也可以用 ◀ ▶ 微調。',
+  a:{t:'align',key:'co',mn:0,mx:40,start:30,target:20,tol:[.5,1.5],btn:'確定換線時間',fmt:v=>'每次 '+v.toFixed(1)+' 分',
+   res:(st,v)=>`每次 ${v.toFixed(1)} 分 → 佔 ${(v*3/1200*100).toFixed(1)}%。${v>20.5?'還超過 5%，瓶頸站的寶貴時間仍被換線吃掉。':v<18.5?'達標了，但壓得比需要的更多，改善成本也更高。':'剛好降到 5%：每次換線 20 分鐘。'}`},
+  ex:'瓶頸站停一分鐘，全線就少一分鐘的產出（第三關學過）。NTP 檔案三 p.23：如果<b>換線時間佔瓶頸站可用時間超過 5%</b>，用 <b>SMED 快速換線</b>縮短換線，通常比買新機划算。SMED 的做法是把換線的「內部作業」（一定要停機才能做）盡量改成「外部作業」（機台還在跑時先準備好）。這題：1,200 × 5% ＝ 60 分鐘，分給 3 次換線，每次要壓到 20 分鐘。<span class="tag t-game">遊戲簡化</span> 數字是範例。'},
+ {n:'指標互相牽動',draw:()=>'',ins:'為了衝月產能，主管決定延後所有設備的月保養。這些指標會怎麼變？',
+  a:{t:'drag',mode:'bins',bins:[{id:'u',name:'短期看起來變好'},{id:'d',name:'接下來會變差'}],
+   cards:[{txt:'本月的產出（機台不用停下來保養）',bin:'u',why:'少了保養停機，這個月的產出確實會多一點。'},{txt:'MTBF（平均故障間隔）',bin:'d',why:'沒保養，機台更容易故障，故障間隔變短。'},{txt:'OEE（故障停機增加之後）',bin:'d',why:'故障停機變多，稼動率下降，OEE 跟著變差。'},{txt:'良率',bin:'d',why:'帶病運轉的機台更容易做出不良品。'},{txt:'交期穩定度',bin:'d',why:'突然故障會讓產線停擺，交期反而更難掌握。'}],doneTxt:'只看一個指標，會傷到其他指標。'},
+  ex:'NTP 檔案五結業測驗卷的情境：延後保養短期衝了產能，卻會拉低 <b>MTBF、OEE、良率</b>——指標彼此牽動，只看一項會傷到其他項。這就是<b>指標樹</b>的用意：把各項指標放在同一張圖上看，一個決策下去，先想它會牽動哪些指標。第三關也學過：瓶頸站要「不讓它帶病運轉」（NTP 檔案五 p.22）。恭喜你走完五座島，矽憶猶新！'}
  ]},
 ]);
 /* ===== lib1.js：知識晶圓廠 1F 與圖鑑 ===== */
@@ -2315,14 +2443,17 @@ const EXPK={
  '3-2':[['外圈一圈不良：先懷疑電漿均勻性、邊緣溫度。','S'],['中央一團不良：先懷疑噴頭、氣流、旋塗。','S'],['排成一條線：先懷疑掃描、載台、光罩。','S'],['不良的「長相」會指向不同的製程原因。','wafermap'],['某個 Bin 突然飆高＝新的失效模式，優先調查。','S']],
  '3-3':[['累積良率是各站相乘：每站都要接近 100%。','yield'],['先攻瀑布圖裡最高的那根柱子。','waterfall'],['依損失大小排序，資源投在最大項。','waterfall'],['良率＝通過數 ÷ 投入數；先問分母和定義。','yield']],
  '3-4':[['DPPM＝客退不良 ÷ 出貨數 × 一百萬。','dppm'],['σ 越高、不良越少；但有兩種算法，要先講清楚。','dppm'],['車規 ≤ 10 DPPM：剛好 10 雖然符合，但沒有緩衝。','dppm'],['DPPM 一路往上爬時就要追查，越線就 Hold。','a_spc']],
+ '3-5':[['出站 − 進站＝這一站加進的顆粒；只看出站數字會抓錯兇手。','aoi'],['用 MES 縮小範圍 → 鎖定機台 → Hold → 驗證後才復機。','S'],['劑量、焦距、光阻 → 微影；速率、選擇比、側蝕 → 蝕刻。','cdsem'],['整批往同一方向偏，調曝光機參數就能修回來。','ovl'],['單片超規重工；整批或有趨勢的偏移校正曝光機。','ovl']],
  '4-1':[['封裝七字訣：切、挑、貼、接、包、球、成型。','molding'],['沿著切割道切；切偏會崩邊。','dicing'],['CP 打墨點的壞晶粒不進封裝，省成本。','diebond'],['固晶要對準，銀膠也負責導熱。','diebond'],['封膠把晶粒與金線包起來保護。','molding'],['看到缺陷，先知道去哪一站找。','molding']],
  '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','flipchip']],
  '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','ftest'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','ftest']],
  '4-4':[['燒機讓產品在出貨前跑完早夭期。','a_bath'],['燒機篩早夭、HAST 篩腐蝕漏電、TCT 篩熱膨脹不匹配。','burnin'],['2.5D：GPU 與 HBM 並排放在矽中介層上。','adv'],['2.5D 並排；3D 垂直堆疊（HBM 就是 3D 的 DRAM）。','a_hbm']],
+ '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
  '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','spc'],['連續 6 點一路上升，代表有趨勢。','spc'],['共同原因改系統；特殊原因要立刻找出來。','spc']],
  '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','cpk'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
  '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','oee'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
  '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','anomaly'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
+ '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','mgmt'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','mgmt'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','ppk'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','bottleneck']],
 };
 function expFig(id,i){const e=(EXPK[id]||[])[i];if(!e)return '';const f=e[1];
   if(f==='S'){const sv=$('#sv');if(!sv||$('#stg').classList.contains('hide'))return '';
@@ -2393,7 +2524,7 @@ const EXAMS=[
  ]},
  {id:'x2',ext:1,t:'工業工程與系統管理概論',src:'NTP｜基礎觀念測驗',qs:[
   ['觀念','工業工程（IE）在製造現場的主要目的為何？',['只要求作業人員加快速度','透過系統化分析與改善，提高整體作業效率','只負責產品銷售','只負責設備採購'],1,'IE 用系統化的方法分析人、機、料、法，找出浪費並改善整體效率，不是單純要人做快一點。'],
-  ['工作研究','工作研究主要包含哪兩個構面？',['方法研究與工作衡量','市場研究與產品行銷','財務管理與會計','採購管理與倉儲管理'],0,'方法研究找「更好的做法」，工作衡量量「做一次要多久」。兩者合起來就是工作研究。'],
+  ['工作研究','工作研究主要包含哪兩個構面？',['方法研究與工作衡量','市場研究與產品行銷','財務管理與會計','採購管理與倉儲管理'],0,'方法研究找「更好的做法」，工作衡量則是量「做一次要多久」。兩者合起來就是工作研究。'],
   ['工作研究','流程程序圖主要用來做什麼？',['記錄員工薪資','預測產品售價','記錄並分析作業活動順序，找出改善機會','評估廣告效果'],2,'流程程序圖把操作、搬運、檢驗、等待、儲存一步步記下來，讓浪費（例如多餘搬運、等待）一目了然。'],
   ['改善','ECRS 改善原則中的「E」代表什麼？',['增加（Expand）','消除（Eliminate）','評估（Evaluate）','設備（Equipment）'],1,'ECRS＝Eliminate 消除、Combine 合併、Rearrange 重排、Simplify 簡化。最優先考慮的是：這個步驟能不能直接消除？'],
   ['工作衡量','進行時間研究並考慮作業速度與合理寬放後，主要可建立哪一項管理基準？',['產品售價','設備折舊','標準工時','員工年資'],2,'標準工時＝觀測時間 × 評比（作業速度）＋寬放（休息、生理需求等）。它是排產能、算成本的基準。'],
@@ -2460,7 +2591,7 @@ function examRun(id){const E=EXAMS.find(x=>x.id===id);let i=0,ok=0;const wrong=[
     if(sc>=90)snd('win');$('#ag').onclick=()=>examRun(id);$('#ls').onclick=exams};
   show()}
 /* ===== views.js：頁面 ===== */
-const PLAN={2:['一顆 IC 的旅程','黃光區親手做微影','蝕刻：乾式與濕式','長膜與植入','CMP 與多層內連線'],3:['量測站巡禮','Wafer Map 偵探','良率瀑布','DPPM 出貨把關'],4:['封裝七字訣','打線還是覆晶','CP、FT 與 Bin 判讀','燒機與先進封裝'],5:['SPC 即時監控','Cpk 調校台','OEE 與瓶頸站','利特爾法則與異常時鐘']};
+const PLAN={2:['一顆 IC 的旅程','黃光區親手做微影','蝕刻：乾式與濕式','長膜與植入','CMP 與多層內連線'],3:['量測站巡禮','Wafer Map 偵探','良率瀑布','DPPM 出貨把關','異常追兇'],4:['封裝七字訣','打線還是覆晶','CP、FT 與 Bin 判讀','燒機與先進封裝','看不見的缺陷'],5:['SPC 即時監控','Cpk 調校台','OEE 與瓶頸站','利特爾法則與異常時鐘','讓改善持續轉動']};
 
 function topbar(){return `<header class="top"><button class="logo" data-go="home"><i>矽</i>憶猶新</button>
  <nav>${[['home','🪐','矽晶星球'],['db','🏭','知識晶圓廠'],['gl','📖','圖鑑'],['ex','📝','晶片考研所'],['ach','🏆','榮耀殿堂'],['about','ℹ️','關於']].map(([k,i,t])=>`<button data-go="${k}"><span class="ni" aria-hidden="true">${i}</span><span class="nt">${t}</span></button>`).join('')}</nav>
@@ -2670,7 +2801,7 @@ function about(){
    <h2>📖 主要參考資料</h2><ul class="src">${Object.values(SRC).sort((a,b)=>{const k=x=>{const m=x[0].match(/^NTP 檔案([一二三四五])/);return m?'一二三四五'.indexOf(m[1]):9};return k(a)-k(b)}).map(s=>`<li>${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join('')}</ul></div>`)}
 
 /* ---------- 測試掛鉤 ---------- */
-if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,LIB,GL};
+if(TEST)window.__si={AN,EXAMS,LIB,GL,FIG,CH,hl,EXPK,levelsFor,findItem,G:()=>G,LV,LVORD,SV:()=>SV,val:null,go:id=>levelIntro(id),reset:()=>{SV=DEF();SV.name='測試';save()},home,db,gl,openItem,chapter,exams,examRun,ach,about,howTo};
 home();
 
 }
