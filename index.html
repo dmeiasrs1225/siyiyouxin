@@ -329,6 +329,24 @@ input.nm{width:100%;font-size:18px;padding:10px;border-radius:10px;border:2px so
 .ab4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.ab4 .card{text-align:center;margin:0}.ab4 .ic{font-size:28px}
 .abl{padding-left:20px;line-height:1.8}
 @media(max-width:700px){.ab2{grid-template-columns:1fr}.ab6{grid-template-columns:repeat(3,1fr)}.ab6 b{font-size:24px}.ab4{grid-template-columns:1fr 1fr}}
+
+/* 上崗證 */
+.cert{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.16);text-align:left;margin:12px 0}
+.cert .ch{background:var(--c);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.cert .ch small{display:block;font-size:12px;opacity:.88}.cert .ch b{font-size:22px;font-weight:900}.cert .ci{font-size:32px}
+.cert .cb{padding:12px 16px 14px;font-size:14px}
+.cert .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:2}
+.cert .kv>span:first-child{color:#5B6770;font-size:13px}.cert .kv .nm{font-size:18px}.cert code{font-family:ui-monospace,monospace}
+.cert .sep{border-top:1px dashed #cfd6da;margin:8px 0}
+.cert .lb{color:#5B6770;font-size:13px;margin:8px 0 4px}
+.cert .kp{list-style:none;padding:0;margin:0}.cert .kp li{background:#f3f6f1;border-left:4px solid var(--c);border-radius:6px;padding:6px 10px;margin-bottom:6px;line-height:1.5}
+.cert .it{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.cert .sg{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;color:#5B6770;font-size:13px}.cert .sg i{font-family:cursive;font-size:20px;color:var(--c);font-style:normal}
+.cert .new{background:#FFF4CC;color:#7a5600;font-weight:800;font-size:13px;padding:6px 16px}
+.cl .cls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cl .cls button{border:2px solid var(--c);background:#fff;border-radius:10px;padding:5px 9px;font:inherit;font-size:13px;font-weight:700;color:#1F2A30;cursor:pointer;text-align:left}
+.cl .cls button small{display:block;font-size:11px}.cl .cls button.now{background:var(--c);color:#fff}
+.cl .cls .stars .o{opacity:.35}
 </style>
 </head>
 <body>
@@ -710,12 +728,36 @@ OPS.toggle=(a,s)=>{
   sv.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-tg]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(t.dataset.tg)}},{signal:G.ac.signal});
 };
 
+
+/* ---------- 上崗證：每過一關發一張 ---------- */
+const STN={'1-1':'導電實驗室','1-2':'摻雜實驗室','1-3':'二極體實驗室','1-4':'電晶體實驗室','1-5':'邏輯電路實驗室','1-6':'DRAM 實驗室',
+ '2-1':'晶圓廠導覽','2-2':'黃光區','2-3':'蝕刻區','2-4':'薄膜與植入區','2-5':'CMP 區',
+ '3-1':'量測站','3-2':'良率分析','3-3':'良率改善','3-4':'出貨品保','3-5':'異常追溯',
+ '4-1':'封裝線','4-2':'打線與覆晶站','4-3':'測試線','4-4':'可靠度實驗室','4-5':'封裝檢驗站',
+ '5-1':'SPC 管制','5-2':'製程能力','5-3':'設備管理','5-4':'生產與異常處理','5-5':'持續改善'};
+const CERT_LV=['','見習中','需在督導下作業','可獨立作業'];
+const certIds=()=>LVORD.filter(k=>!LV[k].dev&&SV.u[k]);
+function certCard(id,tag){const L=LV[id],C=CH[L.ch-1],n=starsOf(id),no='SY-'+id.replace('-','')+'-'+String(LVORD.filter(k=>!LV[k].dev).indexOf(id)+1).padStart(3,'0');
+ return `<div class="cert" style="--c:${C.c}">${tag?`<div class="new">${tag}</div>`:''}
+  <div class="ch"><div><small>矽憶猶新晶圓廠・人員認證｜${id}</small><b>${esc(STN[id]||L.t)}上崗證</b></div><span class="ci">🪪</span></div>
+  <div class="cb"><div class="kv"><span>持證人</span><b class="nm">${esc(SV.name||'新進工程師')}</b></div>
+   <div class="kv"><span>證號</span><code>${no}</code></div>
+   <div class="kv"><span>認證等級</span><span><span class="stars">${starStr(n)}</span> ${CERT_LV[n]}</span></div>
+   <div class="kv"><span>發證日期</span><span>${(SV.cert||{})[id]||'—'}</span></div>
+   <div class="sep"></div><div class="lb">我學會了</div><ul class="kp">${L.learn.map(x=>`<li><b>${esc(x[0])}</b>：${x[1]}</li>`).join('')}</ul>
+   <div class="lb">認證項目</div><div class="it">${L.steps.map(s=>`<span>✓ ${esc(s.n)}</span>`).join('')}</div>
+   <div class="sg"><span>核發：陳廠長</span><i>Chen ✍</i></div></div></div>`}
+function certList(cur){const own=certIds(),all=LVORD.filter(k=>!LV[k].dev).length;
+ return `<div class="card cl"><b>🗂️ 目前擁有 ${own.length} / ${all} 張上崗證</b>${own.length?`<div class="cls">${own.map(k=>`<button data-cert="${k}" style="--c:${CH[LV[k].ch-1].c}" class="${k===cur?'now':''}">${k} ${esc(STN[k]||'')}<small class="stars">${starStr(starsOf(k))}</small></button>`).join('')}</div>`:'<div class="muted" style="margin-top:6px">完成任一關就能拿到第一張。</div>'}</div>`}
+function bindCert(){$$('[data-cert]').forEach(b=>b.onclick=()=>modal(certCard(b.dataset.cert)))}
 /* ===== 結算 ===== */
 function endLevel(){
   const L=G.L,id=G.id,gs=G.grades;const avg=gs.reduce((a,b)=>a+b,0)/gs.length;
   const score=Math.max(20,Math.round(avg/3*100));
-  const prev=SV.u[id]||{best:0,plays:0};
+  const prev=SV.u[id]||{best:0,plays:0};const pst=SV.u[id]?starsOf(id):0;
   SV.u[id]={best:Math.max(prev.best,score),last:score,plays:(prev.plays||0)+1};
+  const nst=starsOf(id),dd=new Date(),ds=`${dd.getFullYear()}.${String(dd.getMonth()+1).padStart(2,'0')}.${String(dd.getDate()).padStart(2,'0')}`;SV.cert=SV.cert||{};
+  const ctag=!pst?'🎉 取得新的上崗證！':nst>pst?'⬆️ 上崗證升級了！':'';if(ctag||!SV.cert[id])SV.cert[id]=ds;
   let fireTxt='';
   if(G.daily){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(SV.lastDaily!==k){const y=new Date(d-864e5),yk=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;SV.fire=SV.lastDaily===yk?SV.fire+1:1;SV.lastDaily=k;fireTxt=`🔥 今日巡廠完成！連續 ${SV.fire} 天。`;unlock('fire')}}
   save();unlock('first');if(score>=100)unlock('perfect');
@@ -735,8 +777,7 @@ function endLevel(){
      <table class="pf">${SCORE_TABLE.map((r,k)=>`<tr${r===sm?' style="background:#FFF7E0;font-weight:700"':''}><td>${k?(r[0]?r[0]+'–'+(SCORE_TABLE[k-1][0]-1):'60 以下'):'90–100'}</td><td class="stars">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></details>
      ${fireTxt?`<p><b>${fireTxt}</b></p>`:''}</div>
    <div class="bot">${BOT}<div class="bubble">${lines}</div></div>
-   <h2 style="margin:6px 0 0">今天學到的重點</h2>
-   <div class="learn">${L.learn.map(x=>`<div><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div>
+   ${certCard(id,ctag)}${certList(id)}
    ${L.lib?`<div class="card"><b>想知道更多？</b> 到 ${C.fl} 看相關機台與圖解：<div class="rel" style="margin-top:6px">${L.lib.map(k=>`<button data-lib="${k}">${esc(libName(k))}</button>`).join('')}</div></div>`:''}
    <div class="card"><b>每一步的表現</b><table class="pf">${L.steps.map((s,k)=>`<tr><td style="white-space:nowrap"><span class="stars">${starStr(gs[k])}</span></td><td><b>${esc(s.n)}</b><br><span class="muted">${G.res[k]||''}</span></td></tr>`).join('')}</table></div>
    ${G.wrong.length?`<div class="card"><b>做錯的地方（看懂比做對更重要）</b><ul>${G.wrong.slice(0,8).map(w=>`<li><b>${esc(w.step)}</b>：${w.t}</li>`).join('')}</ul></div>`:''}
@@ -744,7 +785,7 @@ function endLevel(){
   if(score>=90)snd('win');
   $('#again').onclick=()=>levelIntro(id);$('#toch').onclick=()=>chapter(L.ch);
   if(hasNext)$('#nxl').onclick=()=>levelIntro(nxt);bindNav();
-  $$('[data-lib]').forEach(b=>b.onclick=()=>openItem(b.dataset.lib));
+  $$('[data-lib]').forEach(b=>b.onclick=()=>openItem(b.dataset.lib));bindCert();
   G=null;
 }
 /* ===== ch1.js：第 1 章 半導體是什麼（5 關） ===== */
@@ -2821,7 +2862,7 @@ function gl(){
     $$('[data-g]').forEach(b=>b.onclick=()=>{openItem(b.dataset.g);draw($('#q').value.trim().toLowerCase())});
     $$('[data-more]').forEach(b=>b.onclick=()=>{const n=+b.dataset.more;GLOPEN[n]=!GLOPEN[n];draw($('#q').value.trim().toLowerCase())})};
   draw('');$('#q').oninput=e=>draw(e.target.value.trim().toLowerCase())}
-function ach(){page(`<div class="wrap"><h1>榮耀殿堂</h1><p class="muted" style="margin-top:0">已解鎖 ${SV.ach.length} / ${ACH.length}</p><div class="ach">${ACH.map(a=>`<div class="${SV.ach.includes(a[0])?'':'off'}"><span class="ic">${a[1]}</span><span><b>${a[2]}</b><br><span class="muted" style="font-size:14px">${a[3]}</span></span></div>`).join('')}</div></div>`)}
+function ach(){page(`<div class="wrap"><h1>榮耀殿堂</h1><h2 style="margin:6px 0 0">🪪 我的上崗證</h2>${certList()}<h2 style="margin:16px 0 0">🏅 成就</h2><p class="muted" style="margin-top:0">已解鎖 ${SV.ach.length} / ${ACH.length}</p><div class="ach">${ACH.map(a=>`<div class="${SV.ach.includes(a[0])?'':'off'}"><span class="ic">${a[1]}</span><span><b>${a[2]}</b><br><span class="muted" style="font-size:14px">${a[3]}</span></span></div>`).join('')}</div></div>`);bindCert()}
 const ABOUT_MOT='在 NTP 課程中，我學習了從晶圓製程到生產管理的相關知識，也發現半導體名詞對初學者來說較為抽象。因此，我開發了一款以「動手操作」為核心的學習遊戲，透過拖曳、問題排除及即時回饋，幫助玩家加深理解。遊戲分為五座主題島嶼，並依據課程教材及外部資料查證內容。我也希望透過開發過程，驗證自己的學習成果，同時培養資訊整合與問題分析能力。';
 const ABOUT_NAME='遊戲取名為「矽憶猶新」，源自成語「記憶猶新」。「矽」代表半導體材料，「憶」呼應記憶體，也象徵希望玩家在學習後，能對半導體知識留下深刻印象。';
 function about(){
@@ -2833,6 +2874,7 @@ function about(){
   page(`<div class="wrap abx"><h1>關於《<span class="si">矽</span>憶猶新》</h1>
    <div class="card"><h2>🌱 遊戲開發理念</h2><p class="mot">${ABOUT_MOT}</p></div>
    <div class="card"><h2>✨ 遊戲命名由來</h2><p class="mot">${ABOUT_NAME}</p></div>
+   <div class="card"><h2>👩‍💻 製作者</h2><p class="mot"><b>林勁嘉 Ginny</b><br>✉️ <a href="mailto:dmeiasrs1225@gmail.com">dmeiasrs1225@gmail.com</a></p></div>
    <h2>🧭 設計理念與內容依據</h2><div class="ab2">${IDE.map(x=>`<div class="card"><span class="ic">${x[0]}</span><div><b>${x[1]}</b><div class="muted">${x[2]}</div></div></div>`).join('')}</div>
    <h2>📊 製作技術與數據</h2><div class="ab6">${N.map(x=>`<div class="card"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
    <div class="ab4">${TEC.map(x=>`<div class="card"><div class="ic">${x[0]}</div><b>${x[1]}</b><div class="muted">${x[2]}</div></div>`).join('')}</div>
