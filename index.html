@@ -1965,6 +1965,30 @@ function varJarDraw(st){const v=st.vj||{c:[],s:[]};let s=`<rect width="360" heig
  [['c','〰 機台日常雜訊罐','共同原因：改善系統','#2F7FD1',10],['s','🚨 事件看板','特殊原因：立刻找兇手','#D64545',186]].forEach(([id,n,sub,c,x])=>{const L=v[id];
   s+=`<g data-drop="${id}"><rect x="${x}" y="28" width="164" height="194" rx="${id==='c'?24:10}" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2"/>${T(x+82,50,n,'fs=12 fill="'+c+'" font-weight="800"')}${T(x+82,66,sub,'fs=9 fill="#5B6770"')}`;
   L.forEach((t,i)=>{s+=`<foreignObject x="${x+8}" y="${76+i*36}" width="148" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;line-height:1.2;background:${c};color:#fff;border-radius:6px;padding:3px 5px;font-weight:700;height:26px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+=`</g>`});return s}
+const ARW=[[.2,-.5],[-.9,.3],[1.1,.6],[-.3,-1.2],[.6,1.1],[-1.4,-.2],[.1,.2],[1.6,-.8],[-.7,1.3],[.9,-.1],[-.2,-.7],[.4,.5],[-1.1,-.9],[1.3,1.4],[-.5,.9],[.8,-1.5]];
+function tgtCore(st,cx,cy,R){const k=R/5,gx=cx+(st.mu-100)*k,sg=st.sg*k;let s='';
+ [[1,'#fff'],[.75,'#e3eefa'],[.5,'#c4dbf3'],[.25,'#9fc4ea']].forEach(([f,c])=>{s+=`<circle cx="${cx}" cy="${cy}" r="${R*f}" fill="${c}"/>`});
+ s+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#1F2A30"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#D64545" stroke-width="3" stroke-dasharray="7 4"/>`;
+ s+=`<circle cx="${gx}" cy="${cy}" r="${Math.min(3*sg,R*1.6)}" fill="none" stroke="#2F7FD1" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+ ARW.forEach(([a,b])=>{const x=gx+a*sg,y=cy+b*sg;s+=`<line x1="${x}" y1="${y}" x2="${x+7}" y2="${y-7}" stroke="#7A5CC9" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.2" fill="#1F2A30"/>`});
+ s+=`<line x1="${gx}" y1="${cy-R-6}" x2="${gx}" y2="${cy+R+6}" stroke="#E08A00" stroke-width="1.5"/><circle cx="${gx}" cy="${cy}" r="9" fill="none" stroke="#E08A00" stroke-width="2.5"/>`;return s}
+function targetDraw(st){const cpk=cpkOf(st),col=cpk>=1.33?'#1F9D55':cpk>=1?'#E08A00':'#D64545';
+ let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(130,16,'靶場：紅圈＝規格界線，橘色準心＝μ，藍虛線圈＝3σ','fs=10 fill="#5B6770"')}`+tgtCore(st,130,122,80);
+ s+=`<rect x="252" y="40" width="100" height="150" rx="10" fill="#1F2A30"/>${T(302,62,'計分板','fs=10 fill="#9aa39b"')}${T(302,86,'μ '+st.mu.toFixed(2),'fs=12 fill="#fff" font-weight="700"')}${T(302,108,'σ '+st.sg.toFixed(3),'fs=12 fill="#fff" font-weight="700"')}
+  <rect x="262" y="122" width="80" height="34" rx="8" fill="${col}"/>${T(302,145,'Cpk '+cpk.toFixed(2),'fs=13 fill="#fff" font-weight="800"')}${T(302,178,cpk>=1.33?'達標 ✓':'目標 1.33','fs=10 fill="#FFB400" font-weight="700"')}`;
+ return s+T(130,224,st.hint||'','fs=10 fill="#5B6770" font-weight="700"')}
+function scoreDraw(st){const f=st.sf||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'計分板：規格 95～105、μ 100.2、σ 1.5','fs=10 fill="#5B6770"')}`+tgtCore(st,92,120,72);
+ s+=`<line x1="${92+.2*14.4}" y1="210" x2="164" y2="210" stroke="#D64545" stroke-width="2"/>${T(128,224,'到 USL 的距離','fs=8 fill="#D64545"')}`;
+ [['u','Cpu 的分子',36],['l','Cpl 的分子',82],['d','分母 3σ',128],['p','Cp 的分子（規格寬度）',174]].forEach(([id,n,y])=>{const v=f[id];
+  s+=`<g data-drop="${id}"><rect x="182" y="${y}" width="170" height="40" rx="8" fill="${v?'#2F7FD1':'#fff'}" stroke="#2F7FD1" stroke-dasharray="${v?0:'4 3'}"/>${T(267,y+15,n,'fs=9 fill="'+(v?'#cfe3f7':'#2F7FD1')+'" font-weight="700"')}${T(267,y+32,v?esc(v):'拖到這裡','fs=12 fill="'+(v?'#fff':'#9aa39b')+'" font-weight="800"')}</g>`});return s}
+const MED=[['a','🥇','≥ 1.67 充足','#E8B400'],['b','🥈','1.33～1.67 良好','#9aa39b'],['c','🥉','1.0～1.33 勉強','#c77b30'],['d','✗','< 1.0 不足','#D64545']];
+function medalDraw(st){const m=st.md||{a:[],b:[],c:[],d:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'頒獎台：每張靶紙配一面獎牌','fs=11 fill="#5B6770"')}`;
+ MED.forEach(([id,ic,n,c],i)=>{const x=8+i*88,L=m[id];s+=`<g data-drop="${id}"><rect x="${x}" y="28" width="82" height="194" rx="10" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="${x+41}" cy="58" r="20" fill="${c}"/>${T(x+41,65,ic,'fs=18 fill="#fff"')}${T(x+41,96,n,'fs=9 font-weight="800" fill="'+c+'"')}`;
+  L.forEach((t,j)=>{s+=`<rect x="${x+8}" y="${108+j*30}" width="66" height="24" rx="6" fill="#2F7FD1"/>${T(x+41,124+j*30,esc(t),'fs=11 fill="#fff" font-weight="800"')}`});s+='</g>'});return s}
+function coachDraw(st){const c=st.co||{m:[],s:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'教練建議：先調準心，還是先穩住手？','fs=11 fill="#5B6770"')}`;
+ [['m','🎯 先調準心','移 μ：整群偏一邊','#2F7FD1',8],['s','🫁 先穩住手','降 σ：箭太分散','#7A5CC9',184]].forEach(([id,n,sub,co,x])=>{const L=c[id];
+  s+=`<g data-drop="${id}"><rect x="${x}" y="28" width="168" height="194" rx="12" fill="${co}" fill-opacity=".08" stroke="${co}" stroke-width="2"/>${T(x+84,52,n,'fs=13 font-weight="800" fill="'+co+'"')}${T(x+84,68,sub,'fs=9 fill="#5B6770"')}`;
+  L.forEach((t,j)=>{s+=`<foreignObject x="${x+6}" y="${76+j*36}" width="156" height="33"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;line-height:1.2;background:${co};color:#fff;border-radius:6px;padding:3px 5px;font-weight:700;height:27px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2037,29 +2061,29 @@ addLevels(5,[
  ]},
 
 {id:'5-2',t:'第二關：Cpk 調校台',en:'Process Capability',topics:'Cp、Cpu、Cpl、Cpk 計算、移 μ 與降 σ、判定門檻',
- order:'客戶要求這站的 Cpk 至少 1.33，現在只有 1.07。今天你要親手把它算出來，再用滑桿把製程調回來。',
+ order:'客戶要求這站的 Cpk 至少 1.33，現在只有 1.07。今天在靶場上，你要把箭射回靶心、再把手練穩。',
  tip:'NTP 檔案四 p.17：Cpk 是「距離」，不是分數——離最近的那條規格線，還有幾個 3σ 的緩衝。',
- rules:[['把算式的數字放到正確的位置',1],['左右拖動舞台調整 μ 或 σ，看下方 Cpk 即時變化',1],['先問「偏不偏」，再問「散不散」',1]],
+ rules:[['紅圈是規格界線，準心是 μ，箭的散開程度是 σ',1],['左右拖動舞台移動準心或穩住手，看計分板的 Cpk 即時變化',1],['先問「偏不偏」，再問「散不散」',1]],
  learn:[['Cpk 公式','Cpu＝(USL−μ)÷3σ、Cpl＝(μ−LSL)÷3σ、Cpk＝兩者取小（NTP 檔案二 p.31、檔案四 p.17）。'],['移 μ 還是降 σ','中心偏 → 先移 μ（快、便宜）；居中但太散 → 降 σ（慢、持久）；又偏又散 → 先移 μ 止血、再降 σ 治本。'],['判定門檻','≥ 1.67 充足、1.33～1.67 良好、1.0～1.33 勉強、< 1.0 不足。']],
- lib:['cpk','ppk'],h:210,
- init:()=>({usl:105,lsl:95,mu:100.2,sg:1.5,xlo:90,xhi:110,title:'氧化層膜厚（範例數據，NTP 檔案二 p.31）'}),draw:distDraw,
+ lib:['cpk','ppk'],h:230,
+ init:()=>({usl:105,lsl:95,mu:100.2,sg:1.5,xlo:90,xhi:110,title:'氧化層膜厚（範例數據，NTP 檔案二 p.31）',sf:{}}),draw:scoreDraw,
  steps:[
- {n:'拆解算式',ins:'膜厚規格 95～105 nm，μ ＝ 100.2、σ ＝ 1.5。把每個算式拖到它在 Cpk 計算中的位置',
-  a:{t:'drag',mode:'bins',bins:[{id:'u',name:'Cpu 的分子'},{id:'l',name:'Cpl 的分子'},{id:'d',name:'分母 3σ'},{id:'p',name:'Cp 的分子（規格寬度）'}],
+ {n:'拆解算式',pre:st=>{st.sf={}},draw:scoreDraw,ins:'膜厚規格 95～105 nm，μ ＝ 100.2、σ ＝ 1.5。把算式卡片拖進右邊計分板的空格',sub:'箭群偏右：離 USL 比較近。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.sf[c.bin]=c.txt},bins:[{id:'u',name:'Cpu 的分子'},{id:'l',name:'Cpl 的分子'},{id:'d',name:'分母 3σ'},{id:'p',name:'Cp 的分子（規格寬度）'}],
    cards:[{txt:'105 − 100.2 ＝ 4.8',bin:'u',why:'Cpu 看的是離上限 USL 多遠：USL − μ。'},{txt:'100.2 − 95 ＝ 5.2',bin:'l',why:'Cpl 看的是離下限 LSL 多遠：μ − LSL。'},{txt:'3 × 1.5 ＝ 4.5',bin:'d',why:'Cpu、Cpl 的分母都是 3σ。'},{txt:'105 − 95 ＝ 10',bin:'p',why:'Cp ＝ 規格寬度 ÷ 6σ，只看寬度不看中心。'}],doneTxt:'Cpu ＝ 4.8 ÷ 4.5 ＝ 1.07；Cpl ＝ 5.2 ÷ 4.5 ＝ 1.16；Cpk ＝ 1.07。'},
   ex:'NTP 檔案二 p.31 的手算演練：<b>Cpu ＝ (105 − 100.2) ÷ 4.5 ＝ 1.07</b>、<b>Cpl ＝ (100.2 − 95) ÷ 4.5 ＝ 1.16</b>、<b>Cpk ＝ min(1.07, 1.16) ＝ 1.07</b>，落在 1.0～1.33，「勉強可用」，而且離上限比較近。另外 Cp ＝ 10 ÷ (6 × 1.5) ＝ 1.11：Cp 只看寬度，Cpk 再把中心偏移算進去，所以 Cpk 永遠 ≤ Cp，兩者的差距就是中心偏移欠的債。'},
- {n:'移回中心',ins:'左右拖動舞台移動平均值 μ，讓 Cpk 盡可能高，再按確定',sub:'σ 固定在 1.5。',
+ {n:'移回中心',pre:st=>{st.hint='← 左右拖動舞台，移動橘色準心 →'},draw:targetDraw,ins:'箭都射偏右邊了！左右拖動舞台移動準心 μ，讓箭群回到靶心，再按確定',sub:'σ 固定在 1.5，看計分板的 Cpk。',
   a:{t:'align',key:'mu',mn:90,mx:110,start:100.2,target:100,tol:[.08,.25],btn:'確定 μ',fmt:v=>'μ '+v.toFixed(2),res:(st,v)=>`μ ＝ ${v.toFixed(2)}，Cpk ＝ ${cpkOf(st).toFixed(2)}。${Math.abs(v-100)<=.25?'中心歸位了，但 Cpk 只到 1.11，還是不到 1.33。':'還沒移到規格中心 100。'}`},
   ex:'μ 移回規格中心 100 時，Cpu ＝ Cpl ＝ 5 ÷ 4.5 ≈ <b>1.11</b>，Cpk 達到這個 σ 下的最大值（等於 Cp）。但還是不到 1.33！代表光靠移中心不夠，這站的問題是<b>散</b>。NTP 檔案四 p.7 的例子更戲劇化：規格 10 ± 0.3、σ ＝ 0.05，μ 只偏 0.1（2 個 σ），Cpk 就從 2.0 掉到 1.33——平均值跑掉，常常比變異變大更快殺死 Cpk。'},
- {n:'縮小變異',pre:st=>{st.mu=100},ins:'這次拖動舞台調整 σ（變異）。找出「剛好讓 Cpk 達到 1.33」的最大 σ，再按確定',sub:'越往左 σ 越小。降 σ 要花錢（設備、治具、標準化），所以剛好達標就好。',
+ {n:'縮小變異',pre:st=>{st.mu=100;st.hint='← 手更穩（σ 變小）　　　手更抖 →'},draw:targetDraw,ins:'準心對了，但箭太散。拖動舞台穩住手（σ），找出「剛好讓 Cpk 達到 1.33」的最大 σ，再按確定',sub:'越往左手越穩。降 σ 要花錢（設備、治具、標準化），所以剛好達標就好。',
   a:{t:'align',key:'sg',mn:.5,mx:2,start:1.5,target:1.253,tol:[.012,.035],btn:'確定 σ',fmt:v=>'σ '+v.toFixed(3),res:(st,v)=>`σ ＝ ${v.toFixed(3)}，Cpk ＝ ${cpkOf(st).toFixed(2)}。${cpkOf(st)<1.33?'還沒到 1.33。':v<1.218?'達標了，但降得比需要的更多，成本也更高。':'剛好達到 1.33。'}`},
   ex:'μ 在中心時，Cpk ＝ 5 ÷ 3σ ≥ 1.33 → σ ≤ <b>約 1.25</b>。也就是要把變異從 1.5 降到 1.25，降約 17%。NTP 檔案四 p.29：降 σ 要動系統——設備維修、治具改善、作業標準化，慢但效果持久。動手之前先確認<b>量測系統可信（GR&R）</b>，不然降的可能只是量具的雜訊。'},
- {n:'判定等級',draw:()=>'',ins:'依 Cpk 判定製程能力等級',
-  a:{t:'drag',mode:'bins',bins:[{id:'a',name:'≥ 1.67 充足'},{id:'b',name:'1.33～1.67 良好'},{id:'c',name:'1.0～1.33 勉強'},{id:'d',name:'< 1.0 不足'}],
+ {n:'判定等級',pre:st=>{st.md={a:[],b:[],c:[],d:[]}},draw:medalDraw,ins:'把每張 Cpk 成績卡放上對應的獎牌',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.md[c.bin].push(c.txt)},bins:[{id:'a',name:'≥ 1.67 充足'},{id:'b',name:'1.33～1.67 良好'},{id:'c',name:'1.0～1.33 勉強'},{id:'d',name:'< 1.0 不足'}],
    cards:[{txt:'Cpk 2.00',bin:'a',why:'≥ 1.67，能力充足，可考慮放寬抽驗。'},{txt:'Cpk 1.50',bin:'b',why:'1.33～1.67，良好，正常監控。'},{txt:'Cpk 1.21',bin:'c',why:'1.0～1.33，勉強可用，一漂移就出規格品。'},{txt:'Cpk 1.07',bin:'c',why:'1.0～1.33，勉強可用。'},{txt:'Cpk 0.63',bin:'d',why:'< 1.0，能力不足：全檢篩選或停線改善。'}],doneTxt:'等級判定完成。'},
   ex:'NTP 檔案三 p.35、檔案四 p.20 的門檻：<b>≥ 1.67</b> 能力充足（約 5σ）；<b>1.33～1.67</b> 良好（約 4σ），一般量產要求；<b>1.0～1.33</b> 勉強，持續監控並準備改善；<b>< 1.0</b> 不足，全檢或停線改善。門檻的本質是風險與成本的取捨：產品愈貴、失效代價愈高，門檻愈高。<span class="tag t-real">更正</span> 檔案四 p.8 表格寫 Cpk 1.0「雙邊居中約 1,350 DPPM」——1,350 是單邊的數字，雙邊居中應約 <b>2,700 DPPM</b>（每邊約 1,350）。Cpk 1.33 約 63、1.67 約 0.6 DPPM 則是雙邊數字，沒有問題。'},
- {n:'先移還是先降',draw:()=>'',ins:'依情況判斷：第一刀該「移 μ」還是「降 σ」？',sub:'改編自 NTP 檔案四 p.33 的綜合案例。',
-  a:{t:'drag',mode:'bins',bins:[{id:'m',name:'先移 μ'},{id:'s',name:'先降 σ'}],
+ {n:'先移還是先降',pre:st=>{st.co={m:[],s:[]}},draw:coachDraw,ins:'當教練：每個情況，第一刀該「調準心（移 μ）」還是「穩住手（降 σ）」？',sub:'改編自 NTP 檔案四 p.33 的綜合案例。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.co[c.bin].push(c.txt)},bins:[{id:'m',name:'先移 μ'},{id:'s',name:'先降 σ'}],
    cards:[{txt:'Cp 2.0、Cpk 0.8：寬度綽綽有餘，中心嚴重偏移',bin:'m',why:'Cp 很高代表不散，問題是偏，先移 μ。'},{txt:'線寬 μ 0.235，規格 0.20～0.26，中心略偏上限',bin:'m',why:'中心偏了，先移 μ 回 0.23。'},{txt:'凸塊高度 Cpk 0.63，又偏又散',bin:'m',why:'又偏又散：先移 μ 止血，再降 σ 治本。'},{txt:'膜厚 μ 100.2 幾乎居中，但 σ 偏大',bin:'s',why:'居中但太散，移 μ 沒幫助，要降 σ。'},{txt:'Cp 和 Cpk 幾乎一樣，都只有 1.1',bin:'s',why:'Cp ≈ Cpk 代表沒有偏移，能力不足是因為太散。'}],doneTxt:'改善方向判斷完成。'},
   ex:'NTP 檔案四 p.34 的診斷流程：<b>先穩定</b>（管制圖確認沒有特殊原因）→ <b>再定位</b>（看 Cp 和 Cpk 的差距：差距大是偏，差距小是散）→ <b>選手段</b>（偏 → 移 μ；散 → 降 σ；又偏又散 → 先移 μ 止血、再降 σ）→ <b>做驗證</b>（連續多批重算 Cpk，一批好是運氣）→ <b>後處置</b>（未達標前加嚴或全檢）。很多「能力不足」，其實只是中心偏了。'}
  ]},
@@ -2676,7 +2700,7 @@ const EXPK={
  '4-4':[['燒機讓產品在出貨前跑完早夭期。','a_bath'],['燒機篩早夭、HAST 篩腐蝕漏電、TCT 篩熱膨脹不匹配。','burnin'],['2.5D：GPU 與 HBM 並排放在矽中介層上。','adv'],['2.5D 並排；3D 垂直堆疊（HBM 就是 3D 的 DRAM）。','a_hbm']],
  '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
  '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','S']],
- '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','D'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
+ '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','S'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
  '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
  '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','D'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
  '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','S'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','S'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','S'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','S']],
