@@ -3182,7 +3182,7 @@ function daily(){const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.
   levelIntro(SV.daily.split('|')[1],true)}
 
 /* ---------- 章節頁 ---------- */
-const OPI={drag:['🖐️','拖曳'],hold:['👆','按住'],timing:['⏱️','抓時機'],align:['🎯','對準'],spot:['🔍','找問題'],watch:['👀','盯數據'],scrub:['🧽','來回刷'],keep:['⚖️','維持'],toggle:['🔘','開關']};
+const OPI={drag:['🖐️','拖曳'],hold:['👆','按住'],timing:['⏱️','抓時機'],align:['🎯','對準'],spot:['🔍','找問題'],watch:['👀','盯數據'],scrub:['🧽','來回刷'],keep:['⚖️','維持'],toggle:['🔘','開關'],seq:['🔢','依序點'],lsrc:['💡','選光源']};
 const lvMin=id=>Math.max(2,Math.round(LV[id].steps.length*.6));
 const lvThumb=id=>{const k=(LV[id].lib||[])[0];try{return FIG[k]?FIG[k]():''}catch(e){return ''}};
 const lvShort=id=>LV[id].t.replace(/^第.+?關：/,'');
