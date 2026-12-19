@@ -3098,7 +3098,6 @@ function home(){
   $$('[data-isl]').forEach(g=>{g.addEventListener('click',()=>islPreview(+g.dataset.isl));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();islPreview(+g.dataset.isl)}})});
   $$('[data-ch]').forEach(b=>b.onclick=()=>chapter(+b.dataset.ch));
   $('#cont').onclick=()=>levelIntro(nx);$('#daily').onclick=daily;$('#todb').onclick=()=>db();$('#how').onclick=howTo;$('#rst').onclick=resetAsk;$('#rename').onclick=()=>askName(1);
-  if(!SV.name)setTimeout(askName,300);
 }
 function islPreview(n){const c=CH[n-1],ls=chLevels(n),st=ls.reduce((s,id)=>s+starsOf(id),0);
   const m=modal(`<div style="border-left:6px solid ${c.c};padding-left:12px"><div class="muted">第 ${n} 島｜${c.en}</div><h2>${c.t}</h2></div>
