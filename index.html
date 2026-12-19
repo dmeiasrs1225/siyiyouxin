@@ -2061,6 +2061,25 @@ function investDraw(st){const v=st.iv||{y:[],n:[]},out=v.y.length?70:60;let s=li
  s+=`<rect x="250" y="104" width="104" height="22" rx="6" fill="${out>60?'#1F9D55':'#1F2A30'}"/>${T(302,119,'全線產出 '+out+'/h','fs=11 fill="#fff" font-weight="800"')}`;
  [['y','📈 全線產出增加','#1F9D55',6],['n','➖ 產出不變','#9aa39b',182]].forEach(([id,n,c,x])=>{const L=v[id];s+=`<g data-drop="${id}"><rect x="${x}" y="130" width="172" height="94" rx="10" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-width="2"/>${T(x+86,148,n,'fs=11 font-weight="800" fill="'+c+'"')}`;
   L.forEach((t,j)=>{s+=`<circle cx="${x+16}" cy="${164+j*18}" r="7" fill="#FFB400" stroke="#a06000"/>${T(x+16,168+j*18,'$','fs=9 fill="#a06000" font-weight="800"')}<text x="${x+28}" y="${168+j*18}" font-size="10" fill="#1F2A30" font-weight="700">${esc(t)}</text>`});s+='</g>'});return s}
+function erWaitDraw(st){const w=Math.round(st.wip),ct=w/5,n=Math.min(40,Math.round(w/3)),ok=ct<=12;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'急診室候診區：病人＝在製品 WIP，看診速度固定 5 人／小時','fs=10 fill="#5B6770"')}`;
+ s+=`<rect x="8" y="26" width="236" height="150" rx="10" fill="#fff" stroke="#cfd6da"/>`;
+ for(let k=0;k<n;k++){const x=22+(k%10)*22,y=46+Math.floor(k/10)*34;s+=`<circle cx="${x}" cy="${y}" r="7" fill="${ok?'#2F7FD1':'#D64545'}"/><rect x="${x-8}" y="${y+8}" width="16" height="14" rx="6" fill="${ok?'#2F7FD1':'#D64545'}" opacity=".8"/>`}
+ s+=T(126,192,'候診 '+w+' 批（WIP）','fs=12 font-weight="800"');
+ const a=Math.min(ct,24)/24*2*Math.PI-Math.PI/2;s+=`<circle cx="302" cy="96" r="48" fill="#fff" stroke="#1F2A30" stroke-width="3"/>`+[0,6,12,18].map(h=>{const b=h/24*2*Math.PI-Math.PI/2;return T(302+36*Math.cos(b),100+36*Math.sin(b),h===0?'24h':h,'fs=9 fill="'+(h===12?'#D64545':'#5B6770')+'" font-weight="700"')}).join('')+`<path d="M302 96L${(302+48*Math.cos(-Math.PI/2)).toFixed(1)} 48A48 48 0 ${ct>12?1:0} 1 302 144Z" fill="#1F9D55" opacity=".0"/><line x1="302" y1="96" x2="${(302+36*Math.cos(a)).toFixed(1)}" y2="${(96+36*Math.sin(a)).toFixed(1)}" stroke="${ok?'#1F9D55':'#D64545'}" stroke-width="5" stroke-linecap="round"/><circle cx="302" cy="96" r="4" fill="#1F2A30"/>`;
+ s+=T(302,166,'等候 '+ct.toFixed(1)+' 小時','fs=13 font-weight="800" fill="'+(ok?'#1F9D55':'#D64545')+'"')+T(302,182,'上限 12 小時','fs=9 fill="#5B6770"');
+ return s+T(180,216,'WIP ＝ 產出率 × CT → CT ＝ WIP ÷ 5','fs=11 font-weight="800" fill="#7A5CC9"')}
+const ERF=[['🔔','掛號','發現通報'],['🩹','止血','Hold'],['🩺','處置','OCAP'],['👨‍⚕️','會診','8D 真因'],['📈','觀察','驗證'],['🏠','出院','結案回寫']];
+function erFlowDraw(st){const n=st.er||0;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'急救流程：客訴就是急診病人，先止血再找病因','fs=10 fill="#5B6770"')}<path d="M30 110H330" stroke="#cfd6da" stroke-width="6"/>`;
+ ERF.forEach(([ic,a,b],k)=>{const x=30+k*60,on=k<n;s+=`<circle cx="${x}" cy="110" r="24" fill="${on?'#D64545':'#fff'}" stroke="#D64545" stroke-width="2" stroke-dasharray="${on?0:'4 3'}"/>${T(x,118,on?ic:k+1,on?'fs=20':'fs=13 fill="#D64545" font-weight="800"')}${T(x,152,on?a:'？','fs=11 font-weight="800" fill="'+(on?'#D64545':'#9aa39b')+'"')}${T(x,168,on?b:'','fs=9 fill="#5B6770" font-weight="700"')}`});
+ if(n){const x=30+(n-1)*60;s+=`<text x="${x}" y="72" font-size="22" text-anchor="middle">🚑</text>`}
+ return s+T(180,206,n>=6?'✓ 病人康復出院，經驗寫進 SOP':'把步驟卡依序放進流程','fs=11 font-weight="800" fill="'+(n>=6?'#1F9D55':'#5B6770')+'"')}
+const ERD=[['h','🩹 止血區','Hold','#D64545'],['o','🩺 門診','OCAP','#2F7FD1'],['d','👨‍⚕️ 會診室','8D','#7A5CC9'],['x','📝 特准','特採','#E08A00']];
+function erTriageDraw(st){const g=st.tg||{h:[],o:[],d:[],x:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'分診台：把每個病例送到對的科別','fs=11 fill="#5B6770"')}`;
+ ERD.forEach(([id,n,sub,c],k)=>{const x=6+k*88,L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="26" width="84" height="198" rx="10" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2"/>${T(x+42,46,n,'fs=11 font-weight="800" fill="'+c+'"')}${T(x+42,62,sub,'fs=10 font-weight="800" fill="#1F2A30"')}`;
+  L.forEach((t,j)=>{s+=`<foreignObject x="${x+4}" y="${70+j*50}" width="76" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:8.5px;line-height:1.2;background:${c};color:#fff;border-radius:6px;padding:3px 4px;font-weight:700;height:42px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
+function erStampDraw(st){const g=st.sp||{y:[],n:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'特准申請：每一份要蓋哪個章？','fs=11 fill="#5B6770"')}`;
+ [['y','✅ 可以評估特採','#1F9D55',6],['n','⛔ 不該特採','#D64545',182]].forEach(([id,n,c,x])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="26" width="172" height="198" rx="10" fill="#fff" stroke="${c}" stroke-width="2" stroke-dasharray="${L.length?0:'5 3'}"/>${T(x+86,46,n,'fs=12 font-weight="800" fill="'+c+'"')}`;
+  L.forEach((t,j)=>{const y=56+j*54;s+=`<rect x="${x+8}" y="${y}" width="156" height="48" rx="5" fill="#fbfbf8" stroke="#cfd6da"/><foreignObject x="${x+12}" y="${y+3}" width="110" height="42"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:8.5px;line-height:1.25;color:#1F2A30;font-weight:700">${esc(t)}</div></foreignObject><g transform="rotate(-14 ${x+142} ${y+24})"><circle cx="${x+142}" cy="${y+24}" r="15" fill="none" stroke="${c}" stroke-width="2.5"/>${T(x+142,y+28,id==='y'?'可':'否','fs=12 font-weight="900" fill="'+c+'"')}</g>`});s+='</g>'});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2190,24 +2209,24 @@ addLevels(5,[
 {id:'5-4',t:'第四關：利特爾法則與異常時鐘',en:"Little's Law & Abnormality Handling",topics:'WIP、Cycle Time、利特爾法則、Hold／OCAP／8D、特採',
  order:'業務問「這批多久能出貨」，主管說「料多才安心」，客訴又剛好打進來。今天你要用利特爾法則回答交期，再照異常時鐘把客訴處理好。',
  tip:'NTP 檔案二 p.37：產出率不變時，WIP 堆愈高、Cycle Time 就愈長——「堆料趕工」通常是反效果。',
- rules:[['拖動舞台調整在製品數量',1],['異常處理的步驟卡片沒有編號',1],['特採是例外，不是常態',1]],
+ rules:[['急診室類比：病人＝在製品，等候時間＝Cycle Time',1],['客訴就像急診病人：先止血（Hold），再找病因（8D）',1],['特採是例外，不是常態',1]],
  learn:[['利特爾法則','WIP ＝ 產出率 × Cycle Time；產出率不變時，少堆料就是在縮短交期。'],['異常時鐘','發現 → Hold 止血 → OCAP 處置 → 8D 找真因 → 驗證 → 結案回寫標準（NTP 檔案五 p.15）。'],['特採的界線','規格外但客戶書面同意的放行；要有期限、有數量；安全、法規、可靠度項目不可特採。']],
- lib:['little','anomaly','deviation'],h:200,
- init:()=>({wip:80}),draw:littleDraw,
+ lib:['little','anomaly','deviation'],h:230,
+ init:()=>({wip:80,er:0,tg:{h:[],o:[],d:[],x:[]},sp:{y:[],n:[]}}),draw:erWaitDraw,
  steps:[
- {n:'控制 WIP',ins:'產出率固定每小時 5 批。客戶要求 Cycle Time 不超過 12 小時。拖動舞台找出 WIP 的上限，再按確定',
+ {n:'控制 WIP',draw:erWaitDraw,ins:'急診室每小時只能看 5 位（產出率固定 5 批／小時），等候不能超過 12 小時。左右拖動舞台調整候診人數（WIP），找出上限再按確定',
   a:{t:'align',key:'wip',mn:0,mx:120,start:80,target:60,tol:[1,2.5],btn:'設定 WIP 上限',fmt:v=>'WIP '+Math.round(v)+' 批',res:(st,v)=>`WIP ${Math.round(v)} 批 → CT ${(v/5).toFixed(1)} 小時。${v>62.5?'CT 超過 12 小時，交期會延誤。':v<57.5?'CT 達標了，但 WIP 壓得比需要的更低，可能讓瓶頸站斷料。':'剛好：WIP 上限 60 批。'}`},
   ex:'NTP 檔案三 p.24 的練習：<b>WIP 上限 ＝ 產出率 × CT ＝ 5 × 12 ＝ 60 批</b>，超過就停止投料。利特爾法則三角關係：CT ＝ WIP ÷ 產出率。主管說「料多才安心」？WIP 翻倍、產出率不變，CT 就翻倍——每一批貨都要等更久，客戶交期反而更遠（NTP 檔案五 p.25）。'},
- {n:'異常時鐘',draw:()=>'',ins:'客訴進來了！把異常處理的步驟依序排好',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',
+ {n:'異常時鐘',pre:st=>{st.er=0},draw:erFlowDraw,ins:'客訴病人送進急診了！把異常處理的步驟依序排進急救流程',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'第一步放這裡',on:(st,c)=>{st.er=c.i+1},
    cards:[{txt:'發現異常、當班通報',i:0,why:'一切從發現與通報開始。'},{txt:'Hold：凍結在製品與庫存',i:1,why:'先止血，別讓異常品繼續流出去。'},{txt:'OCAP：照程序書處置',i:2,why:'Hold 之後照 OCAP 程序初步處置。'},{txt:'8D：找出真因、訂對策',i:3,why:'重大異常才啟動 8D，在初步處置之後。'},{txt:'驗證：連續監控確認有效',i:4,why:'對策要驗證有效才算數。'},{txt:'結案：回寫 SOP、教育訓練',i:5,why:'最後把有效的做法回寫標準，才能結案。'}],doneTxt:'異常時鐘排好了。'},
   ex:'NTP 檔案五 p.15 的異常處理時鐘：<b>發現</b>（當班通報）→ <b>Hold</b>（立即，不超過 2 小時）→ <b>OCAP</b>（24 小時內初步處置）→ <b>8D</b>（重大異常，D4 真因通常 5～10 個工作天）→ <b>驗證</b>（至少 3 批或 2 週數據）→ <b>結案</b>（回寫標準、教育訓練）。NTP 檔案三 p.37：8D 最常見的失敗是 D3 臨時對策做完就結案、跳過 D4 真因——同樣的異常三個月後再來一次。'},
- {n:'各管一段',draw:()=>'',ins:'把情境分到 Hold、OCAP、8D 或特採',
-  a:{t:'drag',mode:'bins',bins:[{id:'h',name:'Hold'},{id:'o',name:'OCAP'},{id:'d',name:'8D'},{id:'x',name:'特採'}],
+ {n:'各管一段',pre:st=>{st.tg={h:[],o:[],d:[],x:[]}},draw:erTriageDraw,ins:'分診台：把每個病例送到對的科別（Hold、OCAP、8D 或特採）',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.tg[c.bin].push(c.txt)},bins:[{id:'h',name:'Hold'},{id:'o',name:'OCAP'},{id:'d',name:'8D'},{id:'x',name:'特採'}],
    cards:[{txt:'SPC 出界，先凍結這批在製品',bin:'h',why:'任何懷疑異常的第一步：Hold。'},{txt:'量測超規，照程序書判定、處置、復機',bin:'o',why:'照表操課的現場處置是 OCAP。'},{txt:'重大客訴，跨部門找真因與對策',bin:'d',why:'重大客訴或重大異常才動用 8D。'},{txt:'外觀輕微超規，客戶書面同意限量放行',bin:'x',why:'規格外但客戶同意接受的放行，就是特採。'}],doneTxt:'四種工具各管一段。'},
   ex:'NTP 檔案二 p.34、檔案三 p.37 的口訣：「<b>先 Hold</b>（別讓它流）、<b>再 OCAP</b>（照程序處理）、<b>該 8D 才 8D</b>（重大才動用）、<b>特採是例外不是常態</b>（客戶說了才算數）。」另外還有 <b>CAR</b>：對供應商或內部開的矯正措施要求。'},
- {n:'特採的界線',draw:()=>'',ins:'這些情況可以談特採嗎？',
-  a:{t:'drag',mode:'bins',bins:[{id:'y',name:'可以評估特採'},{id:'n',name:'不該特採'}],
+ {n:'特採的界線',pre:st=>{st.sp={y:[],n:[]}},draw:erStampDraw,ins:'特准申請送來了！每一份可以談特採嗎？拖到對的那一疊蓋章',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.sp[c.bin].push(c.txt)},bins:[{id:'y',name:'可以評估特採'},{id:'n',name:'不該特採'}],
    cards:[{txt:'外觀輕微瑕疵，不影響功能，客戶書面同意',bin:'y',why:'外觀與次要參數才可能談，而且要客戶書面同意。'},{txt:'次要量測項目，單一客戶、限量批',bin:'y',why:'影響範圍小、有期限有數量，可以評估。'},{txt:'車用產品的安全關鍵特性超規',bin:'n',why:'安全、法規項目不可特採。'},{txt:'可靠度關鍵特性不合格',bin:'n',why:'可靠度關鍵特性不可特採。'},{txt:'沒有期限、沒有數量上限的特採',bin:'n',why:'NTP 檔案三 p.38：特採開了沒有期限與數量上限，就是品質管理的破口。'}],doneTxt:'特採的界線清楚了。'},
   ex:'NTP 檔案三 p.38、檔案四 p.31：<b>特採（Deviation）</b>是產品某項參數在規格外，但經評估不影響功能或可靠度，<b>經客戶書面同意</b>後放行，本質是用文件化的風險承擔換取交期與成本。<b>安全與法規項目不可特採</b>；外觀與次要參數才可能談；而且要有期限、有數量。每一筆特採都要能回答：「若客訴發生，我們拿得出什麼證據證明當時的評估是對的？」順序也不能錯：還沒止血就在想特採，等於把風險留給客戶去踩。'}
  ]},
@@ -2774,7 +2793,7 @@ const EXPK={
  '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','S']],
  '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','S'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
  '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','S'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
- '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','D'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
+ '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','S'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
  '5-5':[['人、機、料、法、環、測：找原因時六項各問一遍。','S'],['P 計畫 → D 執行 → C 查核 → A 回寫標準。','S'],['Cpk 看受控下的潛能；Ppk 看含長期漂移的實績。','S'],['換線佔瓶頸站時間超過 5%，先做 SMED。','S'],['只衝單一指標，會拖垮其他指標。','S']],
 };
 function dragFig(a){if(!a||a.t!=='drag')return '';
