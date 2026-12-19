@@ -1754,7 +1754,7 @@ function attachDraw(st){const dx=st.dx??-30;return `<rect width="360" height="18
  <rect x="150" y="96" width="60" height="14" fill="none" stroke="#D64545" stroke-width="2" stroke-dasharray="4 3"/><ellipse cx="180" cy="108" rx="26" ry="3" fill="#cfd6da"/>${T(300,104,'銀膠','fs=10 fill="#5B6770"')}
  <rect x="${150+dx}" y="${dx===0?96:40}" width="60" height="14" fill="#5B6770"/>${T(180+dx,30,'吸嘴','fs=10 fill="#5B6770"')}<rect x="${174+dx}" y="${dx===0?84:30}" width="12" height="${dx===0?12:10}" fill="#9aa39b"/>
  ${T(180,170,'晶粒偏移 '+dx.toFixed(1),'fs=11 font-weight="700"')}`}
-function wireDraw(st){const w=st.w||[];let s=`<rect width="360" height="190" fill="#F7F8F5"/><rect x="130" y="80" width="100" height="50" fill="#5B6770"/>${T(180,110,'晶粒','fs=11 fill="#fff"')}`;
+function wireDraw(st){const w=st.w||[];let s=`<rect width="360" height="230" fill="#F7F8F5"/>${w.length<4?`<rect x="${[142,166,194,218][w.length]-4}" y="34" width="8" height="40" fill="#9aa39b"/><path d="M${[142,166,194,218][w.length]-4} 74l4 8l4 -8z" fill="#1F2A30"/>${T([142,166,194,218][w.length]+30,48,'焊針','fs=9 fill="#5B6770"')}`:''}<rect x="130" y="80" width="100" height="50" fill="#5B6770"/>${T(180,110,'晶粒','fs=11 fill="#fff"')}`;
  const pads=[[142,88],[166,88],[194,88],[218,88]],leads=[[60,150],[130,160],[230,160],[300,150]];
  pads.forEach(([x,y])=>s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#D9A400"/>`);leads.forEach(([x,y])=>s+=`<rect x="${x-20}" y="${y}" width="40" height="12" fill="#9aa39b"/>`);
  w.forEach((ok,k)=>{const[a,b]=pads[k],[c,d]=leads[k];s+=`<path d="M${a} ${b}Q${(a+c)/2} ${b-60} ${c} ${d}" fill="none" stroke="${ok?'#D9A400':'#D64545'}" stroke-width="2.5" ${ok?'':'stroke-dasharray="5 5"'}/>`;if(!ok)s+=T(c,d-8,'假焊','fs=10 fill="#D64545" font-weight="700"')});
@@ -1832,24 +1832,24 @@ addLevels(4,[
 {id:'4-2',t:'第二關：打線還是覆晶',en:'Wire Bond vs Flip Chip',topics:'打線、覆晶、凸塊與底填、封裝型態演進、依產品選方法',
  order:'晶粒要和外界「接上線」，有兩種做法：打線和覆晶。今天先親手打線，再學會依產品需求選方法。',
  tip:'NTP 檔案三 p.28 的判斷法：接腳少、成本敏感 → 打線；接腳多、訊號快 → 覆晶。',
- rules:[['抓時機：每一條線都要在綠區按下才焊得牢',1],['封裝型態卡片沒有編號',1],['看產品需求選方法',0]],
+ rules:[['抓時機：每一條線都要在綠區按下才焊得牢',1],['把特性卡貼到對的封裝剖面上',1],['把產品箱送到對的產線',0]],
  learn:[['打線','金線／銅線從晶粒拉到導線架；成本低、成熟，但路徑長、頻率受限。'],['覆晶','晶粒翻面，錫球直接接基板；路徑短、適合高頻與多接腳，要多做凸塊與底填。'],['封裝演進','兩側插腳 DIP → 四周引腳 QFP → 底部錫球 BGA → 幾乎沒有封裝體 WLP。']],
- lib:['wirebond','pkgtype'],h:190,ach:G=>{if(G.grades[0]===3)unlock('bond')},
- init:()=>({w:[]}),draw:wireDraw,
+ lib:['wirebond','pkgtype'],h:230,ach:G=>{if(G.grades[0]===3)unlock('bond')},
+ init:()=>({w:[],bc:{w:[],f:[]},pk:0,pl:{w:[],f:[]}}),draw:wireDraw,
  steps:[
  {n:'親手打線',ins:'指針進綠區時按下，打出一條金線。共 4 條',sub:'按偏了會變成假焊（虛線）。',
   a:{t:'timing',n:4,zone:[.42,.58],speed:.9,up:.12,btn:'按下打線',hit:(st,k,g)=>{st.w.push(g>1)},doneTxt:'4 條線打完了'},
   ex:'<b>打線（Wire Bonding）</b>用金線或銅線把晶粒上的焊墊接到導線架（NTP 檔案二 p.20）。打線機在焊墊上壓下、加熱與超音波振動，讓金屬接合，再拉出線弧到導線架。參數（壓力、時間、能量）沒抓好會<b>假焊</b>：看起來接上了，其實接觸不良，可能在測試或客戶端才變成開路——這就是第 3 章 Bin 5（開路）暴增時，第一個要查打線站的原因。'},
- {n:'打線 vs 覆晶',draw:()=>'',ins:'把特性分到「打線」或「覆晶」',
-  a:{t:'drag',mode:'bins',bins:[{id:'w',name:'打線 Wire Bond'},{id:'f',name:'覆晶 Flip Chip'}],
+ {n:'打線 vs 覆晶',pre:st=>{st.bc={w:[],f:[]}},draw:bondCmpDraw,ins:'看兩種封裝的剖面圖，把特性卡貼到對的那一個',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.bc[c.bin].push(c.txt)},bins:[{id:'w',name:'打線 Wire Bond'},{id:'f',name:'覆晶 Flip Chip'}],
    cards:[{txt:'金線／銅線從晶粒拉到基板',bin:'w',why:'用線連接的是打線。'},{txt:'成本低、成熟、彈性高',bin:'w',why:'打線便宜又成熟。'},{txt:'訊號路徑長，頻率受限',bin:'w',why:'線越長電感越大，高頻受限。'},
     {txt:'晶粒翻面朝下，錫球直接對接',bin:'f',why:'翻過來用錫球接的是覆晶。'},{txt:'需要凸塊（Bump）與底填（Underfill）',bin:'f',why:'覆晶多了凸塊與底填兩道關鍵製程。'},{txt:'晶粒背面可以直接貼散熱片',bin:'f',why:'覆晶的晶粒背面朝上，散熱較好。'}],doneTxt:'兩種接法分清楚了。'},
   ex:'NTP 檔案三 p.28 的比較：<b>打線</b>訊號路徑長、電感較大，成本低，用在傳統封裝、QFN、低成本產品；<b>覆晶</b>路徑短、適合高頻與多接腳，晶粒背面可直接貼散熱片，用在 BGA、CPU、AI 晶片。覆晶多了<b>凸塊（Bump）</b>與<b>底填（Underfill）</b>兩道關鍵製程，這兩站的品質直接決定可靠度。'},
- {n:'封裝型態演進',draw:()=>'',ins:'把封裝型態依演進順序排好',sub:'方向是：愈來愈小、腳數愈來愈多。',
-  a:{t:'drag',mode:'order',flow:1,flowPh:'最早期的放第一個',cards:[{txt:'DIP：兩側插腳',i:0},{txt:'QFP：四周引腳',i:1},{txt:'BGA：底部整面錫球',i:2},{txt:'WLP：在晶圓上就完成封裝',i:3}],doneTxt:'封裝演進排好了。'},
+ {n:'封裝型態演進',pre:st=>{st.pk=0},draw:pkgShelfDraw,ins:'把封裝依演進順序擺進展示櫃',sub:'方向是：愈來愈小、腳數愈來愈多。',
+  a:{t:'drag',mode:'order',flow:1,flowPh:'最早期的放第一個',on:(st,c)=>{st.pk=c.i+1},cards:[{txt:'DIP：兩側插腳',i:0},{txt:'QFP：四周引腳',i:1},{txt:'BGA：底部整面錫球',i:2},{txt:'WLP：在晶圓上就完成封裝',i:3}],doneTxt:'封裝演進排好了。'},
   ex:'NTP 檔案二 p.21：腳位從「兩側插腳（DIP）」→「四周引腳（QFP）」→「底部錫球（BGA）」→「幾乎沒有封裝體（WLP）」。其他常見型態：<b>QFN</b>（底部四邊端子，體積小、散熱好）、<b>CSP</b>（封裝後尺寸接近晶粒本身）、<b>SiP</b>（多顆晶粒加被動元件整合在一個封裝，用在手錶、耳機）。'},
- {n:'依產品選方法',draw:()=>'',ins:'這些產品比較適合打線還是覆晶？',
-  a:{t:'drag',mode:'bins',bins:[{id:'w',name:'打線'},{id:'f',name:'覆晶'}],
+ {n:'依產品選方法',pre:st=>{st.pl={w:[],f:[]}},draw:prodLineDraw,ins:'訂單來了！把每個產品箱送到比較適合的產線',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.pl[c.bin].push(c.txt)},bins:[{id:'w',name:'打線'},{id:'f',name:'覆晶'}],
    cards:[{txt:'CPU：腳數上千、高頻',bin:'f',why:'腳數多、訊號快 → 覆晶。'},{txt:'AI 晶片：高頻寬、要散熱',bin:'f',why:'AI 晶片要高頻寬與散熱 → 覆晶。'},{txt:'電源管理 IC：腳數少、成本敏感',bin:'w',why:'腳數少、要便宜 → 打線。'},{txt:'QFN 手機周邊小晶片',bin:'w',why:'NTP 檔案三 p.28 把 QFN 列為打線的典型應用。'}],doneTxt:'產品與方法配對完成。'},
   ex:'NTP 檔案三 p.27：封裝方法看三件事——<b>成本</b>（打線便宜、覆晶貴）、<b>電性</b>（覆晶路徑短、適合高頻）、<b>散熱</b>（覆晶直觸較佳）。客戶要求「高頻、多接腳、散熱佳」時選覆晶，並要多做凸塊與底填兩站。'}
  ]},
@@ -2080,6 +2080,23 @@ function erTriageDraw(st){const g=st.tg||{h:[],o:[],d:[],x:[]};let s=`<rect widt
 function erStampDraw(st){const g=st.sp||{y:[],n:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'特准申請：每一份要蓋哪個章？','fs=11 fill="#5B6770"')}`;
  [['y','✅ 可以評估特採','#1F9D55',6],['n','⛔ 不該特採','#D64545',182]].forEach(([id,n,c,x])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="26" width="172" height="198" rx="10" fill="#fff" stroke="${c}" stroke-width="2" stroke-dasharray="${L.length?0:'5 3'}"/>${T(x+86,46,n,'fs=12 font-weight="800" fill="'+c+'"')}`;
   L.forEach((t,j)=>{const y=56+j*54;s+=`<rect x="${x+8}" y="${y}" width="156" height="48" rx="5" fill="#fbfbf8" stroke="#cfd6da"/><foreignObject x="${x+12}" y="${y+3}" width="110" height="42"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:8.5px;line-height:1.25;color:#1F2A30;font-weight:700">${esc(t)}</div></foreignObject><g transform="rotate(-14 ${x+142} ${y+24})"><circle cx="${x+142}" cy="${y+24}" r="15" fill="none" stroke="${c}" stroke-width="2.5"/>${T(x+142,y+28,id==='y'?'可':'否','fs=12 font-weight="900" fill="'+c+'"')}</g>`});s+='</g>'});return s}
+function wbXS(x,y){return `<rect x="${x}" y="${y+46}" width="150" height="10" fill="#2e7d32"/><rect x="${x+45}" y="${y+24}" width="60" height="22" fill="#5B6770"/>`+[0,1,2,3].map(i=>`<path d="M${x+50+i*16} ${y+24}Q${x+30+i*30} ${y-6} ${x+8+i*45} ${y+46}" fill="none" stroke="#D9A400" stroke-width="2"/>`).join('')}
+function fcXS(x,y){return `<rect x="${x}" y="${y+46}" width="150" height="10" fill="#2e7d32"/><rect x="${x+35}" y="${y+18}" width="80" height="18" fill="#5B6770"/><rect x="${x+33}" y="${y+36}" width="84" height="10" fill="#9fd3e6" opacity=".7"/>`+[0,1,2,3,4,5].map(i=>`<circle cx="${x+42+i*13}" cy="${y+41}" r="4" fill="#9aa39b"/>`).join('')+`<rect x="${x+35}" y="${y+6}" width="80" height="12" fill="#c7cdd3"/>`}
+function bondCmpDraw(st){const g=st.bc||{w:[],f:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'兩種封裝剖面：把特性卡貼到對的那一個','fs=10 fill="#5B6770"')}`;
+ [['w','打線 Wire Bond','#D9A400',6,wbXS],['f','覆晶 Flip Chip','#7A5CC9',184,fcXS]].forEach(([id,n,c,x,fn])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="170" height="204" rx="10" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2" stroke-dasharray="${L.length?0:'5 3'}"/>`+fn(x+10,30)+T(x+85,104,n,'fs=12 font-weight="800" fill="'+c+'"');
+  L.forEach((t,j)=>{s+=`<foreignObject x="${x+6}" y="${110+j*38}" width="158" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;line-height:1.25;background:${c};color:#fff;border-radius:6px;padding:3px 6px;font-weight:700;height:29px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
+function pkgIcon(x,y,k){if(k===0)return `<rect x="${x-24}" y="${y-12}" width="48" height="24" rx="3" fill="#1F2A30"/>`+[0,1,2,3,4].map(i=>`<rect x="${x-20+i*9}" y="${y+12}" width="3" height="10" fill="#9aa39b"/><rect x="${x-20+i*9}" y="${y-22}" width="3" height="10" fill="#9aa39b"/>`).join('');
+ if(k===1)return `<rect x="${x-16}" y="${y-16}" width="32" height="32" fill="#1F2A30"/>`+[0,1,2,3].map(i=>`<rect x="${x-12+i*7}" y="${y-22}" width="2" height="6" fill="#9aa39b"/><rect x="${x-12+i*7}" y="${y+16}" width="2" height="6" fill="#9aa39b"/><rect x="${x-22}" y="${y-12+i*7}" width="6" height="2" fill="#9aa39b"/><rect x="${x+16}" y="${y-12+i*7}" width="6" height="2" fill="#9aa39b"/>`).join('');
+ if(k===2)return `<rect x="${x-18}" y="${y-12}" width="36" height="18" fill="#1F2A30"/>`+[0,1,2,3,4].map(i=>`<circle cx="${x-14+i*7}" cy="${y+10}" r="3" fill="#9aa39b"/>`).join('');
+ return `<rect x="${x-11}" y="${y-6}" width="22" height="10" fill="#5B6770"/>`+[0,1,2,3].map(i=>`<circle cx="${x-8+i*5.5}" cy="${y+7}" r="2" fill="#9aa39b"/>`).join('')}
+const PKN=[['DIP','兩側插腳'],['QFP','四周引腳'],['BGA','底部錫球'],['WLP','晶圓級']];
+function pkgShelfDraw(st){const n=st.pk||0;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'封裝演進展示櫃：從最早期擺到最新','fs=11 fill="#5B6770"')}`;
+ for(let k=0;k<4;k++){const x=10+k*87,on=k<n;s+=`<rect x="${x}" y="30" width="80" height="140" rx="10" fill="${on?'#fff':'#f1f2ef'}" stroke="${on?'#7A5CC9':'#cfd6da'}" stroke-width="2" stroke-dasharray="${on?0:'5 3'}"/><rect x="${x}" y="150" width="80" height="20" rx="4" fill="${on?'#7A5CC9':'#cfd6da'}"/>${T(x+40,164,'第 '+(k+1)+' 格','fs=10 fill="#fff" font-weight="800"')}`;
+  if(on)s+=pkgIcon(x+40,82,k)+T(x+40,122,PKN[k][0],'fs=14 font-weight="900"')+T(x+40,140,PKN[k][1],'fs=9 fill="#5B6770"');else s+=T(x+40,96,'？','fs=24 fill="#cfd6da" font-weight="900"')}
+ s+=`<path d="M14 196H346" stroke="#1F2A30" stroke-width="2"/><path d="M346 196l-8 -5v10z" fill="#1F2A30"/>`+T(14,214,'早期','fs=10 fill="#5B6770"').replace('text-anchor="middle"','text-anchor="start"')+T(346,214,'現在','fs=10 fill="#5B6770"').replace('text-anchor="middle"','text-anchor="end"')+T(180,214,'愈來愈小、腳數愈來愈多','fs=10 fill="#7A5CC9" font-weight="800"');return s}
+function prodLineDraw(st){const g=st.pl||{w:[],f:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'訂單分派：每個產品箱送到哪條產線？','fs=10 fill="#5B6770"')}`;
+ [['w','打線產線','#D9A400',6,wbXS],['f','覆晶產線','#7A5CC9',184,fcXS]].forEach(([id,n,c,x,fn])=>{const L=g[id];s+=`<g data-drop="${id}"><rect x="${x}" y="22" width="170" height="204" rx="10" fill="${c}" fill-opacity=".07" stroke="${c}" stroke-width="2"/>`+fn(x+10,30)+T(x+85,104,'🏭 '+n,'fs=12 font-weight="800" fill="'+c+'"')+`<rect x="${x+8}" y="200" width="154" height="8" fill="#5B6770"/>`;
+  L.forEach((t,j)=>{s+=`<rect x="${x+8}" y="${112+j*42}" width="154" height="36" rx="5" fill="#c77b30"/><foreignObject x="${x+12}" y="${114+j*42}" width="146" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;line-height:1.25;color:#fff;font-weight:800">📦 ${esc(t)}</div></foreignObject>`});s+='</g>'});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -2786,7 +2803,7 @@ const EXPK={
  '3-4':[['DPPM＝客退不良 ÷ 出貨數 × 一百萬。','S'],['σ 越高、不良越少；但有兩種算法，要先講清楚。','S'],['車規 ≤ 10 DPPM：剛好 10 雖然符合，但沒有緩衝。','S'],['DPPM 一路往上爬時就要追查，越線就 Hold。','a_spc']],
  '3-5':[['出站 − 進站＝這一站加進的顆粒；只看出站數字會抓錯兇手。','aoi'],['用 MES 縮小範圍 → 鎖定機台 → Hold → 驗證後才復機。','S'],['劑量、焦距、光阻 → 微影；速率、選擇比、側蝕 → 蝕刻。','cdsem'],['整批往同一方向偏，調曝光機參數就能修回來。','ovl'],['單片超規重工；整批或有趨勢的偏移校正曝光機。','D']],
  '4-1':[['封裝七字訣：切、挑、貼、接、包、球、成型。','D'],['沿著切割道切；切偏會崩邊。','dicing'],['CP 打墨點的壞晶粒不進封裝，省成本。','diebond'],['固晶要對準，銀膠也負責導熱。','S'],['封膠把晶粒與金線包起來保護。','S'],['看到缺陷，先知道去哪一站找。','D']],
- '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','D']],
+ '4-2':[['打線用金線把焊墊接到導線架；沒焊牢就是假焊。','wirebond'],['打線便宜成熟；覆晶路徑短、適合高頻多腳。','flipchip'],['腳位：兩側 → 四周 → 底部錫球 → 晶圓級。','pkgtype'],['腳多、要快、要散熱選覆晶；便宜腳少選打線。','S']],
  '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','D'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','D']],
  '4-4':[['燒機讓產品在出貨前跑完早夭期。','a_bath'],['燒機篩早夭、HAST 篩腐蝕漏電、TCT 篩熱膨脹不匹配。','burnin'],['2.5D：GPU 與 HBM 並排放在矽中介層上。','adv'],['2.5D 並排；3D 垂直堆疊（HBM 就是 3D 的 DRAM）。','a_hbm']],
  '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
