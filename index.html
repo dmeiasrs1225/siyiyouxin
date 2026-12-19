@@ -753,7 +753,8 @@ OPS.watch=(a,s)=>{
   $('#ctl').innerHTML=`<button class="hb" id="hb">${a.btn||'🚨 通報異常'}</button>`;
   $('#hb').addEventListener('pointerdown',e=>{e.preventDefault();const shown=st[a.key];
     if(shown-1<a.badAt){oops(a.early||'現在的數據還正常，太早通報會讓產線白白停機。');return}
-    const late=shown-1-a.badAt,g=Math.max(1,(late<=1?3:2)-(G.miss?1:0));finish(g,(late<=1?'一出現異常就抓到了。':`晚了 ${late} 點才通報。`)+(G.miss?`（誤報 ${G.miss} 次，讓產線白白停機）`:''))},{signal:G.ac.signal});
+    const late=shown-1-a.badAt,g=Math.max(1,(late<=1?3:2)-(G.miss?1:0));st._lv=1;redraw();finish(g,(late<=1?'一出現異常就抓到了。':`晚了 ${late} 點才通報。`)+(G.miss?`（誤報 ${G.miss} 次，讓產線白白停機）`:''))},{signal:G.ac.signal});
+  $('#sv').addEventListener('pointerdown',e=>{if(e.target.closest('[data-lever]')){e.preventDefault();$('#hb').dispatchEvent(new PointerEvent('pointerdown',{cancelable:true}))}},{signal:G.ac.signal});
   loop(dt=>{t+=dt*1000;if(t>=a.every*SPD.watch){t=0;st[a.key]++;redraw();if(TEST)window.__si.val=st[a.key];
     if(st[a.key]-1-a.badAt>a.late||st[a.key]>=a.pts.length){finish(1,'異常已經出現好幾點都沒通報，異常品可能已經流到下一站。');return false}}});
 };
@@ -1947,6 +1948,23 @@ function dockDraw(st){const d=st.dk||{ok:[],no:[]};let s=`<rect width="360" heig
  if(full)s+=T(180,140,'✓ 貨車裝滿，出發！','fs=12 fill="#1F9D55" font-weight="800"');s+=`</g>`;
  s+=`<g data-drop="no"><rect x="10" y="150" width="340" height="70" rx="10" fill="#f1f2ef" stroke="#9aa39b" stroke-width="2"/>${T(60,190,'↩ 退回倉庫','fs=11 fill="#5B6770" font-weight="800"')}`;
  d.no.forEach((t,i)=>{s+=`<rect x="${120+i*80}" y="162" width="72" height="46" rx="5" fill="#9aa39b"/>${T(156+i*80,184,esc(t.split('：')[0]),'fs=11 fill="#fff" font-weight="800"')}${T(156+i*80,200,'Hold','fs=9 fill="#fff"')}`});return s+`</g>`}
+function monDraw(D,n,title,st,bad,warn){let s=spcDraw(D,n,title).replace(/<text[^>]*>每一點是[^<]*<\/text>/,'').replace('height="200" fill="#F7F8F5"','height="230" fill="#F7F8F5"');
+ const k=n-1,lv=st._lv?2:(warn==='red'&&k>=bad)?2:(warn==='yel'&&k>=bad-3)?1:0;
+ s+=`<rect x="0" y="178" width="360" height="52" fill="#1F2A30"/>`+['#1F9D55','#E08A00','#D64545'].map((c,i)=>`<circle cx="${26+i*24}" cy="204" r="9" fill="${lv===i?c:'#3b4850'}"${lv===i&&i?' stroke="#fff" stroke-width="2"':''}/>`).join('')
+ +T(160,200,lv===2&&!st._lv?'⚠ 異常！拉下 Hold 拉桿':lv===1?'注意：盯著看連續幾點':'機台運轉中…',`fs=10 fill="${lv?'#FFB400':'#9aa39b'}" font-weight="700"`)+T(160,216,'拉桿在右邊 →','fs=9 fill="#9aa39b"');
+ const d=st._lv;s+=`<g data-lever style="cursor:pointer"><rect x="262" y="182" width="92" height="44" rx="8" fill="#2a363d"/><rect x="300" y="188" width="16" height="32" rx="8" fill="#5B6770"/>
+  <line x1="308" y1="204" x2="${d?330:292}" y2="${d?220:188}" stroke="#c9cfc6" stroke-width="5" stroke-linecap="round"/><circle cx="${d?330:292}" cy="${d?220:188}" r="9" fill="#D64545" stroke="#fff" stroke-width="1.5"/>${T(284,224,'Hold','fs=9 fill="#fff" font-weight="800"')}</g>`;return s}
+function lineTagDraw(st){const g=st.lt||{s:[],c:[],n:[]},y=v=>120-(v-50)*7;let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,14,'監控室：把每張標籤牌掛到管制圖上對應的線','fs=10 fill="#5B6770"')}<rect x="10" y="22" width="190" height="196" fill="#fff" stroke="#c9cfc6"/>`;
+ const D=[50,51,49,52,48,50,53,49];s+=`<polyline points="${D.map((v,k)=>`${22+k*24},${y(v)}`).join(' ')}" fill="none" stroke="#2F7FD1" stroke-width="2"/>`;
+ [[62,'USL','#D64545','6 3'],[56,'UCL','#E08A00','4 3'],[50,'CL','#1F9D55',''],[44,'LCL','#E08A00','4 3'],[38,'LSL','#D64545','6 3']].forEach(([v,t,c,da])=>{s+=`<line x1="10" y1="${y(v)}" x2="200" y2="${y(v)}" stroke="${c}" stroke-width="2" stroke-dasharray="${da}"/>${T(186,y(v)-3,t,'fs=8 fill="'+c+'" font-weight="800"')}`});
+ s+=`<path d="M196 ${y(56)}h8v${y(44)-y(56)}h-8" fill="none" stroke="#1F9D55" stroke-width="2"/>`;
+ [['s','規格線 USL／LSL','#D64545',22],['c','管制線 UCL／LCL','#E08A00',88],['n','自然公差 ±3σ','#1F9D55',154]].forEach(([id,n,c,yy])=>{const L=g[id]||[];
+  s+=`<g data-drop="${id}"><rect x="212" y="${yy}" width="140" height="60" rx="8" fill="${L.length?c:'#fff'}" fill-opacity="${L.length?.12:1}" stroke="${c}" stroke-width="2" stroke-dasharray="${L.length?0:'5 3'}"/>${T(282,yy+15,n,'fs=10 fill="'+c+'" font-weight="800"')}`;
+  L.forEach((t,i)=>{s+=`<foreignObject x="216" y="${yy+20+i*19}" width="132" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;line-height:16px;background:${c};color:#fff;border-radius:4px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700">${esc(t)}</div></foreignObject>`});s+=`</g>`});return s}
+function varJarDraw(st){const v=st.vj||{c:[],s:[]};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(180,16,'把每個變異丟進對的地方','fs=11 fill="#5B6770"')}`;
+ [['c','〰 機台日常雜訊罐','共同原因：改善系統','#2F7FD1',10],['s','🚨 事件看板','特殊原因：立刻找兇手','#D64545',186]].forEach(([id,n,sub,c,x])=>{const L=v[id];
+  s+=`<g data-drop="${id}"><rect x="${x}" y="28" width="164" height="194" rx="${id==='c'?24:10}" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2"/>${T(x+82,50,n,'fs=12 fill="'+c+'" font-weight="800"')}${T(x+82,66,sub,'fs=9 fill="#5B6770"')}`;
+  L.forEach((t,i)=>{s+=`<foreignObject x="${x+8}" y="${76+i*36}" width="148" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9.5px;line-height:1.2;background:${c};color:#fff;border-radius:6px;padding:3px 5px;font-weight:700;height:26px;overflow:hidden">${esc(t)}</div></foreignObject>`});s+=`</g>`});return s}
 function fishDraw(st){const p=st.p6||{};let s=`<rect width="360" height="230" fill="#F7F8F5"/>${T(150,14,'魚骨圖：良率異常的原因','fs=11 fill="#5B6770"')}
  <line x1="20" y1="118" x2="296" y2="118" stroke="#1F2A30" stroke-width="4"/><path d="M296 96l50 22-50 22z" fill="#D64545"/>${T(318,160,'良率掉了','fs=10 fill="#D64545" font-weight="800"')}`;
  B6.forEach(([id,n,x,d])=>{const y2=118-d*82,on=p[id];
@@ -1994,26 +2012,26 @@ addLevels(5,[
 {id:'5-1',t:'第一關：SPC 即時監控',en:'Statistical Process Control',topics:'規格線、管制線、自然公差、出界、連續同側、連續遞增、共同原因與特殊原因',
  order:'你負責一台機台的 SPC 管制圖。SPC 不是畫圖，是在製程失控「之前」把它攔下來。今天要學會三種異常訊號，一出現就按 Hold。',
  tip:'NTP 檔案三 p.34：出界就 Hold，不要等「再看一批」。SPC 的價值在早攔，不在事後證明。',
- rules:[['三條線分清楚：規格線、管制線、自然公差',1],['看到異常訊號立刻按，太早按會白白停機',1],['即使所有點都沒出界，也可能是異常',1]],
+ rules:[['把標籤牌掛到管制圖上對應的線',1],['看到異常訊號立刻拉下 Hold 拉桿，太早拉會白白停機',1],['即使所有點都沒出界，也可能是異常',1]],
  learn:[['三條線','USL／LSL 是客戶的規格線；UCL／LCL 是製程自己的管制線；±3σ 是自然公差（NTP 檔案四 p.5）。'],['三種異常訊號','點出界；連續 7 點在中心線同側；連續 6 點遞增或遞減（NTP 檔案三 p.34、檔案四 p.11）。'],['兩種變異','共同原因只能改善系統；特殊原因要立刻找出來移除。先穩定（SPC），再談能力（Cpk）。']],
- lib:['spc'],h:200,
- init:()=>({n:0}),draw:()=>'',
+ lib:['spc'],h:230,
+ init:()=>({n:0,lt:{s:[],c:[],n:[]},vj:{c:[],s:[]}}),draw:lineTagDraw,
  steps:[
- {n:'三條線',ins:'把描述分到規格線、管制線或自然公差',
-  a:{t:'drag',mode:'bins',bins:[{id:'s',name:'規格線 USL／LSL'},{id:'c',name:'管制線 UCL／LCL'},{id:'n',name:'自然公差 ±3σ'}],
+ {n:'三條線',pre:st=>{st.lt={s:[],c:[],n:[]}},draw:lineTagDraw,ins:'把每張標籤牌掛到管制圖右邊對應的線',sub:'紅＝規格線、橘＝管制線、綠括號＝±3σ',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.lt[c.bin].push(c.txt)},bins:[{id:'s',name:'規格線 USL／LSL'},{id:'c',name:'管制線 UCL／LCL'},{id:'n',name:'自然公差 ±3σ'}],
    cards:[{txt:'客戶或設計定的界線',bin:'s',why:'規格線來自客戶與設計需求。'},{txt:'回答「產品能不能用」',bin:'s',why:'規格線判斷產品合不合格。'},{txt:'用製程數據算出來的動態界線',bin:'c',why:'管制線＝μ ± 3σ，由製程自己的數據算出。'},{txt:'回答「製程有沒有跑掉」',bin:'c',why:'管制線判斷製程波動正不正常。'},{txt:'常態分配下涵蓋 99.73% 的範圍',bin:'n',why:'±3σ 涵蓋 99.73%，是製程自然散佈的寬度。'}],doneTxt:'三條線分清楚了。'},
   ex:'NTP 檔案四 p.5：<b>規格界線（USL／LSL）</b>是客戶畫的，回答「產品能不能用」；<b>管制界線（UCL／LCL）</b>是製程自己的，回答「波動正不正常」；<b>自然公差（±3σ）</b>是製程自然散多開。現場原則：管制線在裡面、規格線在外面，中間的距離就是緩衝。最常見的錯誤是把 UCL／LCL 當成 USL／LSL，判定全錯。'},
- {n:'點出界',pre:st=>{st.n=0},draw:st=>spcDraw(SPC1,st.n,'膜厚管制圖'),ins:'盯著管制圖，一有點超出管制線（UCL／LCL），立刻按「Hold」',
-  a:{t:'watch',key:'n',pts:SPC1,badAt:9,every:600,late:2,btn:'⛔ Hold',early:'目前的點都在管制線內、沒有特殊型態，是正常波動。'},
+ {n:'點出界',pre:st=>{st.n=0;st._lv=0},draw:st=>monDraw(SPC1,st.n,'膜厚管制圖',st,9,'red'),ins:'盯著管制圖，一有點超出管制線（UCL／LCL），立刻拉下 Hold 拉桿',
+  a:{t:'watch',key:'n',pts:SPC1,badAt:9,every:600,late:2,btn:'⛔ 拉下 Hold 拉桿',early:'目前的點都在管制線內、沒有特殊型態，是正常波動。'},
   ex:'最明顯的異常訊號：<b>點出界</b>，超出 UCL 或 LCL。超出管制線不一定已經超出規格，但代表有「特殊原因」在作怪。NTP 檔案三 p.34、檔案五 p.19：出界就 <b>Hold</b>，時限要壓在 2 小時內，最好靠系統自動凍結，不要靠人記得；拖越久，異常品可能已經流到下一站甚至出貨。'},
- {n:'連續同側',pre:st=>{st.n=0},draw:st=>spcDraw(SPC2,st.n,'CD 管制圖'),ins:'這次沒有點出界。盯著看，當「連續 7 點」都落在中心線同一側時，按「Hold」',sub:'中心線是綠色那條。',
-  a:{t:'watch',key:'n',pts:SPC2,badAt:12,every:550,late:2,btn:'⛔ Hold',early:'還沒有連續 7 點在同一側，目前看不出系統性的偏移。'},
+ {n:'連續同側',pre:st=>{st.n=0;st._lv=0},draw:st=>monDraw(SPC2,st.n,'CD 管制圖',st,12,'yel'),ins:'這次沒有點出界。盯著看，當「連續 7 點」都落在中心線同一側時，拉下 Hold 拉桿',sub:'中心線是綠色那條。',
+  a:{t:'watch',key:'n',pts:SPC2,badAt:12,every:550,late:2,btn:'⛔ 拉下 Hold 拉桿',early:'還沒有連續 7 點在同一側，目前看不出系統性的偏移。'},
   ex:'NTP 檔案三 p.34、檔案四 p.11 的判讀口訣：<b>連續 7 點在中心線同側</b>，即使都沒出界，也代表「有東西在動」——製程平均值正在慢慢漂移（例如耗材磨耗、溫度漂移、原料批差）。<span class="tag t-real">補充</span> 不同標準的點數略有差異，例如 Nelson 規則用「連續 9 點同側」；工廠會依自己的規範設定，教材採 7 點。'},
- {n:'連續遞增',pre:st=>{st.n=0},draw:st=>spcDraw(SPC3,st.n,'溫度管制圖'),ins:'盯著看，當「連續 6 點一路往上（或一路往下）」時，按「Hold」',
-  a:{t:'watch',key:'n',pts:SPC3,badAt:10,every:550,late:2,btn:'⛔ Hold',early:'還沒有連續 6 點一路遞增或遞減。'},
+ {n:'連續遞增',pre:st=>{st.n=0;st._lv=0},draw:st=>monDraw(SPC3,st.n,'溫度管制圖',st,10,'yel'),ins:'盯著看，當「連續 6 點一路往上（或一路往下）」時，拉下 Hold 拉桿',
+  a:{t:'watch',key:'n',pts:SPC3,badAt:10,every:550,late:2,btn:'⛔ 拉下 Hold 拉桿',early:'還沒有連續 6 點一路遞增或遞減。'},
   ex:'第三種訊號：<b>連續 6 點遞增或遞減</b>，代表有趨勢——例如加熱器老化讓溫度一路往上。等它出界才處理就太晚了。NTP 檔案三 p.34：「點出界必查；連續 7 點同側、連續 6 點遞增遞減、週期性波動——即使沒出界，也代表有東西在動，同樣要查。」'},
- {n:'兩種變異',draw:()=>'',ins:'把變異的例子分到「共同原因」或「特殊原因」',
-  a:{t:'drag',mode:'bins',bins:[{id:'c',name:'共同原因（自然波動）'},{id:'s',name:'特殊原因（具體事件）'}],
+ {n:'兩種變異',pre:st=>{st.vj={c:[],s:[]}},draw:varJarDraw,ins:'把每個變異丟進「雜訊罐」或「事件看板」',sub:'一直都在的波動是共同原因；查得到事件的是特殊原因。',
+  a:{t:'drag',mode:'bins',stageBins:1,on:(st,c)=>{st.vj[c.bin].push(c.txt)},bins:[{id:'c',name:'共同原因（自然波動）'},{id:'s',name:'特殊原因（具體事件）'}],
    cards:[{txt:'機台本來就有的小幅隨機波動',bin:'c',why:'一直都在、找不出單一兇手的是共同原因。'},{txt:'量測本身的微小誤差',bin:'c',why:'系統本身的小變異屬於共同原因。'},{txt:'換了一批有問題的原料',bin:'s',why:'可以追到具體事件，是特殊原因。'},{txt:'加熱器突然故障',bin:'s',why:'突然發生、查得到原因，是特殊原因。'},{txt:'新人照錯版本的 SOP 操作',bin:'s',why:'具體的事件，要立刻找出來移除。'}],doneTxt:'兩種變異分清楚了。'},
   ex:'NTP 檔案三 p.34、檔案四 p.6：<b>共同原因</b>是一直都在的自然波動，單點找不出兇手，只能改善系統（設備、參數、原料、方法）；<b>特殊原因</b>是突然出現、查得到具體事件的異常，要立刻找出來移除。SPC 的任務就是區分兩者。順序不能錯：<b>先穩定（SPC），再談能力（Cpk）</b>——不穩定的製程算出來的 Cpk 只是某一天的快照。'}
  ]},
@@ -2657,7 +2675,7 @@ const EXPK={
  '4-3':[['CP 用探針卡在晶圓上逐顆測，標出壞晶粒。','probe'],['CP 在封裝前測晶圓；FT 在封裝後測成品。','ftest'],['先查 Bin 定義 → 判斷設備或產品 → 決定是否 Hold。','D'],['問題跟著產品走查製程；跟著設備走查 Handler 與治具。','D']],
  '4-4':[['燒機讓產品在出貨前跑完早夭期。','a_bath'],['燒機篩早夭、HAST 篩腐蝕漏電、TCT 篩熱膨脹不匹配。','burnin'],['2.5D：GPU 與 HBM 並排放在矽中介層上。','adv'],['2.5D 並排；3D 垂直堆疊（HBM 就是 3D 的 DRAM）。','a_hbm']],
  '4-5':[['封膠裡的空洞、斷線外觀看不到，要用 X 光。','S'],['開短路測試抓斷線短路；HAST 抓濕氣；TCT 抓熱膨脹不匹配。','burnin'],['切筋切掉引腳間的連筋；切偏會留下毛邊。','S'],['挑揀：放偏漏放；打線覆晶：短路假焊；切筋成型：腳距偏移毛邊。','molding']],
- '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','D']],
+ '5-1':[['規格線看產品能不能用；管制線看製程正不正常。','spc'],['點出界 → 立刻 Hold。','a_spc'],['連續 7 點在同一側，代表平均值在漂移。','S'],['連續 6 點一路上升，代表有趨勢。','S'],['共同原因改系統；特殊原因要立刻找出來。','S']],
  '5-2':[['Cpk＝離最近規格線的距離 ÷ 3σ，取小的那邊。','cpk'],['中心偏了先移 μ：移回中心 Cpk 會變大。','S'],['居中但太散，就要降 σ。','S'],['≥ 1.67 充足、≥ 1.33 良好、1.0～1.33 勉強、< 1.0 不足。','D'],['Cp 和 Cpk 差很多是偏，差不多是散。','ppk']],
  '5-3':[['OEE＝稼動率 × 性能稼動率 × 良品率。','oee'],['三率中最低的那一項決定天花板。','S'],['修得越快，可用度越高。','mtbf'],['產能最小的站就是瓶頸，決定全線產出。','a_little'],['只有改善瓶頸站，全線產出才會增加。','bottleneck']],
  '5-4':[['WIP＝產出率 × Cycle Time：堆料只會讓交期變長。','a_little'],['發現 → Hold → OCAP → 8D → 驗證 → 結案。','anomaly'],['先 Hold、再 OCAP、重大才 8D、特採是例外。','D'],['特採要客戶書面同意，安全法規項目不可特採。','deviation']],
